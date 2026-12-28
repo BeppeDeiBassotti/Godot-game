@@ -6,8 +6,8 @@
 script = ExtResource("1_def")
 id = &"collare"
 display_name = "Collare"
-description = "Un collare di cuoio rosso con la fibbia d'ottone."
+description = "Un collare di cuoio rosso con la fibbia d'ottone. Chi conosce la bestia lo riconosce."
 weight = 0.1
 volume = 0.53
 scene_path = "res://assets/oggetti/collare.tscn"
-tags = Array[StringName]([&"materiale"])
+tags = Array[StringName]([&"ricordo"])

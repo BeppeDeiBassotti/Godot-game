@@ -27,6 +27,9 @@ const LINES := {
 	&"soglia_occhiata": "[[Un'occhiata la <<dà|dai>> qui sotto. Di sopra è roba mia.|Da guardare, di sopra, non c'è niente. <<Resti|Resta>> giù.]]",
 	&"soglia_permesso": "[[Mh. Va bene, ma un momento solo. E non <<tocchi|toccare>> niente.|Se proprio <<deve|devi>>. Ma <<faccia|fai>> in fretta, e mani a posto.]]",
 	&"soglia_rifiuta": "[[No. Di sopra non sale nessuno.|Neanche per idea. Casa mia è casa mia.|No, <<guardi|guarda>>, no. Quello che <<le|ti>> serve è qui sotto.]]",
+	&"soglia_scusa_creduta": "[[Ah. Ecco. <<Si figuri|Figurati>>, capita.|Ah, era quello. Va bene, va bene.|Mh. Allora giù, che di sopra non c'è niente del genere.]]",
+	&"soglia_scusa_smascherata": "[[Sì, sì. E io sono la regina d'Inghilterra. Giù.|Ma <<mi faccia|fammi>> il piacere. Giù da lì, e alla larga.|Me la segno, questa. Giù.]]",
+	&"soglia_ignorata": "[[Ehi! Dico a <<lei|te>>! Ehi!|Ma <<è|sei>> sordo? Giù da lì!|Non <<faccia|fare>> finta di niente! Torni giù!]]",
 	&"soglia_sfida": "[[Ah, non sono affari miei? È casa mia! <<Provi|Prova>> a salire e vediamo.|Bella questa. Un gradino ancora e chiamo gente.]]",
 }
 
@@ -67,4 +70,8 @@ static func step(host: NpcMind, who: StringName, noticed: bool, asked_hour: floa
 		return Step.INTRUSION
 	if asked_hour < 0.0 or now - asked_hour > ASK_AGAIN_HOURS:
 		return Step.ASK
+	# ha fatto finta di niente (ThresholdTalk.ignore): niente tempo per tornare giù
+	var rel: Relationship = host.relationships.get(who)
+	if rel != null and rel.has_tag(&"threshold_ignored"):
+		return Step.INTRUSION
 	return Step.INTRUSION if now - asked_hour >= GRACE_HOURS else Step.NONE

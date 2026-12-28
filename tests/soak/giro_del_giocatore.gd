@@ -221,8 +221,16 @@ func _converse(box: Node, mind: NpcMind, r: int) -> void:
 		var session: DialogueSession = box.session
 		if session == null:
 			return
-		_check_line(session.npc_line, who, session.last_situation)
+		# solo se ha parlato davvero: aprire un elenco ("Chiedi di…", "Indietro") lascia a
+		# schermo la battuta di prima, che non è una battuta ridetta
+		if i == 0 or box._typing:
+			_check_line(session.npc_line, who, session.last_situation)
 		box._finish_typing()
+		# una battuta lunga va su più pagine: finché non le ha lette tutte la finestra non
+		# accetta risposte (se no il giro resta fermo sulla stessa battuta e la conta 40 volte)
+		while box._more_pages():
+			box._next_page()
+			box._finish_typing()
 		if session.over:
 			return
 		var options: Array = box._choices

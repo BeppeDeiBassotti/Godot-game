@@ -136,7 +136,6 @@ func _finish_pick(lock_id: StringName, tool: ItemInstance, holder: Node) -> void
 func _finish_force(lock_id: StringName, tool: ItemInstance, holder: Node) -> void:
 	var locks := _lock_registry()
 	if LockRules.force(locks, lock_id, tool):
-		# TODO(milestone 4): un suono dedicato allo scasso con un attrezzo.
 		_body.play_sound(&"scasso", holder)
 		_body.play_sound(&"porta_apri", holder)
 		_noise(LockRules.FORCE_NOISE_RADIUS, &"forzare", &"forced_lock", lock_id, holder)
@@ -144,7 +143,7 @@ func _finish_force(lock_id: StringName, tool: ItemInstance, holder: Node) -> voi
 
 
 ## Un rumore sentito dagli NPC vicini: chi lo sente non sa chi è stato.
-## TODO(milestone 3): con la percezione, chi vede la scena saprà chi è stato.
+## TODO(0.10): chi vede la scena saprà chi è stato (abitanti che vedono, scheda 20).
 func _noise(radius: float, kind: StringName, verb: StringName, lock_id: StringName, holder: Node) -> void:
 	var world := _body.get_node_or_null(^"/root/WorldState")
 	var bus := _body.get_node_or_null(^"/root/RumorBus")

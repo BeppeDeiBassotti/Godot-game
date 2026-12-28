@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"balla_fieno"
+display_name = "Balla di fieno"
+description = "Una balla di fieno pressata. Pizzica dappertutto."
+weight = 16.0
+volume = 309.67
+scene_path = "res://assets/oggetti/balla_fieno.tscn"
+tags = Array[StringName]([&"mobile"])
+carry = &"ingombrante"

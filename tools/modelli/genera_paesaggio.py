@@ -13,9 +13,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
+import fiume  # noqa: E402
+from strade import chunks  # noqa: E402
 from terreno import PATHS, build_river, build_terrain  # noqa: E402
 from valle import RECINTO  # noqa: E402
-from arredo_piazza import bacheca, botte, carretto, cartello, fioriera, fioriera_alta, fioriera_cassetta, fioriera_tinozza, lampione, panchina  # noqa: E402
+from cartelli import cartello, cartello_divieto, palina, pericolo, segnavia  # noqa: E402
+from arredo_piazza import bacheca, botte, carretto, fioriera, fioriera_alta, fioriera_cassetta, fioriera_tinozza, lampione, panchina  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -200,20 +203,14 @@ def miniera(seed: int = 1974) -> tuple[Mesh, Mesh]:
 			m.obox((cx + sx * 0.52, 0.2, cz + sz * 0.45), (0, 0, 1), (0, 1, 0), 0.34, 0.34, 0.06, "ferro")
 	c.box((cx - 0.55, 0, cz - 0.7), (cx + 0.55, 1.0, cz + 0.7), "ferro")
 	# cartello di pericolo
-	m.box((1.7, 0, 0.4), (1.78, 1.5, 0.48), "legno_vecchio")
-	m.box((1.45, 1.1, 0.48), (2.05, 1.5, 0.5), "giallo")
-	m.box((1.7, 1.18, 0.5), (1.78, 1.42, 0.51), "nero")
+	pericolo(m, 1.9, 0.75)
 	return m, c
 
 
 def fermata() -> tuple[Mesh, Mesh]:
-	"""Fermata della corriera: palo con il cartello tondo e una panchina di legno."""
+	"""Fermata della corriera: palina blu con gli orari (cartelli.py) e una panchina di legno."""
 	m, c = Mesh(), Mesh()
-	m.box((-0.04, 0, -0.04), (0.04, 2.6, 0.04), "ferro")
-	m.prism_y((0, 0, 0), 0.32, 10, 2.2, 2.22, "giallo")
-	m.obox((0, 2.3, 0.05), (1, 0, 0), (0, 1, 0), 0.6, 0.6, 0.03, "giallo")
-	m.obox((0, 2.3, 0.07), (1, 0, 0), (0, 1, 0), 0.46, 0.18, 0.02, "azzurro")
-	m.box((-0.12, 1.3, 0.04), (0.12, 1.6, 0.08), "bianco")
+	palina(m)
 	c.box((-0.06, 0, -0.06), (0.06, 2.6, 0.06), "ferro")
 	# panchina con il tettuccio
 	x0, x1, z0, z1 = 0.6, 2.4, -0.6, -0.2
@@ -262,14 +259,8 @@ def riparo() -> tuple[Mesh, Mesh]:
 	m.box((-1.05, 0.03, -0.7), (-0.35, 0.16, 0.5), "verde_scuri")
 	m.box((-1.0, 0.16, -0.7), (-0.4, 0.2, -0.1), "verde_cavolo")
 	m.box((-0.95, 0.03, -0.78), (-0.45, 0.2, -0.68), "intonaco_sporco")
-	# una cassetta rovesciata per tavolo, una bottiglia, una lattina, il sacchetto
-	m.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
-	c.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
-	m.prism_y((0.7, 0, -0.5), 0.045, 6, 0.38, 0.62, "abete")
-	m.prism_y((0.7, 0, -0.5), 0.018, 6, 0.62, 0.72, "abete")
-	m.prism_y((0.92, 0, -0.38), 0.04, 6, 0.38, 0.5, "acciaio")
-	m.box((0.5, 0.0, 0.1), (0.85, 0.3, 0.4), "bianco")
-	m.box((0.95, 0.0, 0.2), (1.2, 0.22, 0.45), "giallo")
+	# la cassa per tavolo, la bottiglia, la lattina e i sacchetti sono oggetti veri:
+	# OGGETTI_FUORI in genera_paese.py
 	return m, c
 
 
@@ -442,9 +433,7 @@ def cascina() -> tuple[Mesh, Mesh]:
 	c.box((2.0, 0, D / 2 + 1.2), (4.4, 0.6, D / 2 + 1.9), "pietra")
 	m.frustum((W / 2 + 2.6, 0, 1.0), 1.8, 0.6, 0.0, 1.1, 7, "letame")
 	c.prism_y((W / 2 + 2.6, 0, 1.0), 1.4, 7, 0.0, 1.0, "pietra")
-	# carriola e forca appoggiata
-	m.box((W / 2 + 0.6, 0.3, 2.6), (W / 2 + 1.3, 0.6, 3.6), "ferro")
-	m.obox((W / 2 + 0.15, 1.0, 2.0), (0, 1, 0.2), (1, 0, 0), 0.05, 1.9, 0.05, "legno")
+	# la carriola e la forca appoggiata al muro sono oggetti veri: OGGETTI_FUORI in genera_paese.py
 	return m, c
 
 
@@ -670,7 +659,7 @@ def main() -> None:
 	print(f"montagne.glb: {mesh.triangle_count()} triangoli")
 	arredo = {
 		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "fioriera_cassetta": fioriera_cassetta, "fioriera_tinozza": fioriera_tinozza, "fioriera_alta": fioriera_alta, "tiglio": tiglio,
-		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
+		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello, "segnavia": segnavia, "cartello_divieto": cartello_divieto,
 		"miniera": miniera, "fermata": fermata, "riparo": riparo, "cascina": cascina, "mucca": mucca, "capra": capra,
 		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0, center=RECINTO),
 	}
@@ -678,11 +667,29 @@ def main() -> None:
 		vis, col = fn()
 		save_glb(OUT / f"{name}.glb", [("Modello", vis, True), ("Collisione-colonly", col, False)], PALETTE_URI)
 		print(f"{name}.glb: {vis.triangle_count()} triangoli")
-	# Il suffisso "-col" crea anche la collisione con la forma esatta del terreno.
-	terrain, roads, road_col = build_terrain()
-	river = build_river()
-	save_glb(OUT / "terreno.glb", [("Terreno-col", terrain, True), ("Strade", roads, True), ("StradeCollisione-colonly", road_col, False), ("Torrente", river, True)], PALETTE_URI)
-	print(f"terreno.glb: {terrain.triangle_count() + roads.triangle_count()} triangoli")
+	terreno_glb()
+
+
+def terreno_glb() -> None:
+	"""Terreno, strade e torrente. Il suffisso "-col" crea anche la collisione con la forma
+	esatta del terreno; strade e dettagli sono a pezzi, così si disegnano solo quelli in vista."""
+	terrain, near, roads, details, road_col, (bed, rocks, bed_col, bank_col, water) = build_terrain()
+	near_parts = chunks(near, 48.0)
+	for skin in [terrain, *near_parts]:
+		skin.pelle = True
+	parts = [("Terreno-col", terrain, True)]
+	parts += [(f"TerrenoVicino{i}-col", m, True) for i, m in enumerate(near_parts)]
+	parts += [(f"Strade{i}", m, True) for i, m in enumerate(chunks(roads))]
+	parts += [(f"SassiStrada{i}", m, True) for i, m in enumerate(chunks(details))]
+	parts += [(f"Greto{i}", m, True) for i, m in enumerate(chunks(bed))]
+	parts += [(f"SassiGreto{i}", m, True) for i, m in enumerate(chunks(rocks))]
+	# le sponde a parte: lì il prato ci cresce (world/nature/prato.gd salta strade e greto)
+	parts += [("GretoCollisione-colonly", bed_col, False), ("SpondeCollisione-colonly", bank_col, False)]
+	parts += [("StradeCollisione-colonly", road_col, False), ("Torrente", build_river(), True)]
+	save_glb(OUT / "terreno.glb", parts, PALETTE_URI)
+	fiume.write_water(OUT.parents[2] / "data" / "terreno" / "torrente.json", water)
+	print(f"torrente: {bed.triangle_count()} triangoli di letto, {rocks.triangle_count()} di massi e ciuffi")
+	print(f"terreno.glb: {terrain.triangle_count()} triangoli di terreno lontano, {near.triangle_count()} vicino, {roads.triangle_count()} di strade, {details.triangle_count()} di sassi e ciuffi")
 
 
 if __name__ == "__main__":

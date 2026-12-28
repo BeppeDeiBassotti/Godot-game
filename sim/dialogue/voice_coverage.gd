@@ -21,7 +21,7 @@ const MIN_FREQUENT := 4
 ## Le caselle frequenti: id esatti o inizi di id (finiscono con "_").
 const FREQUENT: Array[String] = [
 	"saluto", "chiacchiera", "congedo", "come_va", "cosa_fai", "occupato", "niente_voci", "voce",
-	"ripetuto", "passa_", "tra_saluto", "tra_congedo", "tra_voce", "tra_tempo_", "attivita_",
+	"ripetuto", "passa_", "tra_saluto", "tra_congedo", "tra_due_parole", "tra_voce", "tra_tempo_", "attivita_",
 ]
 ## Gli stati che si provano. L'umore: giù, normale, su (@bassa sotto 35, @alta da 70).
 const MOODS: Array[float] = [20.0, 50.0, 85.0]

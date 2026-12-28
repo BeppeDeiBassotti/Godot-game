@@ -11,18 +11,22 @@ extends Node3D
 ## appena cade; il corpo sparisce da solo.
 ## L'orda finisce quando il giocatore resta fuori dalla fossa per WaveRules.LEAVE_GRACE
 ## secondi, o va a terra: gli zombie rimasti si disfano e restano i primati.
+## Durante un'ondata il cancello in fondo alla rampa è giù (world/cancello_arena.gd,
+## ArenaGate) e non si esce; nella pausa e a orda finita è su.
 ##
 ## L'origine del nodo è il centro della fossa, al livello del terreno attorno; il
-## fondo è DEPTH metri sotto. Con `with_ground` costruisce anche il terreno attorno
-## (per la scena di prova world/arena_zombie.tscn): nella mappa vera il terreno lo
-## scava il generatore del paese.
+## fondo è DEPTH metri sotto. Sulla mappa sta nella cava a nord (world/arena_cava.tscn,
+## messa da tools/modelli/genera_paese.py dove dice terreno.ARENA): il generatore del
+## terreno scava sotto la fossa e spiana attorno, e l'arena ci costruisce sopra fondo,
+## muri, rampa e un bordo di terra. La scena di prova world/arena_zombie.tscn la mette
+## su un prato. Gli ostacoli nella fossa sono in world/ostacoli_arena.gd (ArenaObstacles).
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
+const SIGN_SCENE := preload("res://world/cartelli/cartello_divieto.tscn")
 
-## Mezza larghezza della fossa, profondità, mezza larghezza del terreno attorno.
+## Mezza larghezza della fossa e profondità (uguali in tools/modelli/terreno.py, ARENA_*).
 const HALF := 15.0
 const DEPTH := 3.2
-const GROUND := 60.0
 ## La rampa: un corridoio largo 2 × RAMP_HALF scavato nel lato sud (+Z), lungo RAMP_LENGTH.
 const RAMP_HALF := 2.0
 const RAMP_LENGTH := 12.0
@@ -34,22 +38,30 @@ const GATES := [Vector2(-4.0, -13.6), Vector2(4.0, -13.6), Vector2(-13.6, -4.5),
 const GATE_AWAY := 9.0
 ## Sotto questa quota (rispetto al terreno) il giocatore è "nella fossa".
 const INSIDE_BELOW := -0.8
+## Il cancello si chiude solo quando il giocatore è dentro di tanto: mai addosso, mai fuori.
+const GATE_CLEAR := 0.6
 const LEVER_AT := Vector3(3.4, -DEPTH, 14.2)
 const PRIZE_AT := Vector3(-3.6, -DEPTH, 13.6)
 
 const EARTH := Color(0.33, 0.27, 0.2)
-const GRASS := Color(0.3, 0.42, 0.28)
+## Il verde "erba" della tavolozza come lo disegna `terreno_cartoon.gdshader`: uguale al prato vicino.
+const GRASS := Color(0.37, 0.54, 0.215)
 const DIRT := Color(0.42, 0.35, 0.26)
 const WOOD := Color(0.36, 0.25, 0.15)
 
-## Costruisce anche il terreno attorno alla fossa (scena di prova).
+## Costruisce anche il terreno attorno alla fossa: un bordo di terra largo fino a
+## `ground_half` metri dal centro. Nella scena di prova è grande (prato tutto attorno);
+## sulla mappa (world/arena_cava.tscn) copre solo la cava che terreno.py scava sotto.
 @export var with_ground := true
+## Mezzo lato del bordo di terra: almeno HALF + RAMP_LENGTH + 2.
+@export var ground_half := 60.0
 @export var data: ZombieData
 
 var lever: ArenaLever
+var gate: ArenaGate
 var _body: StaticBody3D
 var _horde: Node3D
-var _board: Label3D
+var _board: Scritta
 var _zombies: Array[Zombie] = []
 var _rng := RandomNumberGenerator.new()
 var _made := 0
@@ -57,6 +69,9 @@ var _out_for := 0.0
 var _warned := false
 var _player: Character
 var _board_text := ""
+var _obstacles := ArenaObstacles.new()
+## La mappa di navigazione della fossa: gli zombie la seguono per girare attorno agli ostacoli.
+var _nav_map := RID()
 
 
 func _ready() -> void:
@@ -67,8 +82,11 @@ func _ready() -> void:
 	WaveRules.stop(WorldState.waves, WaveRules.END_LEFT)
 	_body = StaticBody3D.new()
 	_body.name = "Fossa"
+	_body.add_to_group(Meadow.LAWN_GROUP)  # sui lastroni attorno alla fossa cresce il prato
 	add_child(_body)
 	_build_pit()
+	_obstacles.build(self, _body, -DEPTH)
+	_nav_map = _obstacles.bake(AABB(Vector3(-HALF, -DEPTH - 0.4, -HALF), Vector3(HALF * 2.0, DEPTH, HALF * 2.0 + RAMP_LENGTH)))
 	_build_gates()
 	_build_signs()
 	lever = ArenaLever.new()
@@ -76,10 +94,20 @@ func _ready() -> void:
 	lever.position = LEVER_AT
 	add_child(lever)
 	lever.pulled.connect(_on_lever)
+	gate = ArenaGate.new()
+	gate.name = "Cancello"
+	gate.width = RAMP_HALF * 2.0
+	gate.depth = DEPTH
+	gate.position = Vector3(0.0, -DEPTH, HALF + 0.3)
+	add_child(gate)
 	_horde = Node3D.new()
 	_horde.name = "Orda"
 	add_child(_horde)
 	_refresh()
+
+
+func _exit_tree() -> void:
+	_obstacles.free_map()
 
 
 func _physics_process(delta: float) -> void:
@@ -87,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	if not s.is_running():
 		if not _zombies.is_empty():
 			_dissolve()  # dopo un caricamento, o un'orda chiusa da fuori
+		gate.set_closed(false)
 		_refresh()
 		return
 	var player := _find_player()
@@ -119,6 +148,7 @@ func _physics_process(delta: float) -> void:
 				_reward(player, int(e["wave"]), e["reward"])
 			&"started":
 				_announce(int(e["wave"]))
+	_update_gate(player)
 	_refresh()
 
 
@@ -126,6 +156,21 @@ func _physics_process(delta: float) -> void:
 func is_inside(point: Vector3) -> bool:
 	var p := to_local(point)
 	return absf(p.x) <= HALF + 0.3 and absf(p.z) <= HALF + 0.3 and p.y < INSIDE_BELOW
+
+
+## Giù appena comincia l'ondata e il giocatore e gli zombie usciti dalle tane sono tutti
+## dentro (uno rimasto sulla rampa non rientrerebbe più, e l'ondata non finirebbe mai), su
+## appena è finita.
+func _update_gate(player: Character) -> void:
+	if WorldState.waves.phase != WaveState.Phase.FIGHT:
+		gate.set_closed(false)
+	elif _is_past_gate(player) and standing().all(_is_past_gate):
+		gate.set_closed(true)
+
+
+## È nella fossa, oltre la soglia del cancello?
+func _is_past_gate(who: Character) -> bool:
+	return is_inside(who.global_position) and to_local(who.global_position).z < HALF - GATE_CLEAR
 
 
 ## Gli zombie dell'orda ancora in piedi.
@@ -158,7 +203,7 @@ func _on_lever(by: Node) -> void:
 
 func _announce(wave: int) -> void:
 	Audio.play_at(&"campana", to_global(Vector3(0.0, 0.0, -HALF)), 0.0, 120.0)
-	var extra := ""
+	var extra := " Il cancello si chiude." if wave == 1 else ""
 	if WaveRules.brutes(wave) > 0 and WaveRules.brutes(wave) > WaveRules.brutes(wave - 1):
 		extra = " Trema la terra: ne arriva uno grosso."
 	elif wave == WaveRules.RUNNERS_FROM:
@@ -173,14 +218,15 @@ func _spawn(kind: StringName, wave: int) -> void:
 	z.data = WaveRules.zombie_for(data, wave, kind)
 	z.home = to_global(Vector3(0.0, -DEPTH, 0.0))
 	z.roam_radius = HALF - 5.0
+	z.nav_map = _nav_map
 	_horde.add_child(z)
-	var gate := _pick_gate()
-	z.global_position = gate + Vector3.UP * 0.1
+	var den := _pick_gate()
+	z.global_position = den + Vector3.UP * 0.1
 	z.look_at(Vector3(z.home.x, z.global_position.y, z.home.z), Vector3.UP)
 	_dress(z, kind)
 	_zombies.append(z)
-	PixelFx.burst(self, gate + Vector3.UP * 0.4, Vector3.UP, &"polvere", false, 2.5)
-	Audio.play_at(&"zombie_verso", gate, -2.0)
+	PixelFx.burst(self, den + Vector3.UP * 0.4, Vector3.UP, &"polvere", false, 2.5)
+	Audio.play_at(&"zombie_verso", den, -2.0)
 
 
 ## Corridori smunti con la camicia rossa, bruti grossi e scuri: si riconoscono da lontano.
@@ -233,6 +279,7 @@ func _reward(player: Character, wave: int, prize: Dictionary) -> void:
 func _end(reason: StringName) -> void:
 	var end := WaveRules.stop(WorldState.waves, reason)
 	_dissolve()
+	gate.set_closed(false)
 	_out_for = 0.0
 	_warned = false
 	if end.is_empty():
@@ -321,11 +368,12 @@ func _build_pit() -> void:
 			_box(Vector3(1.0, thick, RAMP_LENGTH), Vector3(sx * (RAMP_HALF + 0.5), -thick / 2.0, HALF + RAMP_LENGTH / 2.0), EARTH)
 		return
 	# il terreno attorno: quattro lastroni, con il corridoio della rampa aperto a sud
-	var deep := GROUND - HALF
-	_box(Vector3(GROUND * 2.0, thick, deep), Vector3(0.0, -thick / 2.0, -HALF - deep / 2.0), EARTH, 0.0, true)
+	var size := maxf(ground_half, HALF + RAMP_LENGTH + 2.0)
+	var deep := size - HALF
+	_box(Vector3(size * 2.0, thick, deep), Vector3(0.0, -thick / 2.0, -HALF - deep / 2.0), EARTH, 0.0, true)
 	_box(Vector3(deep, thick, HALF * 2.0), Vector3(-HALF - deep / 2.0, -thick / 2.0, 0.0), EARTH, 0.0, true)
 	_box(Vector3(deep, thick, HALF * 2.0), Vector3(HALF + deep / 2.0, -thick / 2.0, 0.0), EARTH, 0.0, true)
-	var wing := GROUND - RAMP_HALF
+	var wing := size - RAMP_HALF
 	for sx: float in [-1.0, 1.0]:
 		_box(Vector3(wing, thick, deep), Vector3(sx * (RAMP_HALF + wing / 2.0), -thick / 2.0, HALF + deep / 2.0), EARTH, 0.0, true)
 	_box(Vector3(RAMP_HALF * 2.0, thick, deep - RAMP_LENGTH), Vector3(0.0, -thick / 2.0, HALF + RAMP_LENGTH + (deep - RAMP_LENGTH) / 2.0), EARTH, 0.0, true)
@@ -345,35 +393,27 @@ func _build_gates() -> void:
 
 
 func _build_signs() -> void:
-	# il tabellone in piedi sul bordo nord, leggibile da chi scende dalla rampa
-	_deco(Vector3(9.0, 2.6, 0.12), Vector3(0.0, 1.8, -HALF - 0.3), WOOD)
+	# il tabellone in piedi sul bordo nord, leggibile da chi scende dalla rampa: assi
+	# grosse di due toni, tenute da due montanti davanti e due pali dietro
+	for i in 5:
+		_deco(Vector3(9.0 - 0.12 * (i % 2), 0.5, 0.12), Vector3(0.05 * (i % 3), 0.76 + i * 0.52, -HALF - 0.3), WOOD if i % 2 == 0 else WOOD.lightened(0.09))
 	for sx: float in [-1.0, 1.0]:
 		_deco(Vector3(0.2, 3.1, 0.2), Vector3(sx * 4.0, 1.55, -HALF - 0.45), WOOD)
-	_board = Label3D.new()
+		_deco(Vector3(0.14, 2.7, 0.06), Vector3(sx * 4.3, 1.8, -HALF - 0.21), WOOD.darkened(0.25))
+	_board = Scritta.make("", &"pennello", 0.36, Color(0.93, 0.88, 0.72), 8.0)
 	_board.name = "Tabellone"
-	_board.font_size = 96
-	_board.pixel_size = 0.0065
-	_board.outline_size = 0
-	_board.modulate = Color(0.93, 0.88, 0.72)
-	_board.double_sided = false
-	_board.position = Vector3(0.0, 1.8, -HALF - 0.22)
+	_board.position = Vector3(0.0, 1.8, -HALF - 0.24)
 	add_child(_board)
 	# la pietra dei premi accanto all'imbocco della rampa
 	_box(Vector3(1.6, 0.3, 1.0), PRIZE_AT + Vector3(0.0, 0.15, 0.0), Color(0.5, 0.5, 0.48))
 	# il cartello in cima alla rampa, per chi arriva dal sentiero (da sud)
-	var at := Vector3(RAMP_HALF + 1.4, 0.0, HALF + RAMP_LENGTH + 0.8)
-	_deco(Vector3(0.12, 2.2, 0.12), at + Vector3(0.0, 1.1, 0.0), WOOD)
-	_deco(Vector3(1.9, 0.9, 0.06), at + Vector3(0.0, 1.8, 0.08), Color(0.55, 0.42, 0.26))
-	var label := Label3D.new()
-	label.name = "Cartello"
-	label.text = "ARENA\nchi tira la leva\nli chiama tutti"
-	label.font_size = 40
-	label.pixel_size = 0.0038
-	label.outline_size = 0
-	label.modulate = Color(0.6, 0.06, 0.05)
-	label.double_sided = false
-	label.position = at + Vector3(0.0, 1.8, 0.115)
-	add_child(label)
+	var sign_node: Node3D = SIGN_SCENE.instantiate()
+	sign_node.name = "Cartello"
+	sign_node.position = Vector3(RAMP_HALF + 1.4, 0.0, HALF + RAMP_LENGTH + 0.8)
+	(sign_node.get_node("Riga1") as Scritta).text = "ARENA"
+	(sign_node.get_node("Riga2") as Scritta).text = "chi tira la leva"
+	(sign_node.get_node("Riga3") as Scritta).text = "li chiama tutti"
+	add_child(sign_node)
 
 
 ## Un blocco pieno (muro, fondo, terreno): collisione + scatola colorata. Con `grass`
@@ -389,7 +429,8 @@ func _box(size: Vector3, at: Vector3, color: Color, yaw := 0.0, grass := false) 
 	var m := _deco(size, at, color, yaw)
 	m.set_meta(&"shape", shape)
 	if grass:
-		_deco(Vector3(size.x, 0.04, size.z), at + Vector3(0.0, size.y / 2.0 - 0.015, 0.0), GRASS, yaw)
+		var lawn := _deco(Vector3(size.x, 0.04, size.z), at + Vector3(0.0, size.y / 2.0 - 0.015, 0.0), GRASS, yaw)
+		lawn.add_to_group(Meadow.LAWN_GROUP)
 	return m
 
 

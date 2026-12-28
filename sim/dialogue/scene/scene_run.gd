@@ -12,6 +12,8 @@ var current: SceneBeat
 var ending: StringName = &""
 ## I momenti attraversati, in ordine (per il taccuino, i test e F3).
 var path: Array[StringName] = []
+## Il giocatore ha già scelto almeno una riga.
+var answered := false
 ## Le richieste raccolte fin qui (SceneEffect.to_request()), nell'ordine in cui eseguirle.
 var requests: Array[Dictionary] = []
 ## I segni messi da questa scena: valgono subito per le sue condizioni.
@@ -69,6 +71,7 @@ func options(values: Dictionary) -> Array[Dictionary]:
 func choose(choice: SceneChoice, passed: bool = true) -> void:
 	if is_over() or not current.choices.has(choice):
 		return
+	answered = true
 	spoken.clear()
 	_apply(choice.effects)
 	_enter(choice.to_fail if choice.is_check() and not passed else choice.to)

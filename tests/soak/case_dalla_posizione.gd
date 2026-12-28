@@ -82,15 +82,13 @@ func _process(_delta: float) -> bool:
 		return false
 	pt["ground"] = hit["position"]
 	_player.global_position = hit["position"] + Vector3(0, 0.05, 0)
-	_player.set(&"_house_check_left", 0.0)
 	_wait = SETTLE_FRAMES
 	return false
 
 
 func _measure() -> void:
 	var pt: Dictionary = _points[_i]
-	_player.set(&"_house_check_left", 0.0)
-	_player.call(&"_update_house", 1.0)
+	_player.call(&"update_house", 1.0, true)
 	pt["house_now"] = _player.get(&"current_house")
 	pt["indoor"] = _player.get(&"is_indoor")
 

@@ -16,6 +16,7 @@ signal door_knocked(owner_id: StringName, visitor_id: StringName, door: Node3D, 
 ## `owner_id` ha trovato `intruder_id` in casa sua: `reaction` è VisitRules.Intrusion.
 signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: int)
 ## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
+@warning_ignore("unused_signal")
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
 ## Qualcuno ha in mano, si porta via o ha rimesso a posto una cosa d'altri (Offense):
 ## `lines` = chi dice cosa (npc_id -> situazione di Offense.LINES).
@@ -25,6 +26,10 @@ signal thing_meddled(taker_id: StringName, owner_id: StringName, item_id: String
 ## (YardRules): `situation` = cortile_saluto, cortile_chiede, cortile_via, cortile_basta.
 @warning_ignore("unused_signal")
 signal yard_event(owner_id: StringName, who: StringName, situation: StringName)
+## `owner_id` dice qualcosa a `who`, visto in una stanza di casa sua dove non deve stare
+## (RoomRules.situation): prima dell'intrusione vera, che passa da intruder_found.
+@warning_ignore("unused_signal")
+signal room_event(owner_id: StringName, who: StringName, situation: StringName, room_name: String)
 ## `npc_id` ha trovato il corpo di `dead_id` (WorldCombat.check_corpses).
 @warning_ignore("unused_signal")
 signal corpse_found(npc_id: StringName, dead_id: StringName)
@@ -46,7 +51,7 @@ signal denounced(accuser_id: StringName, listener_id: StringName, about: StringN
 ## Un legame tra due abitanti è cambiato: `what` = Bonds.TOGETHER, Bonds.LET_DOWN o &"broke_up".
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
-signal overheard(memory: Memory, speaker_id: StringName)
+signal overheard(memory: Memory, speaker_id: StringName, listener_id: StringName)
 ## Una bottega ha aperto o chiuso (ShopRules): la porta la segue.
 signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
@@ -55,12 +60,26 @@ signal loaded
 ## Un debito è nato, cambiato o stato saldato (per chi li mostra: taccuino, F3).
 @warning_ignore("unused_signal")
 signal debts_changed
+## Una cosa che un abitante ha percepito, saputo o deciso (scheda 26: sparo_visto,
+## sparo_sentito, aggressione_vista, grido_sentito, riferisce, decide, fugge, va_a_vedere,
+## arriva_e_vede, chiede_spiegazioni, grida, ci_ripensa, avverte_autorita, autorita_sa,
+## bestia_uccisa_vista, bestia_ferita_vista, affronta, non_lo_trova, si_sveglia, messaggero_fermato, versione, resta_in_guardia; legge: colloquio, si_alza_per_cercare; porte: bussa_e_chiama, sfonda_porta).
+## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
+@warning_ignore("unused_signal")
+signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
+@warning_ignore("unused_signal")
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
+## Una bestia colpita o ammazzata (anche senza nome e senza testimoni): per il registro della partita.
+@warning_ignore("unused_signal")
+signal animal_hit_reported(attacker_id: StringName, animal_id: StringName, label: String, killed: bool, witnesses: Array)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 ## Un abitante è morto (per sempre) o è stato soccorso, o qualcuno va a soccorrerlo.
 @warning_ignore("unused_signal")
 signal agent_died(npc_id: StringName, killer_id: StringName)
+## Un abitante ha lasciato il paese per sempre (Departures).
+@warning_ignore("unused_signal")
+signal agent_left(npc_id: StringName, where: String)
 @warning_ignore("unused_signal")
 signal rescued(victim_id: StringName, rescuer_id: StringName)
 @warning_ignore("unused_signal")
@@ -73,6 +92,9 @@ var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
 ## Dove finiscono i muri di ogni edificio (le scatole le registra world/navigazione.gd).
 var buildings := BuildingZones.new()
+## Le stanze di ogni edificio (data/terreno/stanze.json); dove sta ogni edificio lo dice
+## world/navigazione.gd, come per `buildings`. Vuota nelle scene di prova senza paese.
+var rooms := RoomMap.new()
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}
 ## I corpi dei morti: id -> posizione (la dice il corpo, Npc). Chi ci arriva vicino lo trova.
@@ -112,6 +134,9 @@ var secrets := SecretBook.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Le emergenze in corso e cosa ne sa ognuno (scheda 26, sim/alarm/); la colla è `alarm_watch`.
+var alarms := AlarmBook.new()
+var alarm_watch := WorldAlarm.new(self)
 ## Il registro dei debiti: chi deve quanto a chi (sim/economy/debt_book.gd), e le sue
 ## porte in paese: saldi, solleciti, credito perso, prestiti (autoload/world_debts.gd).
 var debts := DebtBook.new()
@@ -130,14 +155,23 @@ var house_works := WorldHouse.new(self)
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()
 var scene_works := WorldScenes.new(self)
+## Chi ha lasciato il paese per sempre (Departures); si salva con il mondo.
+var departures := Departures.new()
+## I controlli dopo il tick di ogni abitante (autoload/world_checks.gd).
+var checks := WorldChecks.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
+## Le lampade accese, stanza per stanza (si salva nella sezione `luci`), e chi le aggiorna.
+var lights := RoomLights.new()
+var light_watch := WorldLights.new(self)
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
 ## Le missioni (docs/sistemi/missioni.md): a che punto è il giocatore (si salva nella
 ## sezione `missioni`) e i modelli di data/missioni/ (senza stato).
 var quests := QuestLog.new()
 var quest_defs := QuestRules.load_all()
+## La colla delle missioni con i finali: conseguenze e chiusure da sole (autoload/world_quests.gd).
+var quest_works := WorldQuests.new(self)
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
 ## L'orda a ondate dell'arena degli zombie (WaveRules): ondata in corso e primati.
@@ -145,11 +179,15 @@ var waves := WaveState.new()
 ## Il Lungo si accende dal menu di pausa: di base è spento (per chi non ama l'horror). È una
 ## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
 var stalker_enabled := false
+## La modalità di gioco (Esc, Gameplay): vero = Survival (SurvivalRules), falso = Highlander.
+var survival := false
 const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
+## La fotografia del mondo condivisa dai tick dello stesso fotogramma (_context()).
+var _frame_ctx: WorldContext = null
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
@@ -162,9 +200,12 @@ func _ready() -> void:
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
 	GameClock.hour_changed.connect(_on_hour_secrets)
+	GameClock.hour_changed.connect(scene_works.on_hour)
+	GameClock.hour_changed.connect(quest_works.on_hour)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
+		survival = bool(cfg.get_value("gioco", "survival", false))
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
@@ -307,6 +348,11 @@ var player_doing: NpcAction = null
 var _player_last_hours := -1.0
 
 
+## Dov'è `who` c'è una lampada accesa? (per la vista degli abitanti: PerceptionRules.light_at)
+func lamps_on(who: Character) -> bool:
+	return who.current_room != null and lights.is_lit(who.current_room.id)
+
+
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
 ## (gli ultimi STUCK_LOG_SIZE) per il pannello di debug e per i test.
 const STUCK_LOG_SIZE := 20
@@ -343,8 +389,17 @@ func _update_household(mind: NpcMind) -> void:
 		if m != null:
 			home[id] = is_at_home(id)
 			asleep[id] = m.is_asleep()
+	# chi è in casa ci pensa: chiudo a chiave? (HomeLock: letto, paura, buio da solo)
+	var wary := {}
+	var inside := 0
+	for id: StringName in home:
+		if home[id]:
+			inside += 1
+	for id: StringName in home:
+		if home[id]:
+			wary[id] = HomeLock.wants_locked(minds[id], GameClock.time.hour(), GameClock.time.total_hours, inside == 1)
 	var was_locked := mind.household.door_locked
-	mind.household.update_family(GameClock.time.hour(), home, asleep)
+	mind.household.update_family(GameClock.time.hour(), home, asleep, wary)
 	# La porta vera (LockRegistry) segue l'abitudine solo quando il padrone decide di
 	# chiudere o aprire: se nel frattempo qualcuno l'ha aperta o forzata, resta così.
 	if mind.household.door_locked != was_locked or not _doors_synced.has(mind.npc_id):
@@ -433,22 +488,6 @@ func _owner_at_home(victim: NpcMind) -> bool:
 	return NpcTheft.owner_in_building(buildings.building_at(home.position), buildings.building_at(npc_positions[victim.npc_id]))
 
 
-## Chi ha in agenda il dispetto e trova il padrone in casa (anche di sotto, al lavoro)
-## ci rinuncia per oggi invece di salirgli in camera: riproverà un altro giorno.
-func _check_spite_visit(mind: NpcMind) -> void:
-	var now := GameClock.time.total_hours
-	var due := mind.agenda.due(now)
-	if due.is_empty() or due.get("goal", "") == "":
-		return
-	var def: GoalDefinition = mind.goals.definitions.get(StringName(due["goal"]))
-	var goal := mind.goals.find(StringName(due["goal"]))
-	if def == null or goal == null or def.intention != Intention.SPITE:
-		return
-	var victim: NpcMind = minds.get(goal.about)
-	if victim != null and not victim.is_asleep() and _owner_at_home(victim):
-		Agenda.give_up(due, now)
-
-
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
 func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
@@ -512,12 +551,12 @@ func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
 
 
 ## Il giocatore era a portata d'orecchio mentre `speaker_id` raccontava una voce a un
-## altro abitante: ora la sa anche lui (una volta sola per voce).
-func overhear(memory: Memory, speaker_id: StringName) -> void:
+## altro abitante (`listener_id`): ora la sa anche lui (una volta sola per voce).
+func overhear(memory: Memory, speaker_id: StringName, listener_id: StringName = &"") -> void:
 	if player_knowledge == null or player_knowledge.rumors.knows(memory.key()):
 		return
 	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng), GameClock.time.total_hours)
-	overheard.emit(memory, speaker_id)
+	overheard.emit(memory, speaker_id, listener_id)
 
 
 ## id dell'abitante -> età (per Bonds).
@@ -528,6 +567,10 @@ func ages() -> Dictionary:
 	return out
 
 
+## Una fotografia nuova del mondo per chi la chiede da fuori (dialoghi, regista, salti di
+## tempo: chi la modifica, come WorldSkip, ne ha una sua). Dentro _process i tick e i
+## controlli dello stesso fotogramma ne usano una sola (_context()): costa circa un
+## quinto di un tick, rifarla per ogni controllo era la voce più cara dopo la mente.
 func make_context() -> WorldContext:
 	var ctx := WorldContext.new()
 	ctx.day = GameClock.time.day()
@@ -541,36 +584,47 @@ func make_context() -> WorldContext:
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.secrets = secrets
-	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
 	ctx.quests = quests
 	ctx.quest_defs = quest_defs
+	ctx.scenes = scenes
 	ctx.debts = debts
 	ctx.minds = minds
-	ctx.jailed.clear()
-	for id: StringName in minds:
-		if law.is_jailed(id):
-			ctx.jailed[id] = true
 	ctx.house = house
 	ctx.house_jobs = house_jobs
+	ctx.buildings = buildings
+	# un giro solo sulle menti: età (Bonds), umore in faccia, chi dorme, chi è in cella
 	for id: StringName in minds:
-		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
-		if (minds[id] as NpcMind).is_asleep():
+		var mind: NpcMind = minds[id]
+		ctx.ages[id] = mind.age
+		ctx.moods[id] = mind.satisfaction
+		if mind.is_asleep():
 			ctx.asleep[id] = true
+		if law.is_jailed(id):
+			ctx.jailed[id] = true
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
 	for id: StringName in shops:
 		ctx.on_duty[id] = ShopRules.keepers_on_duty(id, minds)
-	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
-	for id: StringName in shops:
+		# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
 		if not shops[id] and not ctx.locked_places.has(id):
 			var keepers := ShopRules.keepers(id, minds)
 			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
+	ctx.alarms = alarms
+	ctx.law = law
 	return ctx
+
+
+## La fotografia del fotogramma in corso: dentro _process è una sola per tutti i tick e
+## i controlli (nessuno di loro la modifica); fuori è nuova come make_context().
+func _context() -> WorldContext:
+	if _frame_ctx == null:
+		return make_context()
+	return _frame_ctx
 
 
 func _process(delta: float) -> void:
@@ -584,25 +638,18 @@ func _process(delta: float) -> void:
 		var now := GameClock.time.total_hours
 		var delta_hours: float = now - _last_tick_hours[npc_id]
 		_last_tick_hours[npc_id] = now
-		minds[npc_id].tick(delta_hours, make_context())
+		if _frame_ctx == null:
+			_frame_ctx = make_context()
+		minds[npc_id].tick(delta_hours, _frame_ctx)
 		_update_household(minds[npc_id])
-		_update_shops()
-		_check_missing_keys(minds[npc_id])
-		_check_armed(minds[npc_id])
-		_check_high(minds[npc_id])
-		_check_culprit(minds[npc_id])
-		_check_act_up(minds[npc_id])
-		_check_stolen_items(minds[npc_id])
-		property.check_denounce(minds[npc_id])
-		combat.check_dead_animals(minds[npc_id])
-		combat.check_corpses(minds[npc_id])
-		policing.check(minds[npc_id])
-		lending.check(minds[npc_id])
-		_check_covert_seen(minds[npc_id])
-		_check_spite_visit(minds[npc_id])
-		ordinance_watch.check(minds[npc_id])
+		checks.after_tick(minds[npc_id])
+	if _frame_ctx != null:
+		_frame_ctx = null
+		_update_shops()  # una volta per giro: chi è al banco cambia con i tick appena fatti
 	combat.watch_the_fallen(delta)
+	alarm_watch.update()
 	policing.update()
+	light_watch.tick(delta)
 	_tick_player(GameClock.time.total_hours)
 
 
@@ -617,138 +664,27 @@ func _tick_player(now: float) -> void:
 		_player_last_hours = now
 		return
 	NeedRules.step(agent, now - _player_last_hours, player_doing)
+	house_works.warm_up(agent, now - _player_last_hours)
 	SubstanceRules.step(agent, now - _player_last_hours, now)  # la canapa mette fame, la cocaina tiene svegli
 	_player_last_hours = now
 
 
-## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
-## giorno resta il ricordo "girava armato", e lo dice ad alta voce.
-func _check_armed(mind: NpcMind) -> void:
-	# il contesto costa: prima i controlli che non ne hanno bisogno
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
-		return
-	var seen := ArmedRules.notice(mind, make_context())
-	if seen.is_empty():
-		return
-	if seen["first"]:
-		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
-
-
-## Scheda 24, gioco punitivo: un abitante che vede il giocatore dopo una cosa grave (ha
-## sparato in paese, ha ammazzato) torna terrorizzato (Terror.on_culprit_seen) e lo
-## grida: chi è lì intorno e sa chi è si rinchiude anche lui. Chi ha fegato lo affronta.
-func _check_culprit(mind: NpcMind) -> void:
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected:
-		return
-	var now := GameClock.time.total_hours
-	if not Terror.on_culprit_seen(mind, AgentState.PLAYER_ID, now):
-		return
-	armed_seen.emit(mind.npc_id, &"rivede_colpevole", {})
-	var here: Vector3 = npc_positions.get(mind.npc_id, Vector3.INF)
-	for other: NpcMind in minds.values():
-		if other != mind and here.distance_to(npc_positions.get(other.npc_id, Vector3.INF)) <= Terror.SHOUT_RADIUS:
-			Terror.on_culprit_shouted(other, AgentState.PLAYER_ID, now)
-
-
-## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima
-## volta del giorno resta il ricordo "l'ho visto conciato", e lo dice ad alta voce
-## (stesso segnale delle armi: NpcVoice cerca la battuta della situazione).
-func _check_high(mind: NpcMind) -> void:
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	var player: AgentState = agents.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected or player == null or player.condition.effects.is_empty():
-		return
-	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
-		return
-	var seen := SubstanceSight.notice(mind, make_context())
-	if seen.is_empty():
-		return
-	if seen["first"] and float(seen["weight"]) != 0.0:
-		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, SubstanceSight.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-	armed_seen.emit(mind.npc_id, seen["situation"], {})
-
-
-## Un abitante ubriaco o strafatto combina qualcosa (SubstanceHabits.act_up): la scenata
-## a chi gli sta antipatico, o canta e sproloquia; chi c'era se lo ricorda e lo racconta.
-func _check_act_up(mind: NpcMind) -> void:
-	if mind.agent.condition.effects.is_empty():
-		return
-	var ctx := make_context()
-	var done := SubstanceHabits.act_up(mind, ctx)
-	if done.is_empty():
-		return
-	var witnesses: Array[StringName] = done["witnesses"]
-	if done["kind"] == &"scenata":
-		var other: NpcMind = minds.get(done["with"])
-		if other != null:
-			SocialIntentions.outburst(mind, other, ctx.total_hours())
-	else:
-		armed_seen.emit(mind.npc_id, done["situation"], {})
-	if not witnesses.is_empty():
-		var fact := RumorBus.make_fact(mind.npc_id, SubstanceSight.VERB, &"", npc_places.get(mind.npc_id, &""), SubstanceHabits.WITNESS_WEIGHT)
-		RumorBus.report(fact, witnesses)
-
-
-## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
-func _check_missing_keys(mind: NpcMind) -> void:
-	var missing := LockRules.missing_keys(mind.npc_id, locks, items, container_owners())
-	var at_home: bool = mind.home_place != &"" and npc_places.get(mind.npc_id, &"") == mind.home_place
-	for key in LockRules.newly_noticed(missing, at_home, mind.noticed_missing_keys):
-		var fact := RumorBus.make_fact(mind.npc_id, &"missing_key", key.item_id, mind.home_place, -30.0)
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-
-
-## Un NPC si accorge, ore dopo, che gli manca qualcosa: dalle tasche (TheftRules)
-## o da casa quando ci torna (HomeTheft). Se sospetta di qualcuno, il ricordo ha il
-## suo nome (e gira come voce); altrimenti "qualcuno".
-func _check_stolen_items(mind: NpcMind) -> void:
-	if mind.stolen_items.is_empty():
-		return
-	var now := GameClock.time.total_hours
-	var at_home := is_at_home(mind.npc_id)
-	var noticed := TheftRules.newly_noticed(mind, now)
-	noticed.append_array(HomeTheft.newly_noticed(mind, now, at_home, _uids_owned_by(mind.npc_id)))
-	for rec in noticed:
-		var suspect: StringName = rec["suspect"]
-		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), HomeTheft.rumor_weight(suspect))
-		if rec.get("seen", false):
-			# l'aveva visto portarsela via: non è un sospetto, è un furto
-			fact = RumorBus.make_fact(suspect, &"stole_from", mind.npc_id, npc_places.get(mind.npc_id, &""), -60.0)
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-		thing_missed.emit(mind.npc_id, rec["item"], suspect)
-
-
-## uid degli oggetti che `owner_id` ha addosso o nei suoi contenitori.
-func _uids_owned_by(owner_id: StringName) -> Dictionary:
-	var out := {}
-	var agent: AgentState = agents.get(owner_id)
-	if agent != null:
-		for item: ItemInstance in agent.inventory.items:
-			out[item.uid] = true
-	for id: StringName in containers:
-		if containers[id]["owner"] == owner_id:
-			for item: ItemInstance in (containers[id]["inventory"] as Inventory).items:
-				out[item.uid] = true
-	return out
-
-
-## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
-## casa e sveglio, va ad aprire (il suo corpo ascolta door_knocked).
+## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): risponde chi è dentro
+## e sveglio, o chi è fuori lì vicino (WorldProperty.door_answer); il suo corpo ascolta
+## door_knocked. Se non risponde nessuno la bussata resta al padrone.
 func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> void:
-	var host: NpcMind = minds.get(door_host(owner_id))
-	if host == null or visitor == null:
+	if visitor == null or not minds.has(owner_id):
+		return
+	var answer := property.door_answer(owner_id, door)
+	var host: NpcMind = minds.get(answer["id"] if answer["reply"] != VisitRules.Reply.NOBODY else owner_id)
+	if host == null:
 		return
 	VisitRules.knock(host, visitor.character_id, GameClock.time.total_hours)
 	door_knocked.emit(host.npc_id, visitor.character_id, door, visitor)
 
 
 ## L'ospite di uno di casa è ospite di tutti: chi l'ha fatto entrare l'ha detto agli altri.
-func _share_guest(host: NpcMind, visitor_id: StringName) -> void:
+func share_guest(host: NpcMind, visitor_id: StringName) -> void:
 	var h := household_of(host.npc_id)
 	if h == null:
 		return
@@ -758,31 +694,20 @@ func _share_guest(host: NpcMind, visitor_id: StringName) -> void:
 			host.guests[visitor_id] = maxf(float(host.guests.get(visitor_id, 0.0)), float(m.guests[visitor_id]))
 
 
-## Chi viene ad aprire alla casa di `owner_id`: il primo di casa che è dentro e
-## sveglio (in ordine: padrone, poi gli altri), altrimenti il padrone stesso.
-func door_host(owner_id: StringName) -> StringName:
-	var h := household_of(owner_id)
-	if h == null:
-		return owner_id
-	var order: Array[StringName] = [owner_id]
-	order.append_array(h.members)
-	for id: StringName in order:
-		var m: NpcMind = minds.get(id)
-		if m != null and not m.is_asleep() and is_at_home(id):
-			return id
-	return owner_id
-
-
 ## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla
 ## percezione). Se non è ospite né di casa si allarma, e il fatto diventa un ricordo.
-func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
+## `verdict` e `room` vengono dalle stanze (WorldProperty.report_room): il padrone ha già
+## avvertito, quindi niente benvenuti, e il fatto dipende da dove l'ha trovato.
+func report_intrusion(intruder_id: StringName, owner_id: StringName, verdict := RoomRules.Verdict.FREE, room: RoomInfo = null) -> void:
 	var host: NpcMind = minds.get(owner_id)
 	if host == null:
 		return
-	_share_guest(host, intruder_id)
-	var reaction := VisitRules.on_intruder(host, intruder_id, GameClock.time.total_hours)
+	share_guest(host, intruder_id)
+	var now: float = GameClock.time.total_hours
+	var warned := room != null
+	var reaction := VisitRules.on_intruder(host, intruder_id, now, RoomRules.anger_extra(verdict, room, now) if warned else 0.0, warned)
 	if reaction == VisitRules.Intrusion.ALARMED:
-		var fact := RumorBus.make_fact(intruder_id, &"entered_home", owner_id, host.home_place, -20.0)
+		var fact := RumorBus.make_fact(intruder_id, RoomRules.offense_verb(verdict) if warned else RoomRules.VERB_ENTERED, owner_id, host.home_place, -20.0)
 		RumorBus.report(fact, [owner_id] as Array[StringName])
 	intruder_found.emit(owner_id, intruder_id, reaction)
 
@@ -800,10 +725,9 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	if victim == null:
 		return
 	var witnesses: Array[StringName] = []
-	for mind: NpcMind in minds.values():
-		var aw: Awareness = mind.awareness.get(taker_id)
-		if mind.npc_id != taker_id and aw != null and aw.detected:
-			witnesses.append(mind.npc_id)
+	# chi dorme o è a terra non ha visto niente (WorldProperty.seeing)
+	for mind in seeing(taker_id):
+		witnesses.append(mind.npc_id)
 	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
 	for id in seen_by:
 		if id != taker_id and not witnesses.has(id):
@@ -859,8 +783,8 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 
 
 ## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
-func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
-	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3, label := "") -> void:
+	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos, label)
 
 
 ## Il giocatore è stato `hours` ore di gioco nel bosco di notte (`haunting`) o fuori:
@@ -875,6 +799,15 @@ func set_stalker_enabled(on: bool) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(GAME_SETTINGS_PATH)
 	cfg.set_value("gioco", "lungo", on)
+	cfg.save(GAME_SETTINGS_PATH)
+
+
+## Sceglie la modalità Survival o Highlander e la ricorda per le prossime partite.
+func set_survival(on: bool) -> void:
+	survival = on
+	var cfg := ConfigFile.new()
+	cfg.load(GAME_SETTINGS_PATH)
+	cfg.set_value("gioco", "survival", on)
 	cfg.save(GAME_SETTINGS_PATH)
 
 
@@ -968,26 +901,6 @@ func player_witnessed(npc_id: StringName) -> void:
 	var s := mind.secret(CovertRules.current_secret(mind, GameClock.time.total_hours))
 	if s != null:
 		CovertRules.witnessed(player_knowledge, s, mind.current.id, GameClock.time.total_hours)
-
-
-## Un abitante che non c'entra si trova davanti `mind` mentre fa la sua cosa nascosta
-## (è arrivato dopo: prima, lui avrebbe rinunciato): il fatto gira come ogni altro.
-func _check_covert_seen(mind: NpcMind) -> void:
-	var now: float = GameClock.time.total_hours
-	if not CovertRules.is_doing(mind, now):
-		return
-	var s := mind.secret(CovertRules.current_secret(mind, now))
-	if s == null or not s.has_fact():
-		return
-	var place: StringName = npc_places.get(mind.npc_id, &"")
-	for id: StringName in minds:
-		var other: NpcMind = minds[id]
-		if place == &"" or id == mind.npc_id or npc_places.get(id, &"") != place or other.is_asleep():
-			continue
-		var m := CovertRules.fact_for_witness(other, s, now)
-		if m != null:
-			m.place = place
-			RumorBus.report(m, [id] as Array[StringName])
 
 
 ## A ogni ora: i segreti che sono usciti (SecretAftermath). Il padrone che scopre la

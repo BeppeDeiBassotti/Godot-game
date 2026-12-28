@@ -30,6 +30,50 @@ func _init(world: Node) -> void:
 	_w = world
 
 
+## Vero se `id` è adesso tra i muri della casa di questa porta (non in giardino o nell'orto:
+## "in casa" vuol dire dentro i muri). Senza la pianta degli edifici vale il luogo.
+func inside_house(id: StringName, door: Node3D) -> bool:
+	var building: StringName = door.call(&"building") if door != null and door.has_method(&"building") else &""
+	if building == &"" or not _w.npc_positions.has(id):
+		return _w.is_at_home(id)
+	return _w.buildings.building_at(_w.npc_positions[id] + Vector3(0.0, 1.0, 0.0)) == building
+
+
+## Chi risponde a una bussata alla porta di casa di `owner_id` e come (VisitRules.who_answers):
+## {"id", "reply"}. Chi è dentro apre; se dentro non c'è nessuno sveglio, chi è fuori lì
+## vicino chiama da dov'è.
+func door_answer(owner_id: StringName, door: Node3D) -> Dictionary:
+	var order: Array[StringName] = [owner_id]
+	var h: Household = _w.household_of(owner_id)
+	if h != null:
+		for id: StringName in h.members:
+			if id not in order:
+				order.append(id)
+	var people: Array[Dictionary] = []
+	for id in order:
+		var m: NpcMind = _w.minds.get(id)
+		if m == null or m.is_dead():
+			continue
+		people.append({"id": id, "inside": inside_house(id, door), "distance": _door_distance(id, door),
+			"awake": not m.is_asleep() and not m.is_knocked_out() and not m.is_dying()})
+	return VisitRules.who_answers(people)
+
+
+## Dov'è `sought` per chi apre al posto suo la porta di casa (VisitRules.Whereabouts).
+func whereabouts(sought: StringName, door: Node3D) -> VisitRules.Whereabouts:
+	var m: NpcMind = _w.minds.get(sought)
+	if m == null:
+		return VisitRules.Whereabouts.AWAY
+	return VisitRules.whereabouts(inside_house(sought, door), m.is_asleep(), _door_distance(sought, door))
+
+
+func _door_distance(id: StringName, door: Node3D) -> float:
+	if door == null or not _w.npc_positions.has(id):
+		return INF
+	var to: Vector3 = _w.npc_positions[id] - door.global_position
+	return Vector2(to.x, to.z).length()
+
+
 ## Il locale aperto a tutti (bottega, ufficio) sotto la casa di `host`, se `pos` è tra i
 ## muri di quell'edificio e oltre la soglia della parte privata (ThresholdRules); null
 ## se no. Finché non ci sono le stanze vere il locale è il luogo con l'id dell'edificio.
@@ -63,7 +107,7 @@ func seeing(id: StringName) -> Array[NpcMind]:
 		if mind.npc_id == id or mind.is_asleep() or mind.is_knocked_out():
 			continue
 		var aw: Awareness = mind.awareness.get(id)
-		if aw != null and aw.detected:
+		if aw != null and aw.watching(GameClock.time.total_hours):
 			out.append(mind)
 	return out
 
@@ -179,6 +223,53 @@ func report_loitering(owner_id: StringName, who: StringName, event: YardRules.Ev
 	if event == YardRules.Event.SEND_AWAY:
 		RumorBus.report(RumorBus.make_fact(who, Offense.VERB_LOITERED, owner_id, mind.home_place, Offense.WEIGHT_LOITERED), [owner_id] as Array[StringName])
 	_w.yard_event.emit(owner_id, who, YardRules.SITUATIONS[event])
+
+
+# --- Le stanze di casa (RoomRules) ----------------------------------------------
+
+## Il locale di questa stanza adesso è aperto davvero? (una bottega vuole qualcuno al banco)
+func room_open(room: RoomInfo) -> bool:
+	if room.kind == &"latrina":
+		return true
+	var place: PlaceInfo = _w.places.get(room.place_id)
+	return place == null or not place.has_tag(&"bottega") or _w.is_shop_open(room.place_id)
+
+
+## Di chi è la casa in cui si trova chi sta in questa stanza: &"" all'aperto e nei locali
+## aperti a tutti (RoomRules.is_in_house, la sola definizione).
+func house_of_room(room: RoomInfo) -> StringName:
+	return room.owner_id if RoomRules.is_in_house(room, GameClock.time.hour(), room_open(room)) else &""
+
+
+## Nello stesso edificio di questa stanza c'è adesso un locale aperto a tutti?
+func public_open_beside(room: RoomInfo) -> bool:
+	var hour: float = GameClock.time.hour()
+	for r: RoomInfo in _w.rooms.rooms_of(room.building):
+		if r.access == RoomInfo.Access.PUBLIC and r.is_open(hour) and room_open(r) and r.kind != &"latrina":
+			return true
+	return false
+
+
+## Come sta `who` nella stanza `room` agli occhi di `host`, uno di casa.
+func room_verdict(host: NpcMind, who: StringName, room: RoomInfo) -> RoomRules.Verdict:
+	var law: LawBook = _w.law
+	if who == AgentState.PLAYER_ID and room.building == Justice.OFFICER_PLACE and law.is_jailed(who):
+		return RoomRules.Verdict.FREE  # in cella ce l'ha messo lui
+	var now: float = GameClock.time.total_hours
+	if not VisitRules.is_guest(host, who, now):
+		_w.share_guest(host, who)  # l'ha fatto entrare un altro di casa
+	var v := RoomRules.verdict(host, who, room, now, _w.household_of(host.npc_id), room_open(room))
+	return RoomRules.from_counter(host, who, v, room, public_open_beside(room))
+
+
+## `owner_id` fa un passo con `who`, visto dove non deve stare: le parole le dice il
+## corpo (room_event), l'intrusione passa dalla porta di sempre.
+func report_room(owner_id: StringName, who: StringName, event: RoomRules.Event, v: RoomRules.Verdict, room: RoomInfo) -> void:
+	if event == RoomRules.Event.NONE:
+		return
+	if event == RoomRules.Event.OFFENSE:
+		_w.report_intrusion(who, owner_id, v, room)
+	_w.room_event.emit(owner_id, who, RoomRules.situation(event, v), room.title())
 
 
 # --- Convincere chi si ha vicino (Offense.denounce) -------------------------------

@@ -24,6 +24,8 @@ const WATCH_SECONDS := 0.5
 ## Chi resta senza un'azione per tanti secondi reali "non sa cosa fare".
 const IDLE_SECONDS := 10.0
 const NOTE_LOCK := &"nota_problema"
+## Gli umori forti come nomi, che vanno bene per un uomo e per una donna (MoodRules.state).
+const MOOD_NOUNS := {&"": "di nuovo normale", &"terrorizzato": "terrore", &"scosso": "spavento", &"arrabbiato": "rabbia"}
 
 ## Una riga nuova nel registro (la finestra F4 la mostra).
 signal entry_added(entry: EventLog.Entry)
@@ -87,6 +89,15 @@ func add(kind: EventLog.Kind, text: String, who: Array[StringName] = []) -> void
 ## dizionari {serial, ora, chi, tipo, testo, volte}: per chi le legge da fuori (sfera di debug).
 func entries_since(serial: int) -> Array[Dictionary]:
 	return events.since(serial)
+
+
+## Il percorso di un file compagno di questa partita, con lo stesso orario nel nome:
+## companion_path("sfera", "md") = registri/sfera_<orario>.md. Vuoto se il registro è spento.
+## Si cancella insieme al registro quando la partita è tra le più vecchie (KEEP_FILES).
+func companion_path(prefix: String, extension: String) -> String:
+	if not enabled or file_path == "":
+		return ""
+	return "%s/%s_%s.%s" % [_folder, prefix, _stamp, extension]
 
 
 ## "g2 14:05": il giorno e l'ora del gioco.
@@ -179,12 +190,13 @@ func _watch_feelings(id: StringName, mind: NpcMind) -> void:
 	var mood := MoodRules.state(mind, now)
 	if _moods.has(id) and _moods[id] != mood:
 		var cause := MoodRules.cause_of(mind, mood) if mood != &"" else &""
-		add(EventLog.Kind.EVENTO, "%s ora è %s%s" % [mind.display_name, String(mood) if mood != &"" else "tranquillo",
+		# il registro non sa il genere degli abitanti: l'umore come nome ("terrore"), non come aggettivo
+		add(EventLog.Kind.EVENTO, "%s: umore %s%s" % [mind.display_name, MOOD_NOUNS.get(mood, String(mood)),
 			" (per: %s)" % MemoryText.pretty(cause) if cause != &"" else ""], [id] as Array[StringName])
 	_moods[id] = mood
 	var r := mind.reaction
 	if r != null and r.felt != Reaction.Kind.NONE and int(_reactions.get(id, r.serial)) != r.serial:
-		add(EventLog.Kind.EVENTO, "%s reagisce verso %s: %s" % [mind.display_name, _who(r.toward), r.describe()], [id, r.toward] as Array[StringName])
+		add(EventLog.Kind.EVENTO, "%s reagisce%s: %s" % [mind.display_name, " verso " + _who(r.toward) if r.toward != &"" else "", r.describe()], [id, r.toward] as Array[StringName])
 	if r != null:
 		_reactions[id] = r.serial
 
@@ -200,12 +212,32 @@ func _watch_sight(id: StringName, mind: NpcMind) -> void:
 			now_seen[target] = true
 	for target: Variant in now_seen:
 		if not was.has(target):
-			add(EventLog.Kind.VEDE, "%s vede %s%s (%s)" % [mind.display_name, _who(StringName(target)), _holding(StringName(target)),
-				_distance_text(id, StringName(target))], [id, StringName(target)] as Array[StringName])
+			var state := ", " + player_state() if StringName(target) == AgentState.PLAYER_ID else ""
+			add(EventLog.Kind.VEDE, "%s vede %s%s (%s%s)" % [mind.display_name, _who(StringName(target)), _holding(StringName(target)),
+				_distance_text(id, StringName(target)), state], [id, StringName(target)] as Array[StringName])
 	for target: Variant in was:
 		if not now_seen.has(target):
 			add(EventLog.Kind.VEDE, "%s non vede più %s" % [mind.display_name, _who(StringName(target))], [id, StringName(target)] as Array[StringName])
 	_sight[id] = now_seen
+
+
+## Com'è messo il giocatore in questo momento, per le righe "vede" e "testimoni":
+## "tu accovacciato, in luce, al chiuso". Serve a capire se uno ti ha visto quando
+## credevi di essere nascosto.
+func player_state() -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Character
+	if player == null:
+		return "tu ?"
+	var light := PerceptionRules.light_at(GameClock.time.hour(), player.is_indoor, WorldState.lamps_on(player))
+	return "tu %s, %s, %s" % ["accovacciato" if player.is_crouching else "in piedi",
+		"al buio" if light < 0.3 else "in luce", "al chiuso" if player.is_indoor else "all'aperto"]
+
+
+## Quello che l'indicatore in alto direbbe adesso al giocatore: "VISTO" se almeno un
+## abitante l'ha scoperto, altrimenti "NASCOSTO" (ui/stealth_indicator.gd).
+func indicator_text() -> String:
+	var aw: Awareness = WorldState.strongest_awareness_of(AgentState.PLAYER_ID).get("awareness")
+	return "VISTO" if aw != null and aw.detected else "NASCOSTO"
 
 
 ## " con il fucile in mano" se `who` (il giocatore o un abitante) tiene qualcosa.
@@ -258,8 +290,8 @@ func _on_noise(pos: Vector3, radius: float, kind: StringName) -> void:
 		add(EventLog.Kind.SENTE, "%s sente %s e vede chi è stato (a %.0f m)" % [_who(id), kind,
 			(WorldState.npc_positions[id] as Vector3).distance_to(pos)], [id, shooter] as Array[StringName])
 		all.append(id)
-	add(EventLog.Kind.EVENTO, "%s%s a %s · ti hanno visto: %s · l'hanno sentito: %s" % [kind,
-		" (tuo)" if shooter != &"" else "", _place_text(pos),
+	add(EventLog.Kind.EVENTO, "%s%s a %s · hanno visto chi è stato: %s · l'hanno sentito: %s" % [kind,
+		" del giocatore" if shooter != &"" else "", _place_text(pos),
 		", ".join(saw) if not saw.is_empty() else "nessuno", ", ".join(heard) if not heard.is_empty() else "nessuno"], all)
 
 
@@ -270,7 +302,7 @@ func _place_text(pos: Vector3) -> String:
 
 func _who(id: StringName) -> String:
 	if id == AgentState.PLAYER_ID:
-		return "te"
+		return "il giocatore"
 	if id == &"":
 		return "nessuno"
 	return name_of(id)
@@ -415,7 +447,7 @@ func _open_file() -> void:
 	_file.store_line("Iniziata: %s" % Time.get_datetime_string_from_system(false, true))
 	_file.store_line("Codice: %s" % _git_version())
 	_file.store_line("Godot %s · %s · %s" % [Engine.get_version_info()["string"], OS.get_name(), RenderingServer.get_video_adapter_name()])
-	_file.store_line("Righe: ora del gioco, categoria (ERRORE, AVVISO, BLOCCO, IA, LENTO, NOTA, EVENTO, AZIONE, ORA), testo.")
+	_file.store_line("Righe: ora del gioco, categoria (ERRORE, AVVISO, BLOCCO, IA, LENTO, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI, SFERA), testo.")
 	_file.store_line("")
 	_file.flush()
 
@@ -426,7 +458,7 @@ func _write(line: String, kind: EventLog.Kind) -> void:
 	if not _small and _file.get_length() > MAX_BYTES:
 		_small = true
 		_file.store_line("… il file è grande: da qui solo i problemi")
-	if _small and not EventLog.PROBLEMS.has(kind):
+	if _small and not EventLog.KEEP_WHEN_BIG.has(kind):
 		return
 	_file.store_line(line)
 	_file.flush()
@@ -467,6 +499,10 @@ func _clean_old() -> void:
 		var old: String = files.pop_front()
 		DirAccess.remove_absolute(_folder + "/" + old)
 		var stamp := old.trim_prefix("partita_").trim_suffix(".txt")
+		# i file compagni della stessa partita (la chat con la sfera: companion_path)
+		for side: String in DirAccess.get_files_at(_folder):
+			if side != old and side.contains("_" + stamp + "."):
+				DirAccess.remove_absolute(_folder + "/" + side)
 		for photo: String in DirAccess.get_files_at(_folder + "/foto"):
 			if photo.begins_with(stamp):
 				DirAccess.remove_absolute(_folder + "/foto/" + photo)

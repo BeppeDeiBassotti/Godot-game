@@ -36,6 +36,9 @@ const YES := &"si"
 const NO := &"no"
 # Mettere pressione o toglierla.
 const THREAT := &"minaccia"
+## Una minaccia sul serio ("Ti ammazzo"), solo dalla riga di "Cambia registro…": è una
+## minaccia vera anche a mani vuote (PressTalk.VERB_THREAT).
+const DEATH_THREAT := &"minaccia_morte"
 const CALM := &"calma"
 const ACCUSE := &"accusa"
 # Parole grosse e parole dolci.

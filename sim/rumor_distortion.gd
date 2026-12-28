@@ -39,7 +39,7 @@ const BLAMABLE: Array[int] = [Offense.Grade.NUISANCE, Offense.Grade.THEFT]
 const NEVER_BLAMED: Array[StringName] = [&"escaped_cell", &"carries_item_of", &"missing_item"]
 ## Fatti legati al posto dove sono successi: una porta forzata o una finestra scavalcata
 ## non si spostano in piazza.
-const PLACE_BOUND: Array[StringName] = [&"entered_home", &"climbed_window", &"opened_window", &"picked_lock", &"forced_lock", &"escaped_cell", &"loitered"]
+const PLACE_BOUND: Array[StringName] = [&"entered_home", &"snooped_room", &"entered_forbidden", &"climbed_window", &"opened_window", &"picked_lock", &"forced_lock", &"escaped_cell", &"loitered"]
 ## Fino a che grado il posto si può confondere: dove hanno picchiato o ammazzato
 ## qualcuno il paese lo sa bene (e ci corre l'autorità).
 const MOVABLE_UP_TO := Offense.Grade.THEFT
@@ -201,8 +201,8 @@ static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory, rules: Set
 
 ## La voce `m` come la racconta `speaker` dando la colpa a `goat`: un fatto falso,
 ## messo in giro da lui.
-static func blame(m: Memory, speaker_id: StringName, goat: StringName, rng: RandomNumberGenerator) -> Memory:
-	var heard := m.retold(speaker_id, 0.0, rng)
+static func blame(m: Memory, speaker_id: StringName, goat: StringName, rng: RandomNumberGenerator, now: float = -1.0) -> Memory:
+	var heard := m.retold(speaker_id, 0.0, rng, now)
 	heard.subject = goat
 	heard.is_true = false
 	heard.origin = speaker_id

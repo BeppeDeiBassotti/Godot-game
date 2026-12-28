@@ -84,3 +84,12 @@ func test_since_gives_only_new_lines_with_who() -> void:
 	rec.add(EventLog.Kind.SENTE, "Bill sente sparo", "g1 08:01", 1, [&"bill"] as Array[StringName])
 	assert_eq(rec.since(int(first[0]["serial"])).size(), 1, "solo la riga nuova")
 	assert_eq(rec.recent(10, true, &"bill").size(), 1, "filtro su un abitante")
+
+
+func test_sphere_lines_have_their_tag_and_survive_a_big_file() -> void:
+	var rec := EventLog.new()
+	rec.add(EventLog.Kind.SFERA, "Domanda: perché Rosa scappa?", "g1 09:00", 0)
+	assert_eq(rec.since(0)[0]["tipo"], "sfera")
+	assert_true(EventLog.file_line(rec.entries[0]).contains("SFERA"))
+	assert_true(EventLog.KEEP_WHEN_BIG.has(EventLog.Kind.SFERA), "la chat con la sfera resta anche nel file grande")
+	assert_false(EventLog.PROBLEMS.has(EventLog.Kind.SFERA), "una domanda non è un problema")

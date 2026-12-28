@@ -8,11 +8,9 @@ extends RefCounted
 ## - confront(): il corpo (NpcLaw) è arrivato dal colpevole: multa o cella.
 ## - update(): ogni fotogramma, chi ha finito la pena esce e chi ha aperto la cella è evaso.
 ## - pay_bail(): il giocatore paga la cauzione dalla porta della cella.
+## - bars_forced() / broke_out(): le sbarre della finestrella (world/sbarre_cella.gd).
 
 var _w: Node  # WorldState
-## La forza della legge (scheda 17, O3): id -> ora di gioco dell'ultima violenza (colpo
-## dato o sparo). Dura pochi secondi (LawForce.RECENT_VIOLENCE_HOURS): non si salva.
-var _last_violence := {}
 ## Contro chi l'appuntato ha la pistola puntata adesso (&"" = nessuno): i suoi colpi
 ## contro di lui sono in servizio (is_lawful).
 var force_target: StringName = &""
@@ -34,21 +32,6 @@ func officer() -> StringName:
 
 var _officer: StringName = &""
 var _officer_frame := -1
-
-
-## `who` ha appena fatto violenza (ha colpito qualcuno o ha sparato). I colpi in servizio
-## dell'appuntato non contano.
-func note_violence(who: StringName) -> void:
-	if who == &"" or (who == officer() and force_target != &""):
-		return
-	_last_violence[who] = GameClock.time.total_hours
-
-
-## Da quante ore `who` non fa violenza (INF = mai, da quando è partito il gioco).
-func hours_since_violence(who: StringName) -> float:
-	if not _last_violence.has(who):
-		return INF
-	return GameClock.time.total_hours - float(_last_violence[who])
 
 
 ## Il colpo (o lo sparo, `victim_id` vuoto) di `attacker_id` è dell'appuntato in servizio.
@@ -74,8 +57,15 @@ func check(mind: NpcMind) -> void:
 		return
 	var book: LawBook = _w.law
 	var now: float = GameClock.time.total_hours
-	if mind.is_asleep() or mind.is_knocked_out() or book.is_jailed(mind.npc_id):
+	if mind.is_knocked_out() or book.is_jailed(mind.npc_id):
 		return
+	if mind.is_asleep():
+		# un sospettato da cercare lo butta giù dal letto: la ricerca è la priorità, anche
+		# di notte (regola dell'utente del 13/12/2026)
+		var wanted := book.pursuit != &"" or Justice.next_culprit(mind, book, _alive(), _w.ages(), now, fines()) != &""
+		if not wanted or not mind.wake(_w.make_context(), Justice.GIVE_UP_HOURS):
+			return
+		_w.npc_event.emit(mind.npc_id, &"si_alza_per_cercare", {})
 	if book.pursuit != &"":
 		var alive := _alive()
 		if not alive.has(book.pursuit) or book.is_jailed(book.pursuit) or not _has_case(mind, book.pursuit):
@@ -99,9 +89,93 @@ func fines() -> Dictionary:
 	return book.fines(GameClock.time.day()) if book != null else {}
 
 
+## L'appuntato ha raggiunto il giocatore: prima di multarlo o portarlo via gli contesta il
+## fatto e lo lascia rispondere (LawTalk). Apre il colloquio in LawBook.hearing; false se
+## non c'è niente da contestare.
+func open_hearing(culprit: StringName, in_cell := false) -> bool:
+	var book: LawBook = _w.law
+	var cop_id := officer()
+	var cop: NpcMind = _w.minds.get(cop_id)
+	if cop == null or culprit == &"":
+		return false
+	var charge: Dictionary = {}
+	var proven := false
+	if in_cell:
+		# in cella i conti sono già chiusi: si riparte dall'accusa dell'arresto
+		charge = (book.charges.get(culprit, {}) as Dictionary).duplicate()
+		if charge.is_empty():
+			return false
+	else:
+		var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
+		if c["sanction"] == Justice.Sanction.NONE:
+			return false
+		var worst: Memory = c["worst"]
+		proven = bool(c["proven"])
+		charge = Defense.charge_from(worst, c["sanction"] == Justice.Sanction.ARREST,
+			MemoryText.describe(worst, RumorBus.names()) if worst != null else "ha combinato un guaio",
+			float(c["hours"]), int(c["fine"]), int(c["bail"]) > 0)
+		book.charges[culprit] = charge.duplicate()
+	var known := {}
+	for place: StringName in _w.places:
+		known[place] = true
+	book.hearing = charge
+	book.hearing.merge({
+		"officer": cop_id, "culprit": culprit, "asked": false, "outcome": "", "said": "",
+		"proven": proven, "in_cell": in_cell, "liar": book.is_liar(culprit) and not in_cell,
+		"places": Defense.alibi_places(book.trail, charge, known),
+		"people": Defense.people(_w.minds, charge, cop_id, _w.ages()),
+	})
+	return true
+
+
+## Il colloquio è finito con una versione da verificare (alibi o testimone): l'appuntato
+## ci mette Defense.CHECK_HOURS, e intanto non lo insegue (in cella: resta dentro).
+func start_check(culprit: StringName, found: Dictionary, in_cell := false) -> void:
+	var now: float = GameClock.time.total_hours
+	(_w.law as LawBook).start_check(culprit, bool(found.get("holds", false)), found.get("by", &""), now, Defense.CHECK_HOURS, in_cell)
+	_w.npc_event.emit(officer(), &"verifica_versione", {"di": culprit, "sente": found.get("by", &""), "coperto": bool(found.get("covered", false))})
+	_toast_player(culprit, "L'appuntato va a verificare la tua versione.")
+
+
+## Colto a mentire durante il colloquio: la pena cresce (in cella: quella che resta).
+func caught_lying(culprit: StringName, in_cell := false) -> void:
+	var book: LawBook = _w.law
+	var now: float = GameClock.time.total_hours
+	book.lied[culprit] = now
+	_w.npc_event.emit(officer(), &"colto_a_mentire", {"chi": culprit})
+	if in_cell:
+		book.extend_jail(culprit, now, Defense.LIE_FACTOR)
+		_toast_player(culprit, "Colto a mentire: la pena si allunga. Ancora %d ore." % int(ceilf(book.hours_left(culprit, now))))
+
+
+## La verifica è finita: se la versione regge il conto è chiuso (in cella: esce), se no
+## è colto a mentire e l'appuntato torna a cercarlo (in cella: la pena si allunga).
+func _finish_check() -> void:
+	var book: LawBook = _w.law
+	var done := book.resolve_check(GameClock.time.total_hours)
+	if done.is_empty():
+		return
+	var who: StringName = done["culprit"]
+	var in_cell := bool(done["in_cell"]) and book.is_jailed(who)
+	_w.npc_event.emit(officer(), &"versione_verificata", {"di": who, "regge": bool(done["holds"]), "da": done["by"]})
+	if bool(done["holds"]):
+		_toast_player(who, "L'appuntato ha verificato: la tua versione regge.")
+		if in_cell:
+			release(who, false)
+	elif in_cell:
+		caught_lying(who, true)
+	else:
+		_toast_player(who, "L'appuntato ha scoperto che hai mentito: ti sta cercando.")
+
+
+## L'appuntato ha creduto alla spiegazione: per i fatti fino a adesso il conto è chiuso.
+func excuse(culprit: StringName) -> void:
+	(_w.law as LawBook).settle(culprit, GameClock.time.total_hours)
+
+
 ## L'appuntato ha raggiunto chi inseguiva: multa (se può pagarla) o cella. Restituisce la
 ## battuta da dire {situation, values}, o {} se non c'è più niente da fare.
-func confront(culprit: StringName) -> Dictionary:
+func confront(culprit: StringName, confessed := false) -> Dictionary:
 	var book: LawBook = _w.law
 	var cop_id := officer()
 	var cop: NpcMind = _w.minds.get(cop_id)
@@ -112,6 +186,12 @@ func confront(culprit: StringName) -> Dictionary:
 	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
 	if c["sanction"] == Justice.Sanction.NONE:
 		return {}
+	if book.is_liar(culprit):
+		# colto a mentire: la pena cresce (Defense.LIE_FACTOR)
+		c["hours"] = minf(float(c["hours"]) * Defense.LIE_FACTOR, Justice.MAX_HOURS)
+		c["fine"] = int(ceilf(float(c["fine"]) * Defense.LIE_FACTOR))
+	if not book.charges.has(culprit) and c["worst"] != null:
+		book.charges[culprit] = Defense.charge_from(c["worst"], c["sanction"] == Justice.Sanction.ARREST, MemoryText.describe(c["worst"], RumorBus.names()), float(c["hours"]), int(c["fine"]), int(c["bail"]) > 0)
 	var names: Dictionary = RumorBus.names()
 	var fact_text := MemoryText.describe(c["worst"], names) if c["worst"] != null else "ha combinato un guaio"
 	var values := {"fatto": fact_text, Challenge.LISTENER: culprit}
@@ -128,6 +208,12 @@ func confront(culprit: StringName) -> Dictionary:
 		jail(culprit, hours, Justice.BAIL_PER_HOUR)
 		values["ore"] = str(int(hours))
 		return {"situation": &"legge_multa_niente", "values": values}
+	if not bool(c.get("proven", true)) and not confessed and not book.is_liar(culprit):
+		# solo sentito dire, non ha confessato e non è stato colto a mentire: senza prove
+		# niente cella, una diffida (regola dell'utente del 15/12/2026)
+		book.settle(culprit, now)
+		_w.npc_event.emit(cop_id, &"diffida", {"chi": culprit, "fatto": fact_text})
+		return {"situation": &"legge_diffida", "values": values}
 	var h: float = c["hours"]
 	values["ore"] = str(int(ceilf(h)))
 	jail(culprit, h, c["bail"])
@@ -184,6 +270,23 @@ func search_points(culprit: StringName) -> Array[Vector3]:
 	return out
 
 
+## Il giro di ricerca quando i posti di search_points sono finiti: di nuovo quelli, poi i
+## luoghi di tutti (senza padrone) più vicini a dove si trova, dal più vicino. Lo ripete
+## finché il caso è aperto.
+const PATROL_PLACES := 6
+
+func patrol_points(culprit: StringName, from: Vector3) -> Array[Vector3]:
+	var out := search_points(culprit)
+	var public: Array[Vector3] = []
+	for id: StringName in _w.places:
+		var p: PlaceInfo = _w.places[id]
+		if p.owner_id == &"" and id != Justice.CELL_PLACE and not out.has(p.position):
+			public.append(p.position)
+	public.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(from) < b.distance_squared_to(from))
+	out.append_array(public.slice(0, PATROL_PLACES))
+	return out
+
+
 ## Il punto in mezzo alla cella.
 func cell_position() -> Vector3:
 	return _w.place_position(Justice.CELL_PLACE, Vector3.ZERO)
@@ -193,6 +296,8 @@ func cell_position() -> Vector3:
 ## serratura cede) con qualcuno dentro, è un'evasione.
 func update() -> void:
 	var book: LawBook = _w.law
+	if not book.check.is_empty():
+		_finish_check()
 	if book.jailed.is_empty():
 		return
 	var now: float = GameClock.time.total_hours
@@ -206,7 +311,8 @@ func update() -> void:
 
 
 ## `id` esce dalla cella (pena finita o cauzione pagata). Se dentro non resta nessuno la
-## porta si apre; altrimenti l'appuntato lo fa uscire e richiude (lo si ritrova in caserma).
+## porta si apre; un abitante, o il giocatore se dentro resta qualcuno, lo fa uscire
+## l'appuntato e lo si ritrova in caserma.
 ## `toast`: l'avviso "pena scontata" (chi ha pagato la cauzione ha già il suo).
 func release(id: StringName, toast := true) -> void:
 	var book: LawBook = _w.law
@@ -216,7 +322,10 @@ func release(id: StringName, toast := true) -> void:
 		var door := _cell_door()
 		if door != null:
 			door.call(&"open")
-	else:
+	# Un abitante lo fa uscire l'appuntato, sempre: la porta della cella gli abitanti non la
+	# aprono da soli (npc_auto_open falso) e, aperta senza nessuno che passa, si richiude da
+	# sola dopo poco (Door._close_forgotten). Bill restava chiuso dentro tutta la notte.
+	if not (book.jailed.is_empty() and id == AgentState.PLAYER_ID):
 		var body := _body(id)
 		if body != null:
 			body.global_position = _w.place_position(Justice.OFFICER_PLACE, body.global_position)
@@ -289,6 +398,54 @@ func _shut_cell() -> void:
 		door.call(&"close")
 	_w.locks.repair(Justice.CELL_LOCK)
 	_w.locks.set_locked(Justice.CELL_LOCK, true)
+	# e rimette a posto le sbarre della finestrella, forzate o divelte
+	(_w.fixtures as FixtureStates).set_level(BARS_ID, 0.0)
+
+
+# --- La finestrella della cella ----------------------------------------------------
+
+## L'id delle sbarre della finestrella in WorldState.fixtures (quanto sono forzate, 0..1).
+const BARS_ID := &"sbarre_cella"
+## Raggio (m) in cui si sente forzarle.
+const BARS_NOISE_RADIUS := 9.0
+
+
+## `by` ha dato uno strattone alle sbarre: chi è vicino sente il rumore; se l'appuntato
+## è sveglio in caserma capisce chi è (la cella la vede dalla scrivania): lo sgrida e se
+## lo segna, e quando sarà fuori gliene chiederà conto (Justice.ARREST_HOURS).
+func bars_forced(by_id: StringName, pos: Vector3) -> void:
+	_w.make_noise(pos, BARS_NOISE_RADIUS, &"sbarre", RumorBus.make_fact(LockRules.SOMEONE, Justice.VERB_FORCING_NOISE, Justice.CELL_PLACE, Justice.OFFICER_PLACE, -2.0))
+	if not officer_on_watch():
+		return
+	var cop := officer()
+	RumorBus.report(RumorBus.make_fact(by_id, Justice.VERB_TAMPERED, Justice.CELL_PLACE, Justice.OFFICER_PLACE, Justice.WEIGHT_TAMPERED), [cop] as Array[StringName])
+	_officer_says(&"legge_sbarre", by_id)
+
+
+## Vero se l'appuntato adesso sente chi forza le sbarre (sveglio e in caserma).
+func officer_on_watch() -> bool:
+	var cop := officer()
+	var mind: NpcMind = _w.minds.get(cop)
+	return mind != null and not mind.is_asleep() and not mind.is_knocked_out() \
+		and _w.npc_places.get(cop, &"") in [Justice.OFFICER_PLACE, Justice.CELL_PLACE]
+
+
+## `id` è uscito dalla finestrella con le sbarre divelte. Se era in cella è un'evasione
+## (come aprire la porta) e in più le sbarre rotte: l'appuntato lo scopre subito, il paese
+## dalle voci. Chi non era in cella (rientrato da fuori, o già evaso) ha solo rotto le sbarre.
+func broke_out(id: StringName) -> void:
+	var book: LawBook = _w.law
+	var cop := officer()
+	var witnesses: Array[StringName] = []
+	if cop != &"":
+		witnesses.append(cop)
+	for m: NpcMind in _w.seeing(id):
+		if not witnesses.has(m.npc_id):
+			witnesses.append(m.npc_id)
+	if book.is_jailed(id):
+		_escape(id)
+	if not witnesses.is_empty():
+		RumorBus.report(RumorBus.make_fact(id, Justice.VERB_BROKE_BARS, Justice.CELL_PLACE, Justice.OFFICER_PLACE, Justice.WEIGHT_BROKE_BARS), witnesses)
 
 
 ## Il corpo di `id` (il giocatore o un abitante), o null.

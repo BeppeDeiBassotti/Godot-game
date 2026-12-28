@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Tutto quello che una scena può chiedere su `mind` e sul giocatore, adesso.
 ## `here` = il luogo dove si parla; `book` = il registro delle scene; `catalog` = i segreti.
-static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge, player: AgentState, here: StringName = &"", book: SceneBook = null, catalog: SecretCatalog = null) -> Dictionary:
+static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge, player: AgentState, here: StringName = &"", book: SceneBook = null, catalog: SecretCatalog = null, debts: DebtBook = null) -> Dictionary:
 	var values := {}
 	if mind == null:
 		return values
@@ -27,23 +27,52 @@ static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge
 		values[SceneGate.HOUR] = ctx.hour
 		values[SceneGate.DAY] = ctx.day
 		values[SceneGate.PRESENT] = ctx.people_at(here, mind.npc_id) if here != &"" else ([] as Array[StringName])
+		values[SceneGate.MONTH_DAY] = GameTime.day_of_month_of(ctx.day)
+	_about_player(values, knowledge, player, book, catalog)
+	var states: Array[StringName] = []
+	if player != null and ArmedRules.carried(player) != null:
+		states.append(&"armato")
+	if not (values.get(SceneGate.PRESENT, []) as Array).any(func(id: StringName) -> bool: return id != me):
+		states.append(&"solo")
+	values[SceneGate.STATE] = states
+	if debts != null:
+		var owed := {}
+		for d in debts.of_debtor(me):
+			owed[d.creditor] = debts.owed(me, d.creditor)
+		values[SceneGate.DEBT] = owed
+	return values
+
+
+## I valori che non dipendono da un abitante: cosa sa il giocatore, cosa ha addosso, le
+## scene vissute, il giorno e l'ora. Li leggono le missioni (QuestFacts) per i passi, che
+## si controllano anche quando non si sta parlando con nessuno.
+static func without_mind(ctx: WorldContext, knowledge: PlayerKnowledge, player: AgentState, book: SceneBook = null, catalog: SecretCatalog = null) -> Dictionary:
+	var values := {}
+	if ctx != null:
+		values[SceneGate.HOUR] = ctx.hour
+		values[SceneGate.DAY] = ctx.day
+		values[SceneGate.MONTH_DAY] = GameTime.day_of_month_of(ctx.day)
+	_about_player(values, knowledge, player, book, catalog)
+	return values
+
+
+static func _about_player(values: Dictionary, knowledge: PlayerKnowledge, player: AgentState, book: SceneBook, catalog: SecretCatalog) -> void:
 	var carried := SecretRules.carried_ids(player)
 	values[SceneGate.ITEM] = carried
 	values[SceneGate.MONEY] = player.money if player != null else 0
 	if knowledge != null:
 		values[SceneGate.KNOWS] = knowledge.facts.keys()
 		values[SceneGate.CLUE] = knowledge.clues.keys()
-		var known := catalog if catalog != null else knowledge.catalog
-		if known != null:
-			var levels := {}
-			for s in known.all():
-				var level := int(SecretRules.level(knowledge, s, carried))
-				if level > 0:
-					levels[s.id] = level
-			values[SceneGate.SECRET] = levels
+		# senza un catalogo passato a mano vale quello del giocatore, cioè quello del gioco
+		var known := catalog if catalog != null else knowledge.secrets_catalog()
+		var levels := {}
+		for s in known.all():
+			var level := int(SecretRules.level(knowledge, s, carried))
+			if level > 0:
+				levels[s.id] = level
+		values[SceneGate.SECRET] = levels
 	if book != null:
 		book.add_to(values)
-	return values
 
 
 ## I verbi di quello che l'abitante ricorda che il giocatore ha fatto a lui o davanti a lui.

@@ -44,6 +44,8 @@ const LINES := {
 ## Perché dovrebbe andarsene adesso: {} se può restare, altrimenti
 ## {"situation", "values"}. Regola pura: non cambia niente.
 static func reason(s: DialogueSession, ctx: WorldContext) -> Dictionary:
+	if s.at_counter:
+		return {}  # al banco il lavoro è servire: comprare e vendere sempre (CounterTalk)
 	var mind := s.mind
 	var friend := mind.regard_for(AgentState.PLAYER_ID) >= FRIEND
 	# chi l'ha già fermato mentre aveva fretta ha meno battute ogni volta (Hurry)

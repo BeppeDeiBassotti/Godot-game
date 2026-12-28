@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"specchio"
+display_name = "Specchio"
+description = "Uno specchio macchiato, con la cornice di legno."
+weight = 2.0
+volume = 7.13
+scene_path = "res://assets/oggetti/specchio.tscn"
+tags = Array[StringName]([&"casalingo"])

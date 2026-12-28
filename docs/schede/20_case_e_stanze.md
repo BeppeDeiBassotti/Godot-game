@@ -85,7 +85,7 @@ Regole per il generatore (un solo thread tocca `genera_paese.py`, `genera_case.p
 - **Sedie e sgabelli diventano oggetti** (`Pickup` ingombranti), non parte del modello.
 - Le postazioni di oggi (letto, catino, cucina, tavola, banco, ceppo, orto) restano con gli stessi id: cambiano solo posizione. Le routine non si riscrivono.
 - Ogni casa tiene il suo **ingresso alternativo** (finestra apribile, porta sul retro, cantina).
-- **Luci dentro le case** (rinviate qui dall'utente): una per stanza, accesa da chi c'è dentro (`Household.lights_on` diventa per stanza solo se serve; di partenza resta per casa).
+- **Luci dentro le case** (FATTE il 24/12/2026, una per stanza: `RoomLights`, vedi `docs/sistemi/vita_quotidiana.md`; prima idea:): una per stanza, accesa da chi c'è dentro (`Household.lights_on` diventa per stanza solo se serve; di partenza resta per casa).
 
 | Edificio | Piano terra | Sopra | Fuori (`OPEN`) | Note |
 | --- | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Ogni bottega e ogni ufficio con la casa sopra (negozio, caserma, comune, ambulat
 
 ### Latrine e bagni
 
-- **Latrina esterna** (Ottavio, osteria, baita): casotto con **quattro pareti, tetto e porta** (`Door` senza serratura, con il chiavistello). È una stanza `latrina`: `PRIVATE` quelle di casa, `PUBLIC` quella dell'osteria.
+- **Latrina esterna** (Ottavio, osteria, baita): casotto con **quattro pareti, tetto e porta** (`Door` senza serratura, con il chiavistello). È una stanza `latrina`: tutte `PUBLIC` (22/12/2026: stanno fuori dai muri, e fuori dai muri non si è mai in casa di nessuno).
 - **Bagno in casa**: una stanza vera con tramezzo e porta al posto del paravento.
 - **Occupato**: chi la usa chiude la porta; finché c'è dentro qualcuno la porta dice "Occupato" e chi apre lo stesso si sente dire `latrina_occupata` e lascia un fatto `barged_in` (grado stramberia). Vale per abitanti e giocatore. È il tono del gioco: niente è vietato.
 - Il gabinetto del giocatore in casa della zia resta il secchio dietro il lenzuolo finché non la sistema (0.11).
@@ -232,7 +232,7 @@ Oggi `actors/npc/perception.gd` misura solo il giocatore, dieci volte al secondo
 - **Assenza notata** (scheda 2): `sim/social/absence.gd`, nuova. Ognuno si aspetta di vedere certe persone (chi abita con lui la sera, chi lavora con lui, i compagni di carte): dopo due appuntamenti saltati senza notizie comincia a chiedere in giro; dopo un giorno nasce il fatto `went_missing` e parte la ricerca, come già per Ginevra e Bianchina (`GoalTriggers`).
 - I segnali `saw` / `heard` di `perception.gd` diventano fatti con `RumorBus.report()` solo per le cose interessanti (R10: una volta, non a ogni giro).
 
-**Prestazioni**: oggi 0,24 ms a tick con 14 menti e tick più lungo 6,7 ms su 8. Si rimisura alla fine di questo passo; se si sfora, i raggi scendono a due e il giro a ogni 1,5 s.
+**Prestazioni**: il 13/12/2026 0,15 ms a tick con 16 menti e tick più lungo 2,5–4 ms su 8. Si rimisura alla fine di questo passo; se si sfora, i raggi scendono a due e il giro a ogni 1,5 s.
 
 ## 8. Gli oggetti per terra nella simulazione (`WorldItems`, fatto in questa PR)
 
@@ -292,15 +292,15 @@ Da fare con gli agganci:
 | PR | Contenuto | Tocca | Chi |
 | --- | --- | --- | --- |
 | **H0** | Questa scheda; `RoomInfo`, `RoomMap`, `RoomRules`, `RoomWatch`, `Alertness`, `WorldItems` con i test. Nessun aggancio | solo file nuovi | Fable (fatta) |
-| **H1** | Tramezzi e porte interne in `kit_casa.py`; piante nuove delle sei case; `stanze.json`; latrine e bagni con muri e porta; sedie come oggetti | generatori, `paese.tscn` | Sonnet, quando il thread del campanile ha finito con `genera_paese.py` |
-| **H2** | Agganci delle stanze: `WorldState.rooms`, `Character.current_room`, `current_house` da `is_in_house()`, gradini in `perception.gd`, `RoomWatch` in `Awareness` e `MindSave`, verbi in `Offense.GRADES`, F3 | `character.gd`, `perception.gd`, `awareness.gd`, `offense.gd`, `world_state.gd` | Fable, **dopo S5–S6** della scheda 18 (stessi file) |
-| **H3** | Il dialogo "cosa ci fai qui?" (`TrespassTalk`), cortili come stanze `OPEN`, il padrone che viene incontro | `yard_rules.gd`, dialoghi | Fable, dopo H2 |
+| **H1** | Tramezzi e porte interne in `kit_casa.py`; piante nuove delle sei case; `stanze.json`; latrine e bagni con muri e porta. **Fatta** (22/12/2026), tranne le sedie come oggetti, che passano a H9 | generatori, `paese.tscn` | Opus (fatta) |
+| **H2** | **Fatta** (22/12/2026; la soglia di sopra resta a `ThresholdRules`, che apre il dialogo). Agganci delle stanze: `WorldState.rooms`, `Character.current_room`, `current_house` da `is_in_house()`, gradini in `perception.gd`, `RoomWatch` in `Awareness` e `MindSave`, verbi in `Offense.GRADES`, F3 | `character.gd`, `perception.gd`, `awareness.gd`, `offense.gd`, `world_state.gd` | Fable, **dopo S5–S6** della scheda 18 (stessi file) |
+| **H3** | **Fatto il dialogo** (24/12/2026, PR #353: `TrespassTalk`; le righe vere sono in `docs/sistemi/dialoghi.md`; restano "mi ha fatto entrare tua moglie" da controllare e lo scambio tra abitanti). Il dialogo "cosa ci fai qui?", cortili come stanze `OPEN`, il padrone che viene incontro | `yard_rules.gd`, dialoghi | Fable, dopo H2 |
 | **H4** | Agganci dell'allerta: `NpcMind.alertness`, stimoli dalle porte di R6, azione `controllare`, abitudini della casa, battute, F3 | `npc_mind.gd`, `mind_save.gd`, `build_npcs.gd`, `world_state.gd` | Fable |
 | **H5** | `WorldItems` collegato a `Pickup` e al salvataggio; il posto vuoto notato; S-a chiuso | `pickup.gd`, `save_system.gd` | Fable |
 | **H6** | Vedere abitanti, oggetti e corpi (`NoticeRules`); misura delle prestazioni | `perception.gd` | Fable |
 | **H7** | Assenza notata | `sim/social/` | Fable |
-| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | Sonnet |
-| **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze | generatori | Sonnet |
+| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava (fatta, PR #336: la zona degli zombie è spostata oltre la cava invece che tolta) | `terreno.py`, `genera_paese.py`, `test_scene.tscn` | fatta |
+| **H9** | **Municipio fatto** (22/12/2026: l'utente lo vuole molto più grosso, 16×12 m). **Fatte anche le piante degli altri edifici** (osteria, negozio, caserma, ambulatorio, maestra, baita, sacrestia) e l'arredo delle stanze di dietro (`arredo_stanze.py`). Restano: luci nelle stanze, serrature sulle porte delle parti private | generatori | Sonnet |
 | **H10** | Chiusura: salvataggi vecchi, controllo notturno sulla mappa nuova, `docs/sistemi/` | | Fable |
 
 H2, H4 e H5 toccano file diversi tra loro e si possono fare in parallelo; H1 e H8–H9 sono lo stesso padrone del generatore, in fila. La 0.9 (voci) non tocca nessuno di questi file.

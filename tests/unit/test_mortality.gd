@@ -183,3 +183,152 @@ func test_owner_finds_his_animal_dead_at_home() -> void:
 	var back := AnimalRegistry.new()
 	back.load_dict(reg.to_dict())
 	assert_eq(back.dead_unknown_to(&"ottavio").size(), 0, "e se lo ricorda anche dopo il salvataggio")
+
+
+func _fact(verb: StringName, object: StringName, at: float) -> Memory:
+	var m := Memory.new()
+	m.id = StringName("%s_%d" % [verb, int(at * 100.0)])
+	m.subject = P
+	m.verb = verb
+	m.object = object
+	m.game_time = at
+	return m
+
+
+func test_owner_of_a_hurt_animal_does_not_say_give_it_back() -> void:
+	# Ernesto, colpita la Contessa, diceva "Ridammelo subito": la battuta dei furti.
+	var ernesto := _mind(&"ernesto")
+	var W := Hostility.Level.WARNING
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"", "senza il fatto, niente")
+	ernesto.memory.add(_fact(AnimalHarm.VERB_HURT, &"ernesto", 10.0))
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"bestia_avvertimento")
+	assert_eq(AnimalHarm.situation_for(ernesto, P, Hostility.Level.HOSTILE), &"bestia_ostile")
+	assert_eq(AnimalHarm.situation_for(ernesto, P, Hostility.Level.SUSPICIOUS), &"", "il sospetto resta quello di sempre")
+	# la bestia di un altro non è affar suo, e un furto più recente torna a contare
+	var rosa := _mind(&"rosa")
+	rosa.memory.add(_fact(AnimalHarm.VERB_HURT, &"ernesto", 10.0))
+	assert_eq(AnimalHarm.situation_for(rosa, P, W), &"")
+	ernesto.memory.add(_fact(&"stole_from", &"ernesto", 12.0))
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"", "dopo un furto: ridammelo")
+	for s: StringName in AnimalHarm.SITUATIONS.values():
+		assert_true(AnimalHarm.LINES.has(s))
+
+
+func test_a_named_animal_is_named_in_the_fact() -> void:
+	# "ha ammazzato una bestia di Ottavio" non diceva quale: ora il fatto porta la bestia.
+	var names := {&"ottavio": "Ottavio"}
+	var m := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 5.0)
+	assert_true(MemoryText.describe(m, names).contains("una bestia di Ottavio"), "senza nome resta una bestia")
+	m.about = &"cane_ottavio"
+	assert_true(MemoryText.describe(m, names).contains("ha ammazzato Otto, il cane di Ottavio"), MemoryText.describe(m, names))
+	# il nome passa di bocca in bocca e nel salvataggio
+	assert_eq(m.retold(&"gigi", 0.0, seeded_rng()).about, &"cane_ottavio")
+	assert_eq(Memory.from_dict(JSON.parse_string(JSON.stringify(m.to_dict()))).about, &"cane_ottavio")
+	# il padrone che la trova morta sa quale bestia era
+	var reg := AnimalRegistry.new()
+	reg.register(&"cane_ottavio", &"ottavio", &"")
+	reg.kill(&"cane_ottavio", P)
+	var ottavio := _mind(&"ottavio")
+	var facts := AnimalHarm.notice_dead(ottavio, reg, ottavio.home_place)
+	assert_eq(facts.size(), 1)
+	assert_eq(facts[0].about, &"cane_ottavio")
+	# il collare è una cosa che si riconosce (Ownership), non un materiale qualunque
+	var collar := ItemInstance.create(ItemDefinition.find(&"collare"), 1, &"ottavio")
+	assert_eq(Ownership.kind(collar.definition), Ownership.Kind.UNIQUE)
+
+
+func test_owner_finds_his_animal_hurt_and_dead_animal_ends_its_action() -> void:
+	# revisione I8: una bestia ferita senza testimoni non lasciava niente
+	var reg := AnimalRegistry.new()
+	reg.register(&"cane_ottavio", &"ottavio", &"")
+	reg.wound_unseen(&"cane_ottavio")
+	var ottavio := _mind(&"ottavio")
+	assert_eq(AnimalHarm.notice_hurt(ottavio, reg, &"osteria").size(), 0, "lontano dalla bestia non lo sa")
+	var facts := AnimalHarm.notice_hurt(ottavio, reg, ottavio.home_place)
+	assert_eq(facts.size(), 1)
+	assert_eq(facts[0].verb, AnimalHarm.VERB_HURT)
+	assert_eq(facts[0].about, &"cane_ottavio")
+	assert_eq(facts[0].subject, LockRules.SOMEONE, "chi è stato non lo sa")
+	assert_eq(AnimalHarm.notice_hurt(ottavio, reg, ottavio.home_place).size(), 0, "una volta sola")
+	# la ferita da scoprire passa dal salvataggio
+	reg.wound_unseen(&"cane_ottavio")
+	var back := AnimalRegistry.new()
+	back.load_dict(JSON.parse_string(JSON.stringify(reg.to_dict())))
+	assert_eq(back.hurt_unknown_to(&"ottavio").size(), 1)
+	# revisione C4: morto Otto, Michele non gli corre più dietro
+	var a := NpcAction.new()
+	a.needs_animal = &"cane_ottavio"
+	var ctx := WorldContext.new()
+	ctx.animals = reg
+	var michele := _mind(&"michele")
+	assert_true(a.is_available(michele, ctx))
+	reg.kill(&"cane_ottavio", P)
+	assert_false(a.is_available(michele, ctx), "la bestia è morta")
+	assert_eq(reg.hurt_unknown_to(&"ottavio").size(), 0, "da morta non è più una ferita da scoprire")
+
+
+func test_owner_nearby_notices_the_kill_and_stops_naming_the_dead_dog() -> void:
+	# rapporto di prova 13/12, scena 3b: Otto ucciso a 12 m da Ottavio e lui «Otto ti guarda»
+	var reg := AnimalRegistry.new()
+	reg.register(&"cane_ottavio", &"ottavio", &"stalla")
+	reg.kill(&"cane_ottavio", P, Vector3(10.0, 0.0, 0.0))
+	var ottavio := _mind(&"ottavio")
+	assert_eq(AnimalHarm.mourned_words(&"ottavio", reg).size(), 0, "finché non lo sa ne parla ancora")
+	assert_eq(AnimalHarm.notice_dead(ottavio, reg, &"piazzetta", Vector3(80.0, 0.0, 0.0)).size(), 0, "lontano non se ne accorge")
+	var facts := AnimalHarm.notice_dead(ottavio, reg, &"piazzetta", Vector3(22.0, 0.0, 0.0))
+	assert_eq(facts.size(), 1, "a 12 m l'ha sentita e la vede per terra")
+	assert_eq(facts[0].subject, LockRules.SOMEONE)
+	# dove è morta passa dal salvataggio
+	var back := AnimalRegistry.new()
+	back.load_dict(JSON.parse_string(JSON.stringify(reg.to_dict())))
+	assert_eq(back.dead_at(&"cane_ottavio"), Vector3(10.0, 0.0, 0.0))
+	# le frasi su Otto non le dice più
+	ottavio.mourned_words = AnimalHarm.mourned_words(&"ottavio", reg)
+	assert_true(ottavio.mourned_words.has("Otto"))
+	assert_true(PhraseBook._mourned("Quel fucile. Mh. Otto ti guarda. Anche io.", ottavio))
+	assert_true(PhraseBook._mourned("Ho un bastone e il cane.", ottavio))
+	assert_false(PhraseBook._mourned("Ginevra ha detto: stanotte in stalla.", ottavio))
+	# e "Lo dice Ginevra" non si attacca a una voce sentita in giro
+	var closers := [". Lo dice Ginevra.", ". Mh."]
+	assert_eq(LineGrammar._fitting_closers(closers, "L'ho sentito alla fermata: il forestiero gira con un'arma in mano", ottavio).size(), 1)
+	assert_eq(LineGrammar._fitting_closers(closers, "Domani piove", ottavio).size(), 2)
+
+
+func test_the_collar_in_hand_tells_the_owner() -> void:
+	var reg := AnimalRegistry.new()
+	reg.register(&"cane_ottavio", &"ottavio", &"stalla")
+	reg.kill(&"cane_ottavio", P)
+	var ottavio := _mind(&"ottavio")
+	var collar := ItemInstance.create(ItemDefinition.find(&"collare"), 1, &"ottavio")
+	var other := ItemInstance.create(ItemDefinition.find(&"collare"), 1, &"toni")
+	assert_eq(AnimalHarm.notice_collar(ottavio, reg, P, other, &"piazzetta").size(), 0, "il collare di un'altra bestia non dice niente")
+	var facts := AnimalHarm.notice_collar(ottavio, reg, P, collar, &"piazzetta")
+	assert_eq(facts.size(), 1)
+	assert_eq(facts[0].subject, P, "chi ha il collare è stato lui")
+	assert_eq(facts[0].about, &"cane_ottavio")
+	assert_true(ottavio.hostility_toward(P) >= Hostility.Level.HOSTILE)
+	assert_eq(AnimalHarm.notice_collar(ottavio, reg, P, collar, &"piazzetta").size(), 0, "una volta sola")
+
+
+func test_two_animals_of_one_owner_are_two_memories() -> void:
+	# prova di gioco 13/12: Ginevra ferita e poi Otto ammazzato diventavano un ricordo solo
+	var ottavio := _mind(&"ottavio")
+	var a := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 5.0)
+	a.about = &"ginevra"
+	var b := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 6.0)
+	b.about = &"cane_ottavio"
+	ottavio.memory.add(a)
+	ottavio.memory.add(b)
+	var told: PackedStringArray = []
+	for m: Memory in ottavio.memory.memories:
+		if m.verb == AnimalHarm.VERB_KILLED:
+			told.append(MemoryText.describe(m, {&"ottavio": "Ottavio"}))
+	assert_eq(told.size(), 2, "una per bestia")
+	assert_true(" ".join(told).contains("Otto, il cane"), " ".join(told))
+	# il gatto della piazza non è di nessuno: il fatto si dice senza padrone
+	var cat := _fact(AnimalHarm.VERB_KILLED, &"", 7.0)
+	cat.about = &"gatto"
+	assert_true(MemoryText.describe(cat, {}).contains("ha ammazzato il gatto della piazza"), MemoryText.describe(cat, {}))
+	# il padrone che sente guaire la sua bestia va a vedere, anche se non è curioso né coraggioso
+	assert_eq(Investigate.role(AnimalHarm.YELP_KIND, Reflex.Grade.GLANCE, 5.0, 0.0, 0.0, false, 3, true), Investigate.Role.GO)
+	assert_eq(Investigate.role(AnimalHarm.YELP_KIND, Reflex.Grade.GLANCE, 5.0, 0.0, 0.0, false, 3, false), Investigate.Role.NONE)

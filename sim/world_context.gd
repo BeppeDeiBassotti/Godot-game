@@ -49,6 +49,11 @@ var debts: DebtBook
 ## I patti sui segreti con il giocatore (SecretTalk: silenzio promesso, ricatto in corso).
 ## Null nei test che non ne hanno bisogno: allora i patti durano una conversazione.
 var secrets: SecretBook
+## Le emergenze in corso (scheda 26): chi sa cosa. Null nei test che non le usano.
+var alarms: AlarmBook
+## Lo stato della legge (LawBook): il colloquio aperto dall'appuntato (LawTalk). Null nei
+## test che non lo usano.
+var law: LawBook
 var minds: Dictionary = {}
 ## Chi è in cella adesso (id -> true, da LawBook): non va da nessuna parte.
 var jailed: Dictionary = {}
@@ -60,6 +65,9 @@ var ordinances: OrdinanceBook
 ## hanno bisogno.
 var quests: QuestLog
 var quest_defs: Dictionary = {}
+## Il registro delle scene scritte a mano (SceneBook): le missioni leggono come sono
+## finite (QuestFacts). Null nei test che non ne hanno bisogno.
+var scenes: SceneBook
 ## La casa della zia (scheda 21): a che punto sono i lavori e i loro modelli, per i
 ## dialoghi (chiedere una mano). Null nei test che non ne hanno bisogno.
 var house: HouseState
@@ -84,6 +92,9 @@ func lives_at(npc_id: StringName, place: PlaceInfo) -> bool:
 ## Luoghi chiusi a chiave adesso (place_id -> padrone): la porta di casa ha lo
 ## stesso id del luogo. Solo chi ci abita, che ha la chiave, ci entra.
 var locked_places: Dictionary = {}
+## La pianta degli edifici (WorldState.buildings): chi è tra i muri e chi all'aperto.
+## Null nei test che non la danno: lì ogni posto di casa conta come dentro.
+var buildings: BuildingZones
 
 
 ## Vero se `npc_id` non può entrare in `place`: porta chiusa a chiave e non è casa sua.

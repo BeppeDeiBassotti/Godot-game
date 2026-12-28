@@ -37,8 +37,10 @@ static func notes(job: RenovationJob, catalog: RenovationCatalog, state: HouseSt
 	var out: PackedStringArray = []
 	var st := RenovationRules.status(job, state)
 	if st == RenovationRules.Status.DONE:
+		out.append("Adesso: %s." % HouseComfort.benefit_text(job))
 		_add_helpers(out, job, state, people)
 		return out
+	out.append("A cosa serve: %s." % HouseComfort.benefit_text(job))
 	if st == RenovationRules.Status.LOCKED:
 		var first: Array[String] = []
 		for id in RenovationRules.blockers(job, state):

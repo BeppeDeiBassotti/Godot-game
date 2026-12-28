@@ -10,9 +10,13 @@ fino al bosco alto tagliando le scarpate. Più lontano i versanti tornano natura
 from __future__ import annotations
 
 import math
+import sys
 
 import numpy as np
 
+import fiume
+import strade
+import suolo
 from lowpoly import Mesh, newell
 
 SIZE = 1000.0  # lato del terreno in metri
@@ -97,18 +101,33 @@ HAIRPIN_R = 3.5  # raggio dei tornanti (più stretto = meno dislivello da fare n
 # tutti i vertici nella parte piana, quindi il terreno non buca mai la strada.
 CORRIDOR_FLAT = CELL * 1.45
 CORRIDOR_BANK = 4.0
-ROAD_LIFT = 0.12  # spessore visibile della strada sopra il terreno
-PATH_LIFT = 0.08  # spessore visibile del sentiero
+# (la forma vera di strade e sentieri, bordi compresi, sta in strade.py)
+ROAD_LIFT = 0.12  # quota della cima di una strada sul terreno, scritta in valle.json
+PATH_LIFT = 0.08  # lo stesso per un sentiero
 SKIRT = 0.5  # i fianchi scendono almeno così sotto il terreno: nessuna fessura
 # Pendenza massima lungo strade e sentieri: oltre, a piedi non si sale senza saltare
 # (i tornanti seguivano il versante e arrivavano al 100%).
 MAX_GRADE = 0.3
-# Rampetta solo nella collisione, dal bordo della striscia al terreno: il gradino di
-# ROAD_LIFT / PATH_LIFT non ferma più chi ci sale di traverso.
-EDGE_RAMP = 0.6
 # Spianate: (x, z, raggio). Cascina con i pascoli, piazzale sotto la miniera, radura della
 # legna; quella dell'imbocco della miniera, in cima ai tornanti, la aggiunge mine_spot().
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
+# A nord, oltre il bivio della miniera (scheda 20, H8): la vecchia armeria sulla strada e,
+# un centinaio di metri più su, la cava infossata dove si chiama l'orda di zombie
+# (world/arena_zombie.gd). Per spostarle basta cambiare questi numeri e rigenerare
+# genera_paesaggio.py e genera_paese.py: spianate, scavo, sentiero e radure li seguono.
+ARMERIA = (-24.0, -168.0)  # sul lato est della strada nord, la porta (−X) verso la strada
+ARMERIA_FLAT = 9.0
+# Centro della cava (x, z) e rotazione: il +Z dell'arena (dove sale la rampa) guarda la strada.
+ARENA = (-95.0, -262.0, math.pi / 2)
+# Misure come in world/arena_zombie.gd (HALF, DEPTH, RAMP_HALF, RAMP_LENGTH) e mezzo lato del
+# bordo di terra che l'arena costruisce attorno alla fossa (ground_half nella scena).
+ARENA_HALF = 15.0
+ARENA_DEPTH = 3.2
+ARENA_RAMP_HALF = 2.0
+ARENA_RAMP_LENGTH = 12.0
+ARENA_COLLAR = 30.0
+# Sotto la fossa il terreno scende così sotto il fondo: il fondo dell'arena lo copre.
+ARENA_DIG = 1.5
 # Sentiero in cima al quale c'è l'imbocco della miniera (indice in PATHS: 1 = ovest,
 # 3 = sud-ovest sopra la cascina, 4 = nord, dalla strada col cartello "Miniera · Passo").
 MINE_PATH = 4
@@ -122,7 +141,36 @@ def height(x, z):
 	base = _shaped_height(x, z) - river_carve(x, z)
 	d, hc = corridor_query(x, z)
 	m = 1.0 - _smooth(CORRIDOR_FLAT, CORRIDOR_FLAT + CORRIDOR_BANK, d)
-	return base + (hc - base) * m
+	return np.minimum(base + (hc - base) * m, arena_cap(x, z))
+
+
+def arena_level() -> float:
+	"""Quota del bordo della cava (la spianata attorno): l'origine del nodo dell'arena."""
+	return float(_base_height(ARENA[0], ARENA[1]))
+
+
+def arena_local(x, z):
+	"""(x, z) nel riferimento dell'arena: +Z verso la rampa."""
+	cx, cz, th = ARENA
+	dx = np.asarray(x, dtype=float) - cx
+	dz = np.asarray(z, dtype=float) - cz
+	c, s = math.cos(th), math.sin(th)
+	return dx * c - dz * s, dx * s + dz * c
+
+
+def arena_cap(x, z):
+	"""Quota massima del terreno nella cava: sotto la fossa e la rampa scende sotto il
+	fondo, sotto il bordo di terra resta alla quota della spianata; fuori nessun limite.
+	La fossa si allarga di una cella oltre i muri: i triangoli del terreno (4 m) non
+	risalgono mai dentro."""
+	lx, lz = arena_local(x, z)
+	ax, az = np.abs(lx), np.abs(lz)
+	level = arena_level()
+	pit = (ax <= ARENA_HALF + CELL + 1.0) & (az <= ARENA_HALF + CELL + 1.0)
+	ramp = (ax <= ARENA_RAMP_HALF + CELL) & (lz > 0) & (lz <= ARENA_HALF + ARENA_RAMP_LENGTH)
+	collar = (ax <= ARENA_COLLAR + 1.0) & (az <= ARENA_COLLAR + 1.0)
+	deep = level - ARENA_DEPTH - ARENA_DIG
+	return np.where(pit | ramp, deep, np.where(collar, level, np.inf))
 
 
 def _terrace(h):
@@ -192,10 +240,21 @@ def _trace_path(start, target_alt: float, first_side: int, switch_len: float = 3
 	return pts
 
 
+# Vialetti dalla piazza alle case private (genera_paese.LAYOUT): Ottavio, Rosa, Don Livio, e
+# il raccordo dietro il municipio verso la baita di Tóni. Quello della cascina è il primo di _paths().
+VIALETTI = [
+	[(9.0, 4.2), (14.0, 5.6), (18.5, 7.0), (21.6, 10.5), (22.4, 18.0)],
+	[(8.0, -6.6), (14.0, -10.0), (20.0, -12.6), (24.5, -16.6)],
+	[(-8.0, -6.4), (-13.0, -11.0), (-19.0, -12.4), (-23.4, -17.0)],
+	[(-19.0, -12.4), (-27.0, -10.6), (-34.0, -6.0)],
+]
+
+
 # Sentieri: dal paese alla cascina (dritto) e tre a tornanti sul versante ovest,
 # più uno sul versante est oltre il torrente, dalla strada che sale a nord.
 def _paths() -> list:
-	paths = [[(-36.0, 26.0), (-48.0, 33.0), (-60.0, 40.0)]]
+	# il primo parte dalla piazza: un vialetto solo fino alla cascina
+	paths = [[(-7.6, 6.6), (-12.5, 9.8), (-19.0, 11.6), (-26.0, 14.0), (-31.5, 19.0), (-36.0, 26.0), (-48.0, 33.0), (-60.0, 40.0)]]
 	for (sx, sz), side, alt in (((-50.0, -8.0), 1, 95.0), ((-44.0, -40.0), -1, 80.0), ((-48.0, 70.0), 1, 70.0), ((2.0, -120.0), 1, 70.0)):
 		paths.append(_trace_path((sx, sz), alt, side))
 	# primo tratto in piano dal bordo del paese all'inizio del sentiero
@@ -204,7 +263,18 @@ def _paths() -> list:
 	# il sentiero della miniera si stacca dalla strada nord (prima cominciava in mezzo al
 	# prato, a 26 m dalla strada, e non si capiva da dove si saliva)
 	paths[4].insert(0, (float(valley_x(-120.0)), -120.0))
-	return [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+	# dalla strada nord alla cima della rampa della cava (indice 5)
+	paths.append(_arena_path())
+	out = [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+	return out + VIALETTI
+
+
+def _arena_path() -> list:
+	"""Dalla cima della rampa della cava, dritto fino alla strada nord."""
+	cx, cz, th = ARENA
+	reach = ARENA_COLLAR + 1.0
+	sx, sz = cx + math.sin(th) * reach, cz + math.cos(th) * reach
+	return [(sx, sz), (float(valley_x(sz)), sz)]
 
 
 def _join_at_first_meeting(line: list, earlier: list, near: float = 5.0) -> list:
@@ -405,8 +475,9 @@ def road_points(direction: int) -> list:
 	return [(x, y, z) for x, y, z in pts]
 
 
-def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
-	"""Restituisce (terreno, strade e piazza, collisione delle strade)."""
+def build_terrain() -> tuple:
+	"""Restituisce (terreno lontano, terreno fine attorno al paese, strade e piazza, i loro sassi e ciuffi, collisione delle strade,
+	il torrente di `fiume.build`)."""
 	n = int(SIZE / CELL)
 	xs = np.linspace(-SIZE / 2, SIZE / 2, n + 1)
 	X, Z = np.meshgrid(xs, xs, indexing="ij")
@@ -419,11 +490,15 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 	color_noise = NOISE(X / 25.0 + 100.0, Z / 25.0)
 	# seconda macchia, più fine: chiazze d'erba secca e di muschio tra i prati
 	fine_noise = NOISE(X / 9.0 + 700.0, Z / 9.0)
-	# bordo di strade e sentieri: erba calpestata e più scura
+	# bordo di strade e sentieri
 	verge = path_distance(X, Z)
 	terrain = Mesh()
+	ground = strade.Ground(X, Z, H, SIZE, CELL)
+	near, pebbles, ground = suolo.build(sys.modules[__name__], ground)
 	for i in range(n):
 		for j in range(n):
+			if suolo.covers(i, j, n):
+				continue
 			a = (X[i, j], H[i, j], Z[i, j])
 			b = (X[i + 1, j], H[i + 1, j], Z[i + 1, j])
 			c = (X[i + 1, j + 1], H[i + 1, j + 1], Z[i + 1, j + 1])
@@ -437,23 +512,9 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 					tri = tuple(reversed(tri))
 					nrm = newell(tri)
 				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn, fn, near_path)))
-	roads, road_col = Mesh(), Mesh()
-	for pts, half, lift, color in CORRIDORS:
-		_strip(roads, road_col, pts, half, lift, color)
-		if half == ROAD_W / 2:
-			_road_marks(roads, pts, lift)
-	# piazza lastricata: anelli concentrici di pietra, il bordo più scuro
-	rings = [0.0, 2.6, 5.5, 8.0, 9.6, 10.5]
-	colors = ["pietra_chiara", "pietra", "pietra_chiara", "pietra", "pietra_scura"]
-	for (r0, r1), color in zip(zip(rings, rings[1:]), colors):
-		for i in range(24):
-			a0, a1 = math.tau * i / 24, math.tau * (i + 1) / 24
-			pts = [(math.cos(a0) * r0, 0.03, math.sin(a0) * r0), (math.cos(a0) * r1, 0.03, math.sin(a0) * r1), (math.cos(a1) * r1, 0.03, math.sin(a1) * r1)]
-			if r0 > 0:
-				pts.append((math.cos(a1) * r0, 0.03, math.sin(a1) * r0))
-			roads.faces.append((pts, color))
-	_fix_up(roads)
-	return terrain, roads, road_col
+	roads, road_details, road_col = strade.build(CORRIDORS, ground, ROAD_W)
+	road_details.faces.extend(pebbles.faces)
+	return terrain, near, roads, road_details, road_col, fiume.build(sys.modules[__name__], ground)
 
 
 def build_river(step: float = 6.0) -> Mesh:
@@ -482,9 +543,7 @@ def _fix_up(m: Mesh) -> None:
 	m.faces = out
 
 
-def _facing(pts, want) -> list:
-	n = newell(pts)
-	return pts if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0 else list(reversed(pts))
+VERGE_W = 1.2  # fascia ai lati di strade e sentieri, sempre a prato (m dal bordo)
 
 
 def _terrain_color(tri, nrm, cn: float, fn: float = 0.5, near_path: bool = False) -> str:
@@ -495,7 +554,7 @@ def _terrain_color(tri, nrm, cn: float, fn: float = 0.5, near_path: bool = False
 	if slope > 0.38 or y > 250:
 		return "roccia_monte" if cn > 0.45 else "roccia_monte_scura"
 	if near_path and y < 150:
-		return "erba_scura" if fn > 0.3 else "terra"
+		return "erba"  # prato fin contro il bordo
 	if y > 150 + cn * 40:
 		return "erba_secca" if fn > 0.72 else "prato_monte"
 	if fn > 0.78:
@@ -539,69 +598,6 @@ def strip_sections(pts, half: float, lift: float) -> list:
 	return sides
 
 
-def _strip(m: Mesh, col, pts, half: float, lift: float, color: str) -> None:
-	"""Striscia con spessore: piano in cima `lift` sopra il terreno spianato e due fianchi
-	di pietra che entrano nel terreno (niente fessure, niente bordi sospesi)."""
-	sides = strip_sections(pts, half, lift)
-	for s0, s1 in zip(sides, sides[1:]):
-		quad = _facing([s0[0], s0[1], s1[1], s1[0]], (0.0, 1.0, 0.0))
-		m.faces.append((quad, color))
-		if col is not None:
-			col.faces.append((quad, color))
-		out_l = (s0[0][0] - s0[1][0], 0.0, s0[0][2] - s0[1][2])  # verso il fianco sinistro
-		m.faces.append((_facing([s0[2], s0[0], s1[0], s1[2]], out_l), "pietra"))
-		m.faces.append((_facing([s0[1], s0[3], s1[3], s1[1]], (-out_l[0], 0.0, -out_l[2])), "pietra"))
-		if col is not None:
-			for ramp in _edge_ramps(s0, s1, lift):
-				col.faces.append((ramp, color))
-
-
-def _edge_ramps(s0, s1, lift: float) -> list:
-	"""Le due rampette (sinistra e destra) di un pezzo di striscia, solo dove il terreno
-	accanto è alla quota della striscia: sopra un muretto non c'è niente da salire."""
-	out = []
-	for top, other in ((0, 1), (1, 0)):
-		a, b = s0[top], s1[top]
-		dx, dz = s0[top][0] - s0[other][0], s0[top][2] - s0[other][2]
-		ln = math.hypot(dx, dz) or 1.0
-		ox, oz = dx / ln * EDGE_RAMP, dz / ln * EDGE_RAMP
-		fa = (a[0] + ox, a[2] + oz)
-		fb = (b[0] + ox, b[2] + oz)
-		ga, gb = (float(v) for v in height(np.array([fa[0], fb[0]]), np.array([fa[1], fb[1]])))
-		if a[1] - ga > lift + 0.15 or b[1] - gb > lift + 0.15 or ga > a[1] or gb > b[1]:
-			continue
-		# appena sotto il terreno in fondo, così il piede ci passa sopra senza scalino
-		quad = [a, b, (fb[0], gb - 0.02, fb[1]), (fa[0], ga - 0.02, fa[1])]
-		out.append(_facing(quad, (0.0, 1.0, 0.0)))
-	return out
-
-
-VERGE_W = 1.2  # fascia d'erba calpestata ai lati di strade e sentieri (m dal bordo)
-RUTS = ((-0.7, 0.14, "solco"), (0.7, 0.14, "solco"), (0.0, 0.12, "erba_scura"))  # (scostamento, mezza larghezza, colore)
-MARK_LIFT = 0.025  # i solchi stanno 2,5 cm sopra la strada: niente sfarfallio (docs/STILE.md)
-
-
-def _road_marks(m: Mesh, pts, lift: float) -> None:
-	"""Solchi delle ruote e la striscia d'erba in mezzo alla strada sterrata (solo vista,
-	nessuna collisione): spezzano la striscia uniforme di ghiaia."""
-	n = len(pts)
-	for off, hw, color in RUTS:
-		prev = None
-		for k in range(n):
-			x, y, z = pts[k]
-			a, b = pts[max(k - 1, 0)], pts[min(k + 1, n - 1)]
-			dx, dz = b[0] - a[0], b[2] - a[2]
-			ln = math.hypot(dx, dz) or 1.0
-			px, pz = -dz / ln, dx / ln
-			top = y + lift + MARK_LIFT
-			cx, cz = x + px * off, z + pz * off
-			cur = ((cx - px * hw, top, cz - pz * hw), (cx + px * hw, top, cz + pz * hw))
-			# la striscia d'erba si interrompe a tratti, i solchi no
-			if prev is not None and (color != "erba_scura" or (k // 3) % 3 != 0):
-				m.faces.append((_facing([prev[0], prev[1], cur[1], cur[0]], (0.0, 1.0, 0.0)), color))
-			prev = cur
-
-
 def mine_spot(paths: list) -> tuple[float, float, float, float, float]:
 	"""(x, z, rotazione, x e z della fine del sentiero) dell'imbocco della miniera: poco
 	oltre la fine del sentiero MINE_PATH, nella direzione in cui si arriva, girato con
@@ -617,6 +613,9 @@ def mine_spot(paths: list) -> tuple[float, float, float, float, float]:
 PATHS = _paths()
 MINE = mine_spot(PATHS)
 FLATS.append((MINE[3], MINE[4], MINE_FLAT))
+FLATS.append((ARMERIA[0], ARMERIA[1], ARMERIA_FLAT))
+# la cava: la spianata copre tutto il bordo di terra, angoli compresi
+FLATS.append((ARENA[0], ARENA[1], ARENA_COLLAR * 1.45))
 _CSEGS = np.zeros((0, 11))
 CORRIDORS = _corridors()
 

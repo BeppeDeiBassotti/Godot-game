@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_dpggt"]
+
+[resource]
+script = ExtResource("1_dpggt")
+id = &"capo_berretto_da_appuntato_nero"
+display_name = "Berretto da appuntato nero"
+description = "Si porta in testa. Clic destro nell'inventario: Indossa."
+weight = 0.2
+volume = 1.0
+scene_path = "res://world/items/capo.tscn"
+tags = Array[StringName]([&"vestito"])
+wear_slot = &"testa"
+wear_color = Color(0.14, 0.16, 0.26, 1)
+wear_accent = Color(0.14, 0.16, 0.26, 1)
+wear_headwear = &"kepi"

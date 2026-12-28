@@ -175,7 +175,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_posto_vado": [
 			"{luogo}? Ci vado alle {ora}: {impegno}. Puntuale come la corriera. Cioè, quasi.",
-			"{luogo}? Alle {ora} ci sono anch'io. Ho {impegno}. Se arrivi prima, scaldami la sedia.",
+			"{luogo}? Alle {ora} ci sono anch'io. Ho da fare: {impegno}. Se arrivi prima, scaldami la sedia.",
 		],
 		"chiedi_rifiuto": [
 			"Degli altri non parlo, campione. Un oste è come un prete, ma con il vino migliore.",
@@ -669,7 +669,7 @@ static func lines() -> Dictionary:
 			"Ma sei ferito! Siediti qui, che chiamo qualcuno. Il dottore, mica la Rosa. Anzi, anche la Rosa.",
 		],
 		"mondo_impegno": [
-			"Ho poco tempo, campione: alle {ora} c'è {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo.",
+			"Ho poco tempo, campione: alle {ora} ho da fare: {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo.",
 		],
 		"mondo_impegno_ora": [
 			"Mi prendi in mezzo, campione: {impegno}. Due minuti e sono tuo. Due minuti da oste, cioè venti.",
@@ -1029,7 +1029,7 @@ static func lines() -> Dictionary:
 			"Basta! Adesso le prendi! Ho portato su botti più pesanti di te!",
 		],
 		"rissa_avverte": [
-			"Ohé! Giù le mani, o chiamo mezzo paese! E mezzo paese è al banco, a due passi!",
+			"Ohé! Giù le mani, o chiamo mezzo paese!",
 		],
 		"rissa_difende": [
 			"Lascialo stare, vigliacco! Prenditela con uno della tua taglia! Cioè, non con me.",
@@ -1039,7 +1039,7 @@ static func lines() -> Dictionary:
 		],
 		"rissa_ostile": [
 			"Fuori di qui, delinquente! Fuori, e non farti più vedere al Cervo!",
-			"Vattene, attaccabrighe! Qui si beve, non si mena!",
+			"Vattene, attaccabrighe! Da me si beve, non si mena!",
 		],
 		# roba d'altri
 		"roba_posa": [
@@ -1255,6 +1255,7 @@ static func lines() -> Dictionary:
 			"Ah sì? Allora fuori dai piedi. E il conto lo lascio aperto.",
 			"Bella risposta. Me la segno, vicino alle barzellette che non fanno ridere.",
 		],
+		"spiega_fiero": ["E lo rifaresti pure? Bravo. Al bancone di gente così non ne servo.", "Almeno sei sincero. È l'unico pregio che ti trovo, e lo cerco ancora."],
 		"strafatto_sproloquio": [
 			"Zitti... sento i bicchieri che parlano tra loro. Dicono che li asciugo troppo.",
 			"Guarda, campione: la trota! Era lunga così! Adesso vola! Vola sopra il campanile!",
@@ -1299,7 +1300,7 @@ static func lines() -> Dictionary:
 			"Ma figurati, {chi}. Un bicchiere e siamo pari.",
 		],
 		"tra_impegno": [
-			"Scappo, {chi}, che tra poco ho {impegno}. Il resto della trota te lo racconto dopo.",
+			"Scappo, {chi}, che tra poco ho da fare: {impegno}. Il resto della trota te lo racconto dopo.",
 		],
 		"tra_invito": [
 			"Stasera all'osteria, {chi}? Un bicchiere e quattro chiacchiere. Le chiacchiere le offro io.",
@@ -1476,9 +1477,45 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, campione. Di sopra non sale nessuno. Neanche io, senza permesso.", "Neanche per idea. Quello che ti serve è qui sotto, nel bicchiere."],
 		"soglia_scusa": ["Ecco, bravo campione. Qui sotto si sta meglio, c'è il vino.", "Capita. Ai miei tempi sbagliavo porta anch'io. Ogni sera."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia, campione! Prova a salire e vedi.", "Bella questa. Un gradino ancora e chiamo la Rosa. E lei è peggio di me."],
+		"insulto_pesante_mena": ["Verme a me, campione? Vieni qui che te lo faccio vedere io il verme!", "Adesso basta! Fuori le mani, che te le do!"],
+		"soglia_scusa_creduta": ["Ah, il bagno! Di là, campione. In fondo.", "Ah, ok, ok. Capita a tutti. A me anche da sobrio."],
+		"soglia_scusa_smascherata": ["Sì, sì, e io sono il papa. Giù, campione.", "Questa la racconti alla Rosa. Vedi se ci crede. Giù."],
+		"soglia_ignorata": ["Ehi! Campione! Dico a te!", "Oh! Fai finta di niente? Torna giù!"],
+		"rissa_trattenuta": ["Ringrazia l'appuntato, campione.", "Dopo. Dopo ne parliamo, io e te."],
 		"stanza_basta": ["Ti avevo avvisato, campione. Questa non è una barzelletta.", "Fuori! E qui dentro non ti fai più vedere, neanche per la trota!"],
+		"fuoriposto_scusa": ["Ma sì, campione, niente di che. Fila, però.", "Scuse accettate. Mi paghi un bianco e siamo pari. Vai, vai."],
+		"fuoriposto_creduta": ["Ah, beh, allora. Può capitare, campione. Adesso però smamma.", "Ti credo, va'. Ne ho fatte di peggio. Ma vai."],
+		"fuoriposto_smascherata": ["Ahah, bella! La uso stasera al banco. Adesso fuori.", "Campione, io vendo frottole da trent'anni. Questa è scaduta. Via."],
+		"fuoriposto_cercavi_me": ["Me? E che è, ti manco? Dimmi, campione.", "Eccomi qua! Se è per il conto, non sono io."],
+		"fuoriposto_resta": ["Ma sì, resta un attimo. Però se arriva la Rosa non ti ho visto.", "Va bene, campione. Un minuto. Il tempo di un bicchiere."],
+		"fuoriposto_no": ["No, campione. Poi chi la sente, la Rosa? Vai.", "Eh no. Ti voglio bene, ma no."],
+		"fuoriposto_sfida": ["Ohé, abbassa la cresta, campione! Fuori!", "Dove ti pare? Senti questo. Aria, prima che mi passi il buonumore!"],
+		"fuoriposto_ignorata": ["Oh! Campione! Ti ho chiesto una roba!", "Ehi, non sono mica un soprammobile! Dico a te!"],
 		"stanza_chiede": ["Ohé, cosa cerchi lì dentro, campione?", "Si può sapere cosa ci fai in {stanza}?"],
 		"stanza_di_la_no": ["Di là no, campione. Resta qui, dove c'è il bancone.", "No no, di là non c'è niente. Torna di qua, eh eh."],
 		"stanza_fuori": ["Adesso basta, campione. Fuori da casa mia.", "Esci. Subito. Senza barzellette."],
 		"stanza_proibita": ["Lì no! Lì non ci entra nessuno, neanche la Rosa! Fuori!", "Chi ti ha detto di entrare lì? Via, campione, via!"],
+		# l'allarme di paese (scheda 26): grida, domande e risposte
+		"allarme_fuga": ["Madonna! {colpevole} ha un'arma! Rosa! Scappa!", "Aiuto! È {colpevole}! Via, via, via!"],
+		"allarme_fuga_boh": ["Sparano! Madonna! Rosa, dentro!", "Hanno sparato! In casa, in casa!"],
+		"allarme_avverto": ["È stato {colpevole}! Io... io vado da {autorita}!", "Corro da {autorita}! È stato {colpevole}! Madonna, che gambe molli!"],
+		"allarme_affronto": ["{colpevole}! Fermo! Per... per favore!", "Basta, {colpevole}! Non farmi arrabbiare! Cioè, fermati!"],
+		"allarme_vado": ["Uno sparo... Vado a vedere. Piano. Da lontano.", "Hanno sparato. Vado io. Madonna, perché io?"],
+		"allarme_guardo": ["Cos'è stato? Rosa, hai sentito?", "Madonna... avete sentito anche voi?"],
+		"allarme_colto": ["<<È stato lei|Sei stato tu>>! <<Ha|Hai>> l'arma in mano! Madonna!", "{colpevole}! Con l'arma! È stato {colpevole}!"],
+		"allarme_chiede_teso": ["F-fermo lì. Cos'era quello sparo? E... e quell'arma?", "<<Ha sparato lei|Hai sparato tu>>? <<Metta|Metti>> giù, per piacere..."],
+		"allarme_chiede_calmo": ["<<Ha|Hai>> sentito? Hanno sparato! <<Ha|Hai>> visto chi è stato?", "<<Scusi|Scusa>>... <<era|eri>> qui? Cos'è successo?"],
+		"allarme_chiama": ["<<Scusi|Scusa>>! <<Aspetti|Aspetta>>!", "Ehi! Un momento... per favore!"],
+		"allarme_perche": ["<<L'ho vista|Ti ho visto>>... <<Scusi|Scusa>>, ma... perché <<l'ha|l'hai>> fatto?", "Io... io ho visto tutto. <<Mi dica|Dimmi>> almeno perché. Per favore."],
+		"porta_aprite": ["Aprite! Per favore! C'è qualcuno?", "Ehi! Aprite... aprite, su!"],
+		"allarme_niente": ["Non c'è nessuno. Meno male. Cioè, hanno sparato lo stesso.", "Niente. Ma io l'ho sentito, non me lo sono sognato."],
+		"allarme_scagiona": ["Dice che non è stato lui! Guardate in giro!", "Lui non c'entra! Quello che spara è ancora qui, Madonna!"],
+		"allarme_denuncia": ["{autorita}! Presto! È stato {colpevole}! L'ho visto!", "{autorita}! Aiuto! {colpevole}! Ha un'arma!"],
+		"allarme_denuncia_boh": ["{autorita}! Hanno sparato! Non so chi! Venga!", "{autorita}, presto! Uno sparo in paese!"],
+		"allarme_creduto": ["Va bene, <<le|ti>> credo. <<Stia|Sta'>> attento, eh.", "Ah, meno male. Cioè: <<le|ti>> credo. Io torno da Rosa."],
+		"allarme_non_creduto_teso": ["Con... con quell'arma? Non ci credo. <<È stato lei|Sei stato tu>>!", "No. No, no. <<È stato lei|Sei stato tu>>!"],
+		"allarme_non_creduto": ["Sarà... Ma non mi <<convince|convinci>> tanto.", "Mh. Lo dico a Rosa. E all'appuntato."],
+		"allarme_confessa": ["<<Lei|Tu>>...! Madonna! Rosa! Aiuto!", "<<È stato lei|Sei stato tu>>! Aiuto! Aiuto!"],
+		"allarme_zittito": ["Non ho visto niente! Niente! Lo giuro su Rosa!", "Va bene, va bene, va bene! Sto zitto! Zittissimo!"],
+		"allarme_minaccia_fallita": ["N-non <<mi fa|mi fai>> paura! Lo dico a tutti! Soprattutto a Rosa!", "<<Minaccia|Minacci>>? Adesso grido! Aiuto!"],
 	}

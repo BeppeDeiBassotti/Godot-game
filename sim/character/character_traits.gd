@@ -52,7 +52,7 @@ const VALUE_OF_VERB := {
 	&"comforted": &"comunita", &"visited": &"comunita", &"kept_company": &"comunita", &"stood_up": &"comunita",
 	&"helped": &"comunita", &"thanked": &"comunita", &"made_peace": &"comunita",
 	&"chatted_nicely": &"comunita", &"shared_interest": &"comunita", &"pestered": &"lavoro",
-	&"entered_home": &"famiglia", &"forced_lock": &"famiglia", &"picked_lock": &"famiglia", &"climbed_window": &"famiglia",
+	&"entered_home": &"famiglia", &"snooped_room": &"famiglia", &"entered_forbidden": &"famiglia", &"forced_lock": &"famiglia", &"picked_lock": &"famiglia", &"climbed_window": &"famiglia",
 }
 ## Verbi che pesano di più a un idealista.
 const IDEALIST_VERBS: Array[StringName] = [&"lied_about", &"broke_promise", &"badmouthed"]

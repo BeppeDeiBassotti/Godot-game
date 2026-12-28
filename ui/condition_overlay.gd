@@ -61,6 +61,9 @@ var _was_down := false
 var _t := 0.0
 var _inverted_told := false
 var _craving_told: StringName = &""
+## Survival: secondi al prossimo avviso mentre si perde sangue.
+const BLOOD_WARNING_SECONDS := 15.0
+var _blood_left := 0.0
 
 
 func _ready() -> void:
@@ -93,7 +96,11 @@ func _process(delta: float) -> void:
 		return
 	var cond := player.agent.condition
 	var now := NatureWorld.now()
+	if cond.harsh != WorldState.survival:
+		cond.harsh = WorldState.survival
+		player.lose_grip.call_deferred()  # cambiata la modalità con un braccio ferito
 	cond.update(now)
+	_warn_blood(cond, delta)
 	_t += delta
 	var active := cond.active_effects(now)
 	for e in active:
@@ -130,6 +137,9 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("dark", dark)
 	_mat.set_shader_parameter("time", _t)
 	_rect.visible = nausea > 0.0 or trip > 0.0 or dark > 0.0 or green > 0.0 or drunk > 0.0 or wired > 0.0 or wasted > 0.0
+	if cond.is_dying():
+		# il giocatore non resta moribondo: chi si dissangua muore e si risveglia (Wounds)
+		cond.die_now(Wounds.CAUSE_BLED, cond.dying_by)
 	if cond.is_dead() and _dead_left < 0.0:
 		_dead_left = 6.0
 		player.lock_controls(&"morte", true)
@@ -147,10 +157,17 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("dark", 1.0)
 		_rect.visible = true
 	if _dead_left >= 0.0:
-		_dead_left -= delta
 		_mat.set_shader_parameter("dark", 1.0)
+		_rect.visible = true
+		if cond.harsh and _dead_left - delta < 0.0:
+			_dead_left = 0.0  # Survival: non ci si risveglia, si carica o si ricomincia
+			for c in player.get_children():
+				if c is PauseMenu:
+					(c as PauseMenu).open_death("Sei morto. %s" % _cause_text(cond))
+			return
+		_dead_left -= delta
 		if _dead_left < 0.0:
-			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
+			# La morte del giocatore non è permanente (quella degli abitanti sì): ci si risveglia, malconci.
 			var killed := cond.killed_by != &""
 			var starved := cond.cause_of_death == NeedRules.CAUSE_STARVED
 			var overdose := SubstanceRules.is_substance(cond.cause_of_death)
@@ -172,8 +189,23 @@ func _process(delta: float) -> void:
 		_message.visible = _message_left > 0.0
 
 
+## In Survival il sangue uccide in pochi minuti: lo si ricorda finché non ci si fascia.
+func _warn_blood(cond: AgentCondition, delta: float) -> void:
+	if not cond.harsh or cond.is_dead() or not cond.wounds.is_bleeding():
+		_blood_left = 0.0
+		return
+	_blood_left -= delta
+	if _blood_left <= 0.0:
+		_blood_left = BLOOD_WARNING_SECONDS
+		_say("Stai perdendo sangue. Fasciati subito o muori.")
+
+
 ## Di cosa è morto il giocatore, a parole: un fungo, o chi l'ha ucciso e con cosa.
 static func _cause_text(cond: AgentCondition) -> String:
+	if cond.cause_of_death == Wounds.CAUSE_BLED:
+		return "Hai perso troppo sangue."
+	if cond.cause_of_death == NeedRules.CAUSE_STARVED:
+		return "Non mangiavi e non bevevi da troppo."
 	if cond.killed_by != &"":
 		if ZombieData.is_zombie_id(cond.killed_by):
 			return "Ti hanno sbranato."

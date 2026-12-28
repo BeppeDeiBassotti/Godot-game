@@ -107,9 +107,11 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
 var _off_view: Node3D
-## La luce della torcia (un oggetto con il tag &"luce" in una delle due mani).
-var _torch: SpotLight3D
+## Le luci in mano: torcia elettrica, lanterna, fiaccola e candela (hands_light.gd).
+var _light := HandsLight.new()
 var _weapons: HandsWeapons
+## Si usa la mano sinistra (vedi _check_side).
+var _left_handed := false
 
 
 func _ready() -> void:
@@ -129,6 +131,7 @@ func _ready() -> void:
 	_ensure_action(&"aim", _mouse(MOUSE_BUTTON_RIGHT))
 	_ensure_action(&"reload", _key(KEY_R))
 	_ensure_action(&"next_item", _key(KEY_Q))
+	_ensure_action(&"light", _key(KEY_L))
 	for i in Hotbar.SIZE:
 		_ensure_action(StringName("hotbar_%d" % (i + 1)), _key(KEY_1 + i))
 	add_to_group(&"mani")
@@ -136,6 +139,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_busy = maxf(0.0, _busy - delta)
+	_check_side()
 	# l'inventario nasce nel _ready di Character, che arriva dopo quello dei figli
 	if _character != null and _character.inventory != null and not _character.inventory.changed.is_connected(_refresh_hud):
 		_character.inventory.changed.connect(_refresh_hud)
@@ -145,6 +149,7 @@ func _process(delta: float) -> void:
 		firearm.tick(delta)
 		if was_reloading != firearm.is_reloading() or was_reloading:
 			_refresh_hud()
+	_light.tick(self, _character, {AgentState.SLOT_MAIN: _view, AgentState.SLOT_OFF: _off_view}, delta)
 	_weapons.tick(delta)
 
 
@@ -166,6 +171,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		reload()
 	elif event.is_action_pressed(&"next_item"):
 		cycle(1)
+	elif event.is_action_pressed(&"light"):
+		_toggle_light()
 	elif event is InputEventKey:
 		for i in Hotbar.SIZE:
 			if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
@@ -176,6 +183,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle(1)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			cycle(-1)
+
+
+## L: accende o spegne la candela che guarda, o la luce in mano (torcia elettrica, fiaccola,
+## candela, lanterna).
+func _toggle_light() -> void:
+	var target: Node = _character.call(&"looked_at") if _character != null and _character.has_method(&"looked_at") else null
+	var text := _light.toggle(_character, target)
+	if text == "" or _character == null:
+		return
+	for c in _character.get_children():
+		if c is GameHud:
+			(c as GameHud).toast(text, true)
+			return
 
 
 # --- impugnare ---------------------------------------------------------------------------
@@ -197,13 +217,20 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	if BLADE_ANGLES.has(item_id):
 		pose.basis = _blade(BLADE_ANGLES[item_id])
 	pose.origin += ITEM_OFFSETS.get(item_id, Vector3.ZERO)
+	if _left_handed:
+		pose.origin.x = -pose.origin.x  # il braccio destro è fuori uso (Survival)
 	if category == &"arma_da_fuoco":
 		# le armi lunghe (fucili, lanciamissili) un po' più avanti: il calcio resta appena
 		# fuori dalla vista invece di riempire mezzo schermo
 		pose.origin.z -= maxf(0.0, HandsEffects.find_back(model) - LONG_GUN_BACK)
+	var grip := HandsEffects.grip_of(model, category)
+	if item_id == &"lanterna":
+		# la lanterna si tiene alta, da sopra, per il manico
+		pose = HandsLight.LANTERN_POSE
+		grip = HandsLight.handle_grip(model)
 	_view = HandsEffects.make_view("Impugnato", pose, model)
 	_view.set_meta(&"posa", _view.transform)
-	_view.add_child(HandsEffects.make_arm(pose.basis, HandsEffects.grip_of(model, category)))
+	_view.add_child(HandsEffects.make_arm(pose.basis, grip))
 	_weapons.rig.add_child(_view)
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
@@ -217,6 +244,16 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 			firearm = _loose_firearm
 		_muzzle = HandsEffects.find_muzzle(model)
 	_refresh_hud()
+
+
+## Col braccio destro fuori uso (Survival, Wounds.arm_out) si usa la mano sinistra: le
+## cose in mano passano dall'altra parte dello schermo.
+func _check_side() -> void:
+	var left := _character != null and _character.agent != null and _character.agent.condition.wounds.arm_out(Wounds.ARM_R)
+	if left == _left_handed or _busy > 0.0:
+		return
+	_left_handed = left
+	_on_equipped_changed(_character.equipped)
 
 
 func clear() -> void:
@@ -247,8 +284,9 @@ func select_hotbar(index: int, toggle := true) -> void:
 	var bar := _character.agent.hotbar
 	var held := _character.equipped if toggle else null
 	var it := bar.choose(index, held)
-	if it != _character.equipped:
-		_character.equip(it)
+	if it != _character.equipped and not _character.equip(it):
+		_character.equip(null)
+		_toast(_character.agent.why_not_hold(it, AgentState.SLOT_MAIN))
 	_refresh_hud()
 
 
@@ -267,7 +305,6 @@ func ammo_boxes() -> int:
 
 
 func _on_equipped_changed(item: ItemInstance) -> void:
-	_update_torch()
 	if _character != null and _character.agent != null:
 		_character.agent.hotbar.note_held(item)
 	var path := _scene_path(item)
@@ -278,10 +315,9 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 
 
 ## La mano secondaria mostra l'oggetto a sinistra: si tiene e basta (le armi lì non
-## sparano e non feriscono), salvo la torcia che fa luce. F scambia le mani.
-## TODO(milestone 4): altri usi della mano secondaria (scudo, lanterna da appendere...).
+## sparano e non feriscono), salvo le luci (torcia, fiaccola, candela). F scambia le mani.
+## TODO(0.11): altri usi della mano secondaria (scudo, lanterna da appendere...).
 func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
-	_update_torch()
 	if slot != AgentState.SLOT_OFF:
 		return
 	if _off_view != null:
@@ -296,31 +332,15 @@ func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if model == null:
 		return
 	# la posa della mano destra, specchiata a sinistra
-	_off_view = HandsEffects.make_view("ManoSecondaria", off_hand_pose, model)
+	var pose := off_hand_pose
+	var grip := HandsEffects.grip_of(model, _category_of(item.definition))
+	if item.item_id == &"lanterna":
+		# come a destra ma specchiata: alta, tenuta da sopra per il manico
+		pose = Transform3D(Basis.from_euler(Vector3(0.05, -0.3, 0.0)), Vector3(-0.24, HandsLight.LANTERN_POSE.origin.y, HandsLight.LANTERN_POSE.origin.z))
+		grip = HandsLight.handle_grip(model)
+	_off_view = HandsEffects.make_view("ManoSecondaria", pose, model)
+	_off_view.add_child(HandsEffects.make_arm(pose.basis, grip))
 	add_child(_off_view)
-
-
-## Accende la luce se in una delle due mani c'è una torcia (tag &"luce"), se no la spegne.
-func _update_torch() -> void:
-	var lit := false
-	if _character != null and _character.agent != null:
-		for slot: StringName in [AgentState.SLOT_MAIN, AgentState.SLOT_OFF]:
-			var it := _character.agent.equipped_in(slot)
-			lit = lit or (it != null and it.definition != null and it.definition.has_tag(&"luce"))
-	if lit and _torch == null:
-		_torch = SpotLight3D.new()
-		_torch.name = "Torcia"
-		_torch.light_color = Color(1.0, 0.93, 0.78)
-		_torch.light_energy = 3.0
-		_torch.spot_range = 22.0
-		_torch.spot_angle = 26.0
-		_torch.spot_attenuation = 1.2
-		_torch.shadow_enabled = true
-		_torch.position = Vector3(-0.15, -0.1, -0.2)
-		add_child(_torch)
-	elif not lit and _torch != null:
-		_torch.queue_free()
-		_torch = null
 
 
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.
@@ -343,7 +363,7 @@ static func _scene_path(item: ItemInstance) -> String:
 static func _category_of(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"attrezzo"
-	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo", &"sostanza"]:
+	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo", &"sostanza", &"medicina"]:
 		if def.has_tag(tag):
 			return tag
 	return &"attrezzo"
@@ -364,6 +384,8 @@ func use() -> void:
 		_weapons.melee.begin_charge()  # il colpo parte al rilascio: tenendo premuto si carica
 	elif category == &"cibo" or category == &"sostanza":
 		_eat()
+	elif category == &"medicina":
+		_medicate()
 
 
 func reload() -> void:
@@ -376,12 +398,14 @@ func _punch() -> void:
 		return
 	_busy = CombatRules.PUNCH_INTERVAL
 	var fist := HandsEffects.make_fist()
+	if _left_handed:
+		fist.position.x = -fist.position.x
 	add_child(fist)
 	# senza fiato il pugno parte più piano (il fiato lo spende Character.punch)
 	var windup := 0.09 * (BlockRules.TIRED_WINDUP if _character.stamina() < BlockRules.swing_cost(null) else 1.0)
 	_character.announce_swing(windup)
 	var t := create_tween()
-	t.tween_property(fist, "position", Vector3(0.06, -0.12, -0.62), windup)
+	t.tween_property(fist, "position", Vector3(-0.06 if _left_handed else 0.06, -0.12, -0.62), windup)
 	t.tween_callback(_punch_hit)
 	t.tween_property(fist, "position", fist.position, 0.18)
 	t.tween_callback(fist.queue_free)
@@ -392,6 +416,24 @@ func _punch_hit() -> void:
 	if _character.is_staggered():
 		return
 	_character.punch(_camera.global_position, -_camera.global_basis.z)
+
+
+## Bende e stecca su di sé (FirstAid): si consumano solo se servono.
+func _medicate() -> void:
+	if _character == null or _character.agent == null:
+		return
+	_busy = 1.2
+	var r := FirstAid.apply(_character.agent.condition, item_id)
+	var said: String = r[1]
+	if said != "":
+		_toast(said)
+	if not bool(r[0]):
+		return
+	item_used.emit(item_id)
+	var item := _item
+	if item != null:
+		_character.equip(null)
+		Inventory.consume(item, _character.inventory, _character.character_id, _character.game_hour())
 
 
 func _eat() -> void:
@@ -503,7 +545,7 @@ func _refresh_hud() -> void:
 
 static func _ensure_action(action: StringName, event: InputEvent) -> void:
 	# Azioni aggiunte a runtime se project.godot non le definisce già.
-	# TODO(milestone 3): spostarle in project.godot.
+	# Restano qui: così una cartella con un project.godot vecchio ha comunque i tasti.
 	if InputMap.has_action(action):
 		return
 	InputMap.add_action(action)

@@ -16,7 +16,8 @@ extends Resource
 @export var npc_id: StringName = &""
 ## Solo mentre l'NPC fa questa azione (&"" = qualsiasi).
 @export var action_id: StringName = &""
-## Per le lamentele: il bisogno di cui si lamenta.
+## Per le lamentele: il bisogno di cui si lamenta. Per le leve sui segreti e le denunce
+## (SecretTalk): il segreto di cui si parla.
 @export var need_id: StringName = &""
 ## Affetto dell'NPC verso il giocatore (-100..100).
 @export_range(-100, 100) var min_affection: float = -100.0

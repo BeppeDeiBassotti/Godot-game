@@ -121,7 +121,7 @@ func latest_slot() -> String:
 ## posto di quello vecchio, che resta come .bak: se il gioco si chiude a metà, il
 ## salvataggio di prima è ancora intero.
 func save_game(slot: String = SLOT_MANUAL) -> bool:
-	if busy or not _in_village():
+	if busy or not _in_village() or _player_dead():
 		return false
 	_name_pickups()
 	var t := GameClock.time
@@ -142,6 +142,12 @@ func save_game(slot: String = SLOT_MANUAL) -> bool:
 	DirAccess.rename_absolute(path + ".tmp", path)
 	saved.emit(slot)
 	return true
+
+
+## Da morti non si salva: una partita così non si potrebbe riprendere (Survival).
+func _player_dead() -> bool:
+	var player := get_tree().get_first_node_in_group(&"player") as Character
+	return player != null and player.is_dead()
 
 
 ## Carica la casella `slot`: ricarica la scena e ci versa sopra lo stato salvato.
@@ -204,7 +210,7 @@ func _save_bodies() -> Dictionary:
 	for node in get_tree().get_nodes_in_group(&"character"):
 		var c := node as Character
 		if c != null and c.character_id != &"" and not c is Zombie:
-			out[String(c.character_id)] = {"pos": c.global_position.snappedf(0.001), "yaw": snappedf(c.rotation.y, 0.001)}
+			out[String(c.character_id)] = {"pos": c.global_position.snappedf(0.001), "yaw": SaveCodec.angle(c.rotation.y)}
 	return out
 
 
@@ -273,11 +279,15 @@ func _save_pickups() -> Dictionary:
 	var rows: Array[Dictionary] = []
 	for p in _loose_pickups():
 		var item := p.preview_item()
-		var row := {"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": p.global_rotation.snappedf(0.001)}
+		var row := {"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": SaveCodec.angles(p.global_rotation)}
 		# il suo posto (Pickup.home_position): senza, dopo un caricamento una cassa
 		# portata via avrebbe per posto il punto in cui è stata lasciata
 		# (chi non l'ha ancora annotato, un mobile fermo, è al suo posto)
 		row["home"] = (p.home_position if p.home_position != Vector3.INF else p.global_position).snappedf(0.001)
+		# le cose posate in ordine su scaffali e tavoli stanno ferme finché nessuno le tocca
+		row["frozen"] = p.freeze
+		if p.solid:
+			row["solid"] = true
 		row["home_house"] = p.home_house
 		row["home_house_known"] = p.home_house_known
 		rows.append(row)
@@ -305,6 +315,8 @@ func _load_pickups(d: Dictionary) -> void:
 			continue
 		node.instance = item
 		node.owner_id = item.owner_id
+		node.freeze = bool(row.get("frozen", false))
+		node.solid = bool(row.get("solid", false))
 		parent.add_child(node)
 		node.global_position = SaveCodec.vec3(row.get("pos"), Vector3.ZERO)
 		node.global_rotation = SaveCodec.vec3(row.get("rot"), Vector3.ZERO)

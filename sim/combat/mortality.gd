@@ -34,6 +34,8 @@ const AFRAID_DISTANCE := 18.0
 const GRIEF_PER_REGARD := 0.45
 const GRIEF_MIN := 6.0
 const GRIEF_MAX := 45.0
+## Dolore da cui è in lutto (MoodRules.MOURNING): circa stima 40 in su.
+const MOURN_GRIEF := 24.0
 ## Gratitudine di chi è stato soccorso.
 const SAVED_AFFECTION := 30.0
 const SAVED_TRUST := 25.0
@@ -78,10 +80,11 @@ const DOCTOR_FIRST := 30.0
 ## Quanto `mind` ha voglia di soccorrere `victim_id` (−INF = non lo fa).
 ## `dist` = metri dal moribondo, `attacker_dist` = metri tra chi ha colpito e il
 ## moribondo (INF se non c'è o non si sa).
-static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: StringName, dist: float, attacker_dist: float) -> float:
+## `told`: gliel'hanno gridato (allarme di paese): lo sa anche se da lì non lo vede.
+static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: StringName, dist: float, attacker_dist: float, told := false) -> float:
 	if mind == null or mind.npc_id == victim_id or mind.npc_id == attacker_id:
 		return -INF
-	if mind.is_asleep() or mind.is_knocked_out() or dist > SEE_DISTANCE:
+	if mind.is_asleep() or mind.is_knocked_out() or (dist > SEE_DISTANCE and not told):
 		return -INF
 	if Hostility.rank(mind.hostility_toward(victim_id)) >= Hostility.rank(Hostility.Level.HOSTILE):
 		return -INF
@@ -101,7 +104,8 @@ static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: St
 
 ## Chi va a soccorrere `victim_id`: il più volenteroso tra quelli che lo vedono, o &"".
 ## `positions` = id -> posizione degli abitanti (WorldState.npc_positions).
-static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: StringName, positions: Dictionary, victim_pos: Vector3, attacker_pos: Variant = null) -> StringName:
+## `told`: chi sa del ferito perché gliel'hanno gridato o riferito (AlarmBook.informed_of).
+static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: StringName, positions: Dictionary, victim_pos: Vector3, attacker_pos: Variant = null, told: Array[StringName] = []) -> StringName:
 	var attacker_dist := INF
 	if attacker_pos is Vector3:
 		attacker_dist = (attacker_pos as Vector3).distance_to(victim_pos)
@@ -111,7 +115,7 @@ static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: S
 		var mind: NpcMind = minds[id]
 		if not positions.has(id) or mind.rescuing != &"":
 			continue
-		var will := will_to_rescue(mind, victim_id, attacker_id, (positions[id] as Vector3).distance_to(victim_pos), attacker_dist)
+		var will := will_to_rescue(mind, victim_id, attacker_id, (positions[id] as Vector3).distance_to(victim_pos), attacker_dist, told.has(id))
 		if will > best_will:
 			best_will = will
 			best = id
@@ -139,12 +143,15 @@ static func grief(mind: NpcMind, dead_id: StringName) -> float:
 
 ## `dead_id` è morto: chi resta ci sta male e lascia perdere quello che aveva in
 ## programma con lui (obiettivi, intenzioni, serate, soccorsi).
-static func on_death(minds: Dictionary, dead_id: StringName) -> void:
+static func on_death(minds: Dictionary, dead_id: StringName, now := -1.0) -> void:
 	for id: StringName in minds:
 		var mind: NpcMind = minds[id]
 		if id == dead_id:
 			continue
-		mind.agent.add_mood(-grief(mind, dead_id))
+		var g := grief(mind, dead_id)
+		mind.agent.add_mood(-g)
+		if g >= MOURN_GRIEF and now >= 0.0:
+			MoodRules.mourn(mind, now, &"morti")  # chi gli voleva bene è in lutto
 		forget_plans(mind, dead_id)
 
 

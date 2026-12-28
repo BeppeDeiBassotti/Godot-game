@@ -67,8 +67,8 @@ const ANGER_PRIVATE := 0.0
 const ANGER_NIGHT := 15.0
 const ANGER_FORBIDDEN := 25.0
 
-## I fatti che ne nascono (ricordi, RumorBus.report()). `entered_home` c'è già; gli
-## altri due prendono un grado in Offense.GRADES quando si collegano (scheda 20, A2).
+## I fatti che ne nascono (ricordi, RumorBus.report()). I gradi
+## sono in Offense.GRADES.
 const VERB_ENTERED := &"entered_home"
 const VERB_SNOOPED := &"snooped_room"
 const VERB_FORBIDDEN := &"entered_forbidden"
@@ -143,8 +143,22 @@ static func verdict(host: NpcMind, who: StringName, room: RoomInfo, now: float, 
 	if trust >= PRIVATE_TRUST:
 		return Verdict.WELCOME
 	if guest:
+		# invitato di sera: nella stanza degli ospiti resta un ospite finché dura l'invito
+		if room.access == RoomInfo.Access.GUESTS:
+			return Verdict.GUEST
 		return Verdict.GUEST if trust >= PRIVATE_GUEST_TRUST else Verdict.OUT_OF_BOUNDS
 	return Verdict.INTRUDER
+
+
+## Un cliente che da una bottega o da un ufficio aperti si infila nel retro non è uno
+## entrato in casa di nascosto: è fuori posto, e il padrone comincia col rimandarlo di
+## qua. `public_open` = nello stesso edificio c'è adesso un locale aperto a tutti.
+static func from_counter(host: NpcMind, who: StringName, v: Verdict, room: RoomInfo, public_open: bool) -> Verdict:
+	if v != Verdict.INTRUDER or not public_open or room.storey != 0 or room.access != RoomInfo.Access.PRIVATE:
+		return v
+	if Hostility.rank(host.hostility_toward(who)) >= Hostility.rank(Hostility.Level.WARNING):
+		return v
+	return Verdict.OUT_OF_BOUNDS
 
 
 ## Può starci senza che nessuno abbia da ridire?
@@ -231,7 +245,7 @@ static func thresholds(v: Verdict, room: RoomInfo, hour: float, patience_factor 
 ## la applica chi chiama passando dalla porta di sempre (WorldState.report_intrusion()).
 static func step(host: NpcMind, who: StringName, watch: RoomWatch, v: Verdict, room: RoomInfo, seen: bool, delta_hours: float, now: float, alert_patience := 1.0) -> Event:
 	if room == null or allowed(v) or not seen:
-		watch.hours = maxf(0.0, watch.hours - delta_hours * COOL_FACTOR)
+		watch.cool(delta_hours * COOL_FACTOR)
 		if watch.seen_hour >= 0.0 and now - watch.seen_hour > FORGET_HOURS:
 			watch.reset()
 		return Event.NONE

@@ -13,8 +13,8 @@ extends RefCounted
 ## deve pesare sulla stima va aggiunto qui (e in MemoryText.VERBS per raccontarlo).
 const JUDGED := {
 	&"insulted": 1.0, &"stole": 1.0, &"stole_from": 1.0, &"lied_about": 1.0,
-	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"badmouthed": 1.0, &"broke_promise": 1.0, &"helped": 1.0, &"made_a_scene": 0.6, &"treated": 1.0, &"suspected": 1.0, &"invites_all": 0.5, &"calmed": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
-	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5, &"hit": 1.0, &"knocked_out": 1.0, &"came_armed": 0.6, &"carries_item_of": 0.8, &"passed_on": 0.6, &"threatened": 1.0, &"accused": 0.8, &"flirted_with": 0.5, &"made_jealous": 0.8, &"cured": 1.0, &"cursed_at": 1.0, &"gave_back": 0.6, &"broke_up_with": 1.0, &"let_down": 0.6,
+	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"badmouthed": 1.0, &"broke_promise": 1.0, &"helped": 1.0, &"made_a_scene": 0.6, &"treated": 1.0, &"suspected": 1.0, &"invites_all": 0.5, &"calmed": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"snooped_room": 0.6, &"entered_forbidden": 1.0, &"forced_lock": 1.0,
+	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5, &"hit": 1.0, &"knocked_out": 1.0, &"came_armed": 0.6, &"carries_item_of": 0.8, &"passed_on": 0.6, &"threatened": 1.0, &"intimidated": 0.8, &"accused": 0.8, &"flirted_with": 0.5, &"made_jealous": 0.8, &"cured": 1.0, &"cursed_at": 1.0, &"gave_back": 0.6, &"broke_up_with": 1.0, &"let_down": 0.6,
 	&"shots_fired": 0.8, &"shot_in_village": 1.0, &"blew_up": 1.0, &"hurt_animal": 1.0, &"killed_animal": 1.0,
 	&"nearly_killed": 1.0, &"killed": 1.0, &"saved": 1.0,
 	&"missing_item": 0.6, &"took": 0.3, &"asked_about": 1.0,
@@ -26,6 +26,7 @@ const JUDGED := {
 	&"moved_thing": 0.5, &"took_away": 0.8, &"loitered": 0.5,
 	&"complimented": 1.0, &"amused": 1.0, &"shared_interest": 1.0, &"chatted_nicely": 1.0, &"pestered": 1.0,
 	&"left_unpaid": 0.8, &"paid_back": 0.6, &"lent_money": 1.0, &"forgave_debt": 1.0,
+	&"mocked": 1.0, &"told_child": 1.0, &"preyed_on_sick": 1.0, &"in_the_way": 0.8, &"padded_bills": 0.6,
 	&"peed_in_public": 0.6, &"foraged_unlicensed": 0.2, &"armed_in_village": 0.3,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.
@@ -58,7 +59,7 @@ const DREAD := 1.5
 ## Peso (somma dei ricordi brutti vivi in un posto) a cui il posto fa paura del tutto.
 const DREAD_FULL := 40.0
 ## Fatti che, successi a casa sua o a lui, lo tengono in guardia finché il ricordo è vivo...
-const WARY_VERBS: Array[StringName] = [&"stole_from", &"entered_home", &"forced_lock", &"picked_lock", &"climbed_window", &"missing_item", &"missing_key"]
+const WARY_VERBS: Array[StringName] = [&"stole_from", &"entered_home", &"entered_forbidden", &"forced_lock", &"picked_lock", &"climbed_window", &"missing_item", &"missing_key"]
 ## ...cioè sopra questa salienza: tiene la porta chiusa a chiave per giorni, non per ore.
 const WARY_SALIENCE := 0.4
 const WARY_HOURS := 3.0
@@ -72,11 +73,11 @@ const VENT := 0.5
 ## I torti per cui si chiedono scuse (owed_apology): cose fatte, non sospetti
 ## ("missing_item", "suspected"), curiosità ("asked_about") o impressioni ("came_armed").
 const APOLOGY_VERBS: Array[StringName] = [
-	&"insulted", &"stole", &"stole_from", &"lied_about", &"entered_home", &"forced_lock",
-	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"accused",
+	&"insulted", &"stole", &"stole_from", &"lied_about", &"entered_home", &"snooped_room", &"entered_forbidden", &"forced_lock",
+	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"intimidated", &"accused",
 	&"cursed_at", &"broke_promise", &"stood_up", &"lowballed", &"gave_false_name",
 	&"hurt_animal", &"killed_animal", &"blew_up", &"nearly_killed", &"badmouthed", &"made_a_scene",
-	&"moved_thing", &"took_away", &"loitered",
+	&"moved_thing", &"took_away", &"loitered", &"mocked", &"in_the_way",
 ]
 ## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
 const SKIPS_IMPULSIVITY := 60.0
@@ -242,7 +243,8 @@ static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: Rand
 	var weights: Array[float] = []
 	var total := 0.0
 	for other in candidates:
-		var regard := regard_for(mind, other)
+		# chi detesta di nascosto in faccia è cortese: ci parla come con uno qualunque
+		var regard := Loathing.shown_regard(mind, other)
 		var w := 0.0 if regard < GRUDGE else 1.0 + maxf(regard, 0.0) / 25.0
 		weights.append(w)
 		total += w
@@ -262,7 +264,8 @@ static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: Rand
 static func place_cost(mind: NpcMind, people: Array[StringName], place: StringName = &"") -> float:
 	var cost := 1.0 + DREAD * dread(mind, place)
 	for other in people:
-		var regard := regard_for(mind, other)
+		# chi nasconde non cambia strada: si vedrebbe
+		var regard := Loathing.shown_regard(mind, other)
 		if regard < GRUDGE:
 			cost += DETOUR * clampf(regard / CANT_STAND, 0.0, 1.0)
 	return cost
@@ -277,7 +280,7 @@ static func will_to_attend(mind: NpcMind, ctx: WorldContext, place: StringName) 
 	if mind.personality == null or mind.personality.impulsivity < SKIPS_IMPULSIVITY:
 		return 1.0
 	for other in ctx.people_at(place, mind.npc_id):
-		if regard_for(mind, other) < GRUDGE:
+		if Loathing.shown_regard(mind, other) < GRUDGE:
 			return 0.0
 	return 1.0
 

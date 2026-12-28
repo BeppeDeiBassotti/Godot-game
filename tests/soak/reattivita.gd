@@ -200,7 +200,7 @@ func _begin() -> void:
 			_arm(true)
 		&"oggetto_ai_piedi":
 			_hold_offset = HOVER
-			_drop_apple(at + (fwd + side).normalized() * 1.5 + Vector3(0.0, 1.2, 0.0))
+			_drop_apple(at + (fwd + side).normalized() * 1.5 + Vector3(0.0, 1.9, 0.0))  # dall'alto: anche se sotto c'è un tavolo fa il suo botto
 		&"rumore_forte":
 			_hold_offset = HOVER
 			_ws.make_noise(at + side * 4.0, 20.0, &"scasso")
@@ -267,7 +267,7 @@ func _drop_apple(at: Vector3) -> void:
 
 func _snapshot() -> Dictionary:
 	var mind: NpcMind = _subject.get(&"mind")
-	var pivot: Node3D = _subject.get(&"_gaze_pivot")
+	var pivot: Node3D = (_subject.get(&"head_look") as Object).get(&"gaze_pivot")
 	return {
 		"yaw": _subject.rotation.y,
 		"head": pivot.rotation.y if pivot != null else 0.0,

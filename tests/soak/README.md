@@ -10,12 +10,16 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/paese_in_movi
 - `ore=N`: ore di gioco da simulare (una giornata = circa 6 minuti di calcolo).
 - `giorno=N` e `ora=H`: da quando cominciare (`giorno=4 ora=17` = giovedì alle 17, per vedere la partita a carte).
 - `diario=1`: stampa anche ogni cambio di azione di ogni NPC.
+- `severa=1`: fallisce anche per un solo `RESCUE` (il teletrasporto di soccorso) e per chi resta
+  sospeso, non a terra e fermo, più di 2 secondi (appeso a uno spigolo). Stampa anche la caduta più veloce.
+- `spari=0.1`: dopo tante ore dall'inizio quattro colpi in piazza; tutti scappano a casa e si guarda chi si incastra.
 
 Esce con 1 se qualcuno ha rinunciato a una meta, è rimasto fermo più di
 `MAX_STALL_SECONDS` secondi mentre voleva camminare, non è mai arrivato dove andava, o
 ha saltato più di metà dei suoi impegni. In fondo stampa l'agenda di ognuno
 (rispettati / in ritardo / saltati) e l'elenco degli impegni saltati.
-La CI lo lancia con `tools/ci/prova_movimento.sh`.
+La CI lo lancia con `tools/ci/prova_movimento.sh` (una giornata) e con `tools/ci/prova_mattina.sh`
+(tre ore di mattina, `severa=1`, circa 2 minuti: la soglia "zero RESCUE").
 
 ## Giro di prova del giocatore
 
@@ -87,15 +91,20 @@ edificio (passo 10 cm, a tre altezze): serve a trovare il mobile che chiude un p
 ## Costo dei tick (`costo_dei_tick.gd`)
 
 Misura sulla scena vera quanto dura un tick cognitivo (`NpcMind.tick` con il contesto di
-`WorldState`), prima con gli abitanti di oggi e poi con `menti` abitanti (le menti in più sono
-copie senza corpo). Fallisce se il pensiero supera 4 ms al secondo o se un tick solo supera 8 ms.
-Non è in CI (i tempi dipendono dalla macchina): lancialo quando aggiungi abitanti o un sistema
-che ogni mente guarda a ogni tick.
+`WorldState`) con gli abitanti di oggi e, se `menti` è di più, con quelle menti (le menti in
+più sono copie senza corpo). I tick vanno al ritmo vero del gioco (uno ogni 1,25 secondi veri
+per mente), a gruppi sparsi sulla giornata. Il limite è **relativo**: il pensiero di un secondo
+non deve superare 0,48 volte un lavoro di riferimento fisso misurato sulla stessa macchina
+(4 ms là dove è stato tarato), un tick solo 0,96 volte (8 ms). Così vale uguale sul PC di casa
+e in CI, dove gira con `tools/ci/costo_dei_tick.sh` (pochi secondi). Lancialo quando aggiungi
+abitanti o un sistema che ogni mente guarda a ogni tick.
 
-    godot --headless --fixed-fps 30 --path . --script res://tests/soak/costo_dei_tick.gd -- menti=14 ore=24
+    godot --headless --fixed-fps 30 --path . --script res://tests/soak/costo_dei_tick.gd -- menti=20 ore=24
 
-Misura del 02/12/2026: 5 menti 0,15 ms a tick (0,6 ms al secondo); 14 menti 0,24 ms a tick
-(2,7 ms al secondo), il tick più lungo 6,7 ms.
+Misura del 13/12/2026 (16 abitanti, macchina cloud): 0,15 ms a tick, di cui 0,05 il contesto;
+1,9–2,0 ms al secondo (0,24 volte il riferimento), tick più lungo 2,5–3,9 ms. Prima della PR
+che ha diradato i ripensamenti (bisogno urgente e impegno in arrivo) erano 0,27 ms a tick e
+3,4–4,4 ms al secondo.
 
 ## Copertura delle voci (`copertura_voci.gd`)
 
@@ -155,6 +164,21 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/porte_richius
 
 La CI lo lancia con `tools/ci/porte_richiuse.sh`.
 
+## Chi bussa
+
+`chi_bussa.gd` rifà la prova dell'utente del 24/12/2026: il giocatore bussa da Ernesto mentre
+Ernesto è in giardino. Pretende che Ernesto risponda da fuori e gli vada incontro senza
+rientrare, che dopo il sì apra lui la porta, che la porta resti aperta finché il giocatore
+è ancora fuori e si richiuda quando è entrato; poi, con Ines in casa, che apra lei e dica
+dov'è il marito. Dura meno di un minuto.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/chi_bussa.gd
+```
+
+La CI lo lancia con `tools/ci/chi_bussa.sh`. Se tocchi `VisitRules`, `NpcDoorVisit`, le porte
+o `DoorTalk`, lancialo.
+
 ## Panico in piazza
 
 `panico_in_piazza.gd` (scheda 24, prestazioni) porta il giocatore in piazza alle 10.30,
@@ -176,3 +200,24 @@ il movimento o le reazioni di paura.
 porta, e per quanto (`ore=3 ora=18`). `rifugio_in_casa.gd -- chi=ernesto` spaventa un
 abitante per un'ora e pretende che sia dentro casa, vicino al letto, con la porta chiusa a
 chiave. Sono prove brevi, non in CI.
+
+## Dopo un pugno
+
+`gigi_picchiato.gd` (scheda 24, segnalazione del 13/12/2026): dà un pugno a Gigi e pretende
+che l'umore cambi, che passato un quarto d'ora ti lasci avvicinare a piedi e a mani vuote e
+apra il dialogo per farti spiegare, e che quando non c'è più niente da spiegare lo dica a
+parole. Prova breve, non in CI.
+
+## Spari in piazza
+
+`spari_in_piazza.gd` (revisione del 13/12/2026, C1, I1, I4, I7): terrorizza tutto il paese e
+dopo mezz'ora di gioco pretende che nessun terrorizzato abbia la mente su un'azione fuori
+dai muri di casa sua e che chi è in casa sua risulti "a casa". Prova breve, non in CI.
+
+`fuori_dalla_porta.gd` (prova di gioco del 13/12/2026): il giocatore è chiuso in casa di Don Livio,
+porta chiusa a chiave, e l'appuntato lo insegue. Pretende che aspetti davanti alla porta, fuori,
+senza rimedi da bloccato contro l'anta. Quaranta secondi, in CI (`tools/ci/fuori_dalla_porta.sh`).
+
+`strada_senza_gradini.gd` (22/12/2026): centinaia di capsule come il giocatore attraversano strade,
+sentieri e bordo della piazza su `terreno.glb` da solo; nessuna deve piantarsi contro un bordo.
+Dieci secondi, in CI (`tools/ci/strada_senza_gradini.sh`).

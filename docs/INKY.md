@@ -16,7 +16,7 @@ La prima scena in Ink è **"Sei anni" di Bill**: `data/dialogue/ink/sei_anni.ink
 ## 2. Aprire una scena
 
 1. Prima aggiorna la cartella del gioco: in **GitHub Desktop** premi **Fetch origin** e poi **Pull origin**.
-2. In Inky: **File → Open…**, vai in `Documenti\GitHub\Godot-game\data\dialogue\ink` e apri **`sei_anni.ink`**.
+2. In Inky: **File → Open…**, vai in `Documenti\GitHub\Godot-game-bk\data\dialogue\ink` e apri **`sei_anni.ink`**.
 3. A sinistra c'è il testo, a destra la scena che si gioca: clicca le righe blu per scegliere. Per ricominciare c'è la freccia in alto a destra nel pannello di destra.
 
 Come si legge il testo:

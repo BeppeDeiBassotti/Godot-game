@@ -161,7 +161,9 @@ func shoot() -> void:
 ## I pallini del fucile da caccia restano larghi: è la rosata.
 func _spread(w: WeaponData, move_ratio: float) -> float:
 	var k := 1.0 if w.pellets > 1 else lerpf(BLOOM_MIN, BLOOM_MAX, _bloom)
-	return w.spread_now(_aim > 0.8, move_ratio) * k
+	var ch := _h.character()
+	var hurt := ch.agent.condition.wounds.aim_factor() if ch != null and ch.agent != null else 1.0
+	return w.spread_now(_aim > 0.8, move_ratio) * k * hurt  # col braccio ferito la mano trema
 
 
 func _muzzle_world() -> Vector3:

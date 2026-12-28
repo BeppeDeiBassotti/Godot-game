@@ -1,9 +1,11 @@
-"""Arredo della piazza (panchina, lampione, fioriera, bacheca, carretto, botte, cartello).
+"""Arredo della piazza (panchina, lampione, fioriera, bacheca, carretto, botte).
+
+I cartelli stanno in cartelli.py.
 
 Stile: low-poly a facce piene, forme tozze e un po' caricaturali (spessori generosi,
 cappelli sporgenti, dettagli grossi che si leggono a 10 metri), solo colori di palette.png.
 Ognuna restituisce (modello, collisione) come le altre funzioni di genera_paesaggio.py.
-Le misure d'ingombro (larghezza della panchina, posto della lanterna, quote del cartello)
+Le misure d'ingombro (larghezza della panchina, posto della lanterna)
 sono rimaste quelle di prima: la scena paese.tscn e le luci dipendono da quelle.
 """
 from __future__ import annotations
@@ -171,26 +173,6 @@ def botte() -> tuple[Mesh, Mesh]:
 	m.obox((0, 0.3, 0.4), (1, 0, 0), (0, 1, 0), 0.07, 0.07, 0.16, "ottone")  # cannello
 	m.obox((0, 0.27, 0.49), (1, 0, 0), (0, 1, 0), 0.05, 0.1, 0.04, "ottone")
 	c.prism_y((0, 0, 0), 0.38, 8, 0.0, 0.79, "legno")
-	return m, c
-
-
-def cartello() -> tuple[Mesh, Mesh]:
-	"""Cartello d'ingresso del paese: tavola bianca con cornice di legno e cappello a falde,
-	pali di legno scuro con la punta a cappello e due pietre al piede.
-
-	La tavola resta a 1,5–2,1 m e la scritta (Label3D della scena) sta davanti, a z = 0,04.
-	I pali stanno dietro la tavola, così non coprono il testo."""
-	m, c = Mesh(), Mesh()
-	for x in (-0.58, 0.58):
-		m.box((x - 0.06, 0, -0.14), (x + 0.06, 2.12, -0.02), "legno_scuro")
-		m.frustum((x, 0, -0.08), 0.1, 0.0, 2.12, 2.3, 4, "legno_scuro", rot=math.pi / 4)  # punta
-		m.box((x - 0.12, 0, -0.2), (x + 0.12, 0.16, 0.04), "pietra")  # sasso al piede
-		m.box((x - 0.09, 0.16, -0.17), (x + 0.09, 0.2, 0.01), "muschio")
-	m.box((-0.8, 1.46, -0.03), (0.8, 2.14, 0.0), "legno")
-	m.box((-0.74, 1.52, 0.0), (0.74, 2.08, 0.02), "legno_scuro")
-	m.box((-0.7, 1.56, 0.02), (0.7, 2.04, 0.035), "bianco")
-	m.box((-0.86, 2.14, -0.06), (0.86, 2.2, 0.08), "legno_scuro")  # cappello di legno
-	c.box((-0.7, 0, -0.2), (0.7, 2.2, 0.03), "legno")
 	return m, c
 
 

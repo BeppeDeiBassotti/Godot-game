@@ -4,7 +4,7 @@ extends RefCounted
 ## Le stanze (RoomInfo) arrivano da `data/terreno/stanze.json`, scritto dal generatore
 ## del paese; la posizione di ogni edificio nel mondo la registra la scena all'avvio,
 ## come per BuildingZones. Logica pura: niente nodi, niente fisica (un punto dentro una
-## scatola). Starà in `WorldState.rooms`. Vedi docs/schede/20_case_e_stanze.md.
+## scatola). Sta in `WorldState.rooms`. Vedi docs/schede/20_case_e_stanze.md.
 
 ## Versione del formato di stanze.json che questo codice sa leggere.
 const FORMAT := 1
@@ -19,6 +19,9 @@ const OVERLAP_TOLERANCE := 0.05
 var rooms: Dictionary = {}
 ## edificio -> Array[RoomInfo].
 var by_building: Dictionary = {}
+## Il file scritto da tools/modelli/genera_paese.py.
+const FILE := "res://data/terreno/stanze.json"
+
 ## edificio -> Transform3D dal mondo all'edificio. Senza, vale l'identità (prove).
 var frames: Dictionary = {}
 
@@ -108,6 +111,15 @@ func load_data(d: Dictionary) -> int:
 		if entry is Dictionary:
 			add(RoomInfo.from_dict(entry))
 	return rooms.size()
+
+
+## Legge il file scritto dal generatore; 0 se manca o non si legge.
+func load_file(path: String) -> int:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return 0
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	return load_data(d) if d is Dictionary else 0
 
 
 func to_data() -> Dictionary:

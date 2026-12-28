@@ -52,6 +52,9 @@ var npc_beats := PackedStringArray()
 var busy: bool = false
 var over: bool = false
 var view: View = View.ROOT
+## La scena scritta a mano che può cominciare con una riga (TalkScene.ON_ROW), o null: la
+## mette e la fa partire la finestra (DialogueBox), qui compare solo tra le righe.
+var scene_row: TalkScene
 ## Fatti nuovi da ricordare, come Memory senza ora: chi usa la sessione li
 ## prende con take_facts() e li manda a RumorBus.report().
 var pending_facts: Array[Memory] = []
@@ -85,8 +88,14 @@ var armed_stance: int = -1
 var challenge: Dictionary = {}
 ## L'NPC gli sta chiedendo conto di un torto (ExplainTalk): {"memory"}; vuoto = no.
 var explain: Dictionary = {}
+## La domanda "sei stato tu?" dopo uno sparo (AlarmTalk, scheda 26): {alarm, tense}. Vuoto = nessuna.
+var alarm_ask: Dictionary = {}
+## Il colloquio con l'appuntato prima di multa o cella (LawTalk): il LawBook.hearing aperto. Vuoto = nessuno.
+var law_ask: Dictionary = {}
 ## La domanda aperta di chi l'ha fermato sulle scale di casa sua (ThresholdTalk), o {}.
 var threshold: Dictionary = {}
+## La domanda aperta di chi l'ha trovato dove non deve stare (TrespassTalk): {where, room, verdict, hard}, o {}.
+var trespass: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 ## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
 var asked: int = 0
@@ -109,6 +118,8 @@ var turns: int = 0
 var soured := false
 ## È al banco della sua bottega: niente trattativa né chiacchiere, "Desidera altro?" (CounterTalk).
 var at_counter := false
+## Tiene bottega ma adesso non è al banco: non vende e non compra (CounterTalk.off_shift).
+var off_shift := false
 ## Chi traduce in un Claim le risposte scritte a mano (di serie cerca parole chiave;
 ## un altro traduttore, anche un modello linguistico, si mette qui e nient'altro cambia).
 var reader: PhraseReader = KeywordReader.new()
@@ -150,6 +161,9 @@ var curious: Dictionary = {}
 var quests: QuestLog
 var quest_defs: Dictionary = {}
 var quest_offer: QuestDefinition
+## Il mondo di quando si è aperto il dialogo, per le condizioni delle missioni (i finali
+## leggono scene vissute e denunce: QuestFacts). Null nei test che non ne hanno bisogno.
+var quest_ctx: WorldContext
 var curious_count: int = 0
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
@@ -170,7 +184,7 @@ var _followup: DialogueTopic
 var _invent_person: StringName = &""
 
 
-static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false) -> DialogueSession:
+static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false, p_trespass := {}) -> DialogueSession:
 	var s := DialogueSession.new()
 	s.mind = p_mind
 	s.books = p_books
@@ -183,6 +197,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.here = ctx.player_place
 	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
 	s.at_counter = CounterTalk.at_counter(p_mind, ctx)
+	s.off_shift = not s.at_counter and CounterTalk.keeps_shop(p_mind, ctx)
 	s.lexicon.names = p_names
 	s.lexicon.listener = p_mind.npc_id
 	s.lexicon.hour = ctx.hour
@@ -195,17 +210,28 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		s.secret_book = ctx.secrets
 	s.quests = ctx.quests
 	s.quest_defs = ctx.quest_defs
+	s.quest_ctx = ctx
 	# quello che sa per certo di un segreto lo può raccontare ("Ho sentito una cosa…")
 	SecretTalk.make_tellable(s.knowledge, SecretRules.carried_ids(ctx.player), ctx.total_hours())
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	# i nomi del giocatore sentiti in giro tornano? (PlayerNames)
 	PlayerNames.notice(p_mind, ctx.total_hours())
 	# un torto di cui chiedergli conto viene prima di tutto, saluto compreso (ExplainTalk)
-	var accuse := ExplainTalk.opening(s, ctx, rng)
+	# dopo uno sparo, chi è venuto a vedere chiede conto a chi trova sul posto (AlarmTalk):
+	# viene prima di tutto, e finché non risponde non si parla d'altro
+	# l'appuntato che l'ha raggiunto gli contesta il fatto prima di tutto (LawTalk)
+	var accuse := LawTalk.opening(s, ctx, rng)
+	if accuse == "":
+		accuse = AlarmTalk.opening(s, ctx, rng)
+	if accuse == "":
+		accuse = ExplainTalk.opening(s, ctx, rng)
 	var opening: Array = [accuse, &"spiega"] if accuse != "" else PlayerTalk.open(p_mind, ctx, p_books, rng)
 	# fermato sulle scale di casa sua: niente saluti, chiede dove va (ThresholdTalk)
 	if p_threshold and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
 		opening = [ThresholdTalk.opening(s, ctx, rng), &"soglia"]
+	# trovato in una stanza o nel cortile di casa sua: gli chiede conto (TrespassTalk)
+	elif not p_trespass.is_empty() and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
+		opening = [TrespassTalk.opening(s, p_trespass, ctx, rng), &"fuoriposto"]
 	s.npc_line = opening[0]
 	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
@@ -214,7 +240,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy and s.explain.is_empty() and s.threshold.is_empty():
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and s.threshold.is_empty() and s.trespass.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -266,7 +292,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				s.npc_line = in_mind
 			elif in_mind != "":
 				s.then(in_mind)
-	if not s.busy and s.explain.is_empty() and not s.over:
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and s.trespass.is_empty() and not s.over:
 		# lo stai fermando di nuovo mentre ha fretta: te lo fa notare, o ti manda via (Hurry)
 		var hurried := Hurry.opening(s, ctx, rng)
 		if hurried != "":
@@ -303,10 +329,16 @@ func options() -> Array[DialogueOption]:
 		for c in available_choices():
 			out.append(_choice_option(c))
 		return out
+	if not law_ask.is_empty():
+		return LawTalk.options(self)
+	if not alarm_ask.is_empty():
+		return AlarmTalk.options(self)
 	if not explain.is_empty():
 		return ExplainTalk.options(self)
 	if not threshold.is_empty():
 		return ThresholdTalk.options(self)
+	if not trespass.is_empty():
+		return TrespassTalk.options(self)
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
 	if name_question != &"":
@@ -321,9 +353,13 @@ func options() -> Array[DialogueOption]:
 		View.ROOT:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
+			if scene_row != null:
+				out.append(DialogueOption.make(DialogueOption.Kind.SCENE, scene_row.row))
+			if at_counter:
+				out.append_array(TradeTalk.root_options(self))  # al banco: comprare e vendere sempre in cima
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(SecretTalk.offer_options(self))
-			out.append_array(QuestTalk.root_options(self))
+			out.append_array(QuestTalk.root_options(self, quest_ctx))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
@@ -345,7 +381,8 @@ func options() -> Array[DialogueOption]:
 			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
 			# la prima che viene in mente di dargli indietro
 			out.append_array(OfferTalk.root_options(self))
-			out.append_array(TradeTalk.root_options(self))
+			if not at_counter:
+				out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not people().is_empty():
@@ -737,8 +774,14 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.PERMIT:
 			npc_line = PermitTalk.choose(self, ctx, rng)
-		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN:
+		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN, DialogueOption.Kind.QUEST_END:
 			npc_line = QuestTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.ALARM:
+			npc_line = AlarmTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.LAW:
+			npc_line = LawTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
@@ -755,6 +798,9 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = CuriousTalk.answer(self, o, ctx, rng)
 		DialogueOption.Kind.THRESHOLD:
 			npc_line = ThresholdTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.TRESPASS:
+			npc_line = TrespassTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
@@ -838,7 +884,10 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	var text := ""
 	view = View.ROOT
 
-	if t.style == DialogueTopic.Style.OLD and level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
+	# la domanda è su una bestia che lui sa morta ("E il cane?"): non risponde al presente
+	if PhraseBook._mourned(t.answer(maxi(level, 1)), mind) or PhraseBook._mourned(t.question, mind):
+		text = say_or(&"bestia_morta", ctx, rng, AnimalHarm.LINES[&"bestia_morta"])
+	elif t.style == DialogueTopic.Style.OLD and level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
 		# Troppo vicino al segreto: la prima volta dice solo il minimo,
 		# poi cambia discorso.
 		if known_level == 0:
@@ -1089,12 +1138,12 @@ func _expose(t: DialogueTopic, level: int, hour: float) -> void:
 		ClueBook.testimony(knowledge, other, mind.npc_id, hour)
 
 
-func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
+func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}, topic: StringName = &"") -> String:
 	last_situation = situation
 	# ogni battuta al giocatore può chiamarlo per nome: {tuo_nome} (NameTalk, PlayerNames)
 	if not extra.has("tuo_nome"):
 		extra = extra.merged({"tuo_nome": mind.player_alias.name if mind.player_alias.name != "" else "forestiero"})
-	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
+	var text := PlayerTalk.say(books, situation, mind, ctx, rng, topic, extra)
 	if text != "":
 		return text
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))

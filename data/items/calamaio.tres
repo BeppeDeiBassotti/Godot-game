@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"calamaio"
+display_name = "Calamaio"
+description = "Un calamaio con l'inchiostro secco. Nessuno lo usa dal dopoguerra."
+weight = 0.1
+volume = 0.12
+scene_path = "res://assets/oggetti/calamaio.tscn"
+tags = Array[StringName]([&"casalingo"])

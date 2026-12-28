@@ -61,6 +61,8 @@ func plan_day(day: int, commitments: Array[Commitment], impulsivity: float = 0.0
 		if rng != null:
 			late = rng.randf_range(-0.1, MAX_LATENESS) * impulsivity / 100.0
 		var entry := add(c.id, c.label, c.action_ids(), day_start + c.start_hour + late, c.duration_hours, c.importance, c.tolerance_hours, day)
+		if c.together:
+			entry["together"] = true
 		if c.covert_secret != &"":
 			entry["covert"] = String(c.covert_secret)
 			entry["cover"] = String(c.cover_action)
@@ -177,6 +179,8 @@ func note_progress(action_id: StringName, now: float, delta_hours: float) -> voi
 			continue
 		if now < float(e["start"]) - LEAD_HOURS or now >= deadline(e):
 			continue
+		if e.has("together") and now < float(e["start"]):
+			return  # una cosa che si fa insieme (la messa): chi arriva prima aspetta l'ora
 		if float(e["started_at"]) < 0.0:
 			e["started_at"] = now
 		e["done"] = float(e["done"]) + delta_hours

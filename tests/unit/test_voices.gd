@@ -25,7 +25,7 @@ const OTHERS := {
 	"tra_grazie": ["chi", "motivo"], "tra_grazie_risposta": ["chi"], "tra_sfuriata": ["chi", "motivo"],
 	"tra_sfuriata_risposta": ["chi"], "tra_pace": ["chi"], "tra_pace_risposta": ["chi"], "tra_invito": ["chi"],
 	"tra_corte": ["chi"], "tra_invito_si": ["chi"], "tra_invito_no": ["chi"], "tra_impegno": ["chi", "impegno"],
-	"tra_tempo_nebbia": ["chi"], "tra_tempo_sereno": ["chi"], "tra_giu": ["chi"], "tra_congedo": ["chi"],
+	"tra_tempo_nebbia": ["chi"], "tra_tempo_sereno": ["chi"], "tra_giu": ["chi"], "tra_congedo": ["chi"], "tra_due_parole": ["chi"],
 	# la sfida sugli oggetti degli altri (Challenge.LINES)
 	"sfida_chiede": ["oggetto", "padrone"], "sfida_chiede_mio": ["oggetto", "padrone"],
 	"sfida_insiste": [], "sfida_indaga": [], "sfida_lascia": [], "sfida_crede": [],
@@ -64,7 +64,7 @@ const OTHERS := {
 	"accusa_offeso": [], "accusa_nega": [], "accusa_basta": [],
 	# parolacce e insulti (CrudeTalk), corteggiamento (FlirtTalk, IntentTalk)
 	"parolaccia_offeso": [], "parolaccia_basta": [], "parolaccia_ride": [], "parolaccia_niente": [],
-	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [],
+	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [], "insulto_pesante_mena": [],
 	"flirt_gelo": [], "flirt_impegnato": ["chi"], "flirt_troppo": [], "flirt_basta": [], "flirt_ride": [],
 	"flirt_imbarazzo": [], "flirt_arrossisce": [], "flirt_gradito": [], "flirt_ricambia": [], "flirt_bambino": [],
 	"intento_corte": ["ora"],
@@ -87,7 +87,7 @@ func _allowed() -> Dictionary:
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
 	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES, InterestTalk.LINES, GiftTalk.LINES, Hurry.LINES, CounterTalk.LINES, CuriousTalk.LINES, DebtRules.LINES,
 			AskAbout.LINES, SecretSlip.LINES, TradeTalk.LINES, GrabRules.LINES, LawForce.LINES, Ordinances.LINES,
-			Mortality.LINES, OfferTalk.LINES, SubstanceHabits.LINES, Chatter.LINES, SecretTalk.LINES, ThresholdRules.LINES, RoomRules.LINES, TalkGate.LINES, Terror.LINES, Reflex.LINES]:
+			Mortality.LINES, OfferTalk.LINES, SubstanceHabits.LINES, Chatter.LINES, SecretTalk.LINES, OldMemories.LINES, ThresholdRules.LINES, TrespassTalk.LINES, RoomRules.LINES, TalkGate.LINES, Terror.LINES, Reflex.LINES, AnimalHarm.LINES, AlarmRules.LINES, AlarmTalk.LINES, LawTalk.LINES, BreakIn.LINES, ArmedRules.FEAR_LINES, Investigate.LINES, Manners.LINES]:
 		for key: Variant in table:
 			# si somma a quello che c'è già: le righe scritte a mano in OTHERS possono ammettere di più
 			var names: Array = (out.get(String(key), []) as Array).duplicate()
@@ -182,7 +182,7 @@ func test_rendered_lines_are_clean() -> void:
 	var values := {}
 	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "dopo_dove", "dopo_ora", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza", "mancano"]:
+			"tuo_nome", "dopo_dove", "dopo_ora", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza", "mancano", "autorita", "vittima", "quando"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

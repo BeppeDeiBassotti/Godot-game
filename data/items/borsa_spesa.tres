@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"borsa_spesa"
+display_name = "Sacchetto di Bill"
+description = "Un sacchetto annodato con dentro tutto quello che Bill possiede. Più o meno."
+weight = 1.0
+volume = 32.04
+scene_path = "res://assets/oggetti/borsa_spesa.tscn"
+tags = Array[StringName]([&"casalingo"])

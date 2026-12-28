@@ -34,6 +34,15 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 @export var uses_pantry: bool = false
 ## Fare la spesa: porzioni che porta a casa nella dispensa.
 @export var restocks_pantry: int = 0
+## Cucinare per casa: si fa solo se in dispensa c'è qualcosa (non consuma porzioni).
+@export var needs_pantry: bool = false
+## Intanto si beve (il bicchiere all'osteria, le carte): punti di sete l'ora. Non è in
+## `satisfies` perché non è il motivo per cui ci va, e non lo rende una cosa "per vivere"
+## (Livelihood.is_essential): chi non ha soldi il bicchiere non lo prende lo stesso.
+@export var quenches: float = 0.0
+## Un turno di lavoro (il banco, la scuola, il pascolo): finita un'ora se ne fa un'altra
+## di fila. Le altre azioni appena finite per un po' non si rifanno (RepeatRules).
+@export var shift: bool = false
 @export_group("")
 @export var duration_hours: float = 1.0
 ## Se falso, l'azione non si interrompe per parlare col giocatore (es. dormire).
@@ -67,6 +76,9 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 ## produce niente con le sue mani; chi raccoglie da terra usa pick_up_item.
 @export var gains: Dictionary = {}
 @export var gains_limit: int = 4
+## Se non vuoto, l'azione si fa con questa bestia con un nome (AnimalRegistry): morta
+## la bestia non si fa più (nessuno corre dietro a un cane che non c'è).
+@export var needs_animal: StringName = &""
 
 
 ## Vero se l'azione si può fare adesso: c'è un luogo adatto e ci si può entrare,
@@ -76,13 +88,20 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 		return false  # nessun luogo adatto aperto
 	if target_tag == &"" and target_place != &"" and not _can_enter(mind, ctx, target_place):
 		return false  # porta chiusa a chiave o appena trovata chiusa
-	if uses_pantry:
+	if uses_pantry or needs_pantry:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
 			return false  # dispensa vuota: prima bisogna fare la spesa
+	if needs_animal != &"" and ctx.animals != null and ctx.animals.is_dead(needs_animal):
+		return false  # la bestia è morta
 	if not Livelihood.affordable(self, mind, null, ctx):
 		return false  # costa e non ha i soldi (il cibo invece si prende lo stesso)
 	return true
+
+
+## L'ora del giorno `hour` (0..24) è dentro la fascia della sua routine.
+func in_routine(hour: float) -> bool:
+	return routine_bonus != null and routine_bonus.sample(fposmod(hour, 24.0) / 24.0) >= 0.95
 
 
 func score(mind: NpcMind, ctx: WorldContext) -> float:
@@ -110,17 +129,7 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 	var best: StringName = &""
 	var best_cost := INF
 	for p in ctx.open_places_with_tag(target_tag):
-		var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
-		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
-			continue
-		# OWN (il letto): il suo, o quello di chi sta con lui; non quello del figlio
-		if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id and not (mind.family.get(p.owner_id, &"") in Childhood.SPOUSES):
-			continue
-		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
-			continue
-		if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
-			continue  # una visita a casa vuota non ha senso
-		if not _can_enter(mind, ctx, p.id):
+		if not _suits(p, mind, ctx):
 			continue
 		var cost := here.distance_to(p.position)
 		if p.id == mind.home_place:
@@ -133,6 +142,35 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 			best_cost = cost
 			best = p.id
 	return best
+
+
+## Tutti i luoghi dove questa azione si può fare adesso (per chi sceglie da fuori:
+## MindPilot). Con un luogo fisso è quello; senza luogo, vuoto.
+func target_options(mind: NpcMind, ctx: WorldContext) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if target_tag == &"":
+		if target_place != &"":
+			out.append(target_place)
+		return out
+	for p in ctx.open_places_with_tag(target_tag):
+		if _suits(p, mind, ctx):
+			out.append(p.id)
+	return out
+
+
+## Vero se il luogo `p` (aperto, con il tag giusto) va bene a `mind` per questa azione.
+func _suits(p: PlaceInfo, mind: NpcMind, ctx: WorldContext) -> bool:
+	var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
+	if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
+		return false
+	# OWN (il letto): il suo, o quello di chi sta con lui; non quello del figlio
+	if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id and not (mind.family.get(p.owner_id, &"") in Childhood.SPOUSES):
+		return false
+	if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
+		return false
+	if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
+		return false  # una visita a casa vuota non ha senso
+	return _can_enter(mind, ctx, p.id)
 
 
 static func _can_enter(mind: NpcMind, ctx: WorldContext, place: StringName) -> bool:
@@ -190,3 +228,7 @@ func perform(mind: NpcMind, delta_hours: float, _ctx: WorldContext) -> void:
 		var need: Need = mind.needs.get(StringName(key))
 		if need != null:
 			need.satisfy(float(satisfies[key]) * delta_hours)
+	if quenches > 0.0:
+		var thirst: Need = mind.needs.get(&"sete")
+		if thirst != null:
+			thirst.satisfy(quenches * delta_hours)

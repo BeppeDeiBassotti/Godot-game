@@ -30,6 +30,9 @@ extends Resource
 @export var family: Dictionary = {}
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
+## Chi detesta dall'inizio e come lo porta: altro_id -> Loathing.MODE_HIDDEN (di nascosto)
+## o Loathing.MODE_OPEN (apertamente). L'affetto basso sta in `initial_relationships`.
+@export var loathing: Dictionary = {}
 ## Dove lavora: place_id -> mestiere da dire ("osteria" -> "ostessa"). Lì il suo ruolo
 ## è "lavoro" (RoleRules): le battute @lavoro valgono solo lì, e se il posto è una
 ## bottega (tag &"bottega") è aperta solo quando lui c'è (ShopRules).
@@ -74,6 +77,14 @@ extends Resource
 ## che cambiano: "shirt", "pants", "shoes", "accent" (Color), "headwear" (StringName), "outfit"
 ## (Array di capi). Quando indossarli lo dice OutfitRules; vuoto = veste sempre lo stesso abito.
 @export var looks: Dictionary = {}
+## Il guardaroba (ClothingRules): abito (&"" = di tutti i giorni, &"lavoro", &"casa",
+## &"pigiama", &"festa") -> id dei capi (ItemDefinition con wear_slot). I capi nascono
+## veri, suoi, alla prima partita: addosso quelli di tutti i giorni, gli altri nel baule di
+## casa. Vuoto = veste sempre come dicono i colori qui sopra (e `looks`).
+@export var clothes: Dictionary = {}
+## Colore di ogni pezzo (CharacterOutfit.GARMENTS o copricapo) quando non è `accent_color`:
+## lo riempie ClothingRules.compose() con i colori dei capi indossati.
+@export var garment_colors: Dictionary = {}
 ## Statura rispetto a quella di base (circa 1,8 m).
 @export_range(0.8, 1.2) var height_scale: float = 1.0
 

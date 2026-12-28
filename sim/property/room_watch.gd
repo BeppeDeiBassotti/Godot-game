@@ -2,7 +2,7 @@ class_name RoomWatch
 extends RefCounted
 ## A che punto è il padrone di casa con uno che ha visto in una stanza dove non deve
 ## stare (RoomRules.step): da quanto lo vede lì, e cosa gli ha già detto. Uno per coppia
-## padrone → visitatore; starà nell'Awareness del padrone, accanto al conto del cortile.
+## padrone → visitatore; sta nell'Awareness del padrone, accanto al conto del cortile.
 ## Il tempo è in ore di gioco (R11).
 
 ## L'ultima stanza in cui l'ha visto fuori posto.
@@ -20,6 +20,12 @@ func reset() -> void:
 	hours = 0.0
 	stage = 0
 	seen_hour = -1.0
+
+
+## Fuori dalla stanza il conto cala, ma il tempo in più che gli è stato lasciato per
+## andarsene (ore sotto zero, TrespassTalk.settle) resta.
+func cool(delta_hours: float) -> void:
+	hours = maxf(minf(hours, 0.0), hours - delta_hours)
 
 
 func to_dict() -> Dictionary:

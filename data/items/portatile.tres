@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"portatile"
+display_name = "Computer portatile"
+description = "Un computer portatile, l'unico del paese. Quassù prende poco."
+weight = 2.0
+volume = 21.37
+scene_path = "res://assets/oggetti/portatile.tscn"
+tags = Array[StringName]([&"oggetto"])

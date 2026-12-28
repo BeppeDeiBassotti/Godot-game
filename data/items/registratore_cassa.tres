@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"registratore_cassa"
+display_name = "Registratore di cassa"
+description = "Il registratore di cassa d'ottone. Pesa come un vitello."
+weight = 12.0
+volume = 30.24
+scene_path = "res://assets/oggetti/registratore_cassa.tscn"
+tags = Array[StringName]([&"attrezzo"])

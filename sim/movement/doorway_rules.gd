@@ -30,6 +30,14 @@ static func holder_after(holder: StringName, holder_distance: float, held_for: f
 	return holder
 
 
+## Chi va nella stessa direzione di chi ha il turno (era dalla stessa parte del vano quando
+## il turno è cominciato) non aspetta: gli va dietro, come si esce in fila dall'osteria alla
+## chiusura. Il turno serve solo a non piantarsi faccia a faccia tra chi entra e chi esce.
+## I lati sono +1 / -1 rispetto al piano della porta; 0 = proprio nel vano, non si sa.
+static func may_follow(holder_side: int, asker_side: int) -> bool:
+	return holder_side != 0 and holder_side == asker_side
+
+
 ## Deve aspettare il suo turno? Solo chi sta per entrare nel vano (non chi ci è lontano),
 ## e solo finché non aspetta da troppo.
 static func must_wait(asker_distance: float, has_turn: bool, waited: float) -> bool:

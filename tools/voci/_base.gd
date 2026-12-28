@@ -10,7 +10,8 @@ extends RefCounted
 ##                  (+ {saluto}, {npc}, {azione}, {sto} per quelle dette nel dialogo; ((maschile|femminile)) si accorda con {oggetto} o {arma});
 ##   [[a|b]]        varianti, ne sceglie una;
 ##   <<Lei|tu>>     registro: la prima se dà del Lei a chi ascolta, la seconda se dà del tu.
-## Chiave: "situazione", "lamentela:bisogno", e dopo @ le condizioni:
+## Chiave: "situazione", "lamentela:bisogno", "segreto_ammette:segreto" (anche `ricatto_*`
+## e `denuncia_*`: la battuta per quel segreto preciso, vince su quella per tutti), e dopo @ le condizioni:
 ##   @bassa (umore sotto 35), @alta (umore sopra 70), @amico (affetto per il giocatore
 ##   da 30), @nemico (affetto sotto -15), @notte (21-5), @mattina (5-12), @sera (17-23),
 ##   @su=rosa (opinione su Rosa), @su=rosa+ (se le vuole bene), @su=rosa- (se no),

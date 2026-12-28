@@ -13,6 +13,8 @@ var definition: ItemDefinition
 var owner_id: StringName = &""
 ## Stato di conservazione 0..100.
 var condition: float = 100.0
+## Candela o fiaccola accesa: l'ora di gioco totale in cui si spegne (0 = spenta). FireRules.
+var lit_until: float = 0.0
 ## Se è un'arma da fuoco: caricatore e scorta. Li crea chi la impugna per la prima
 ## volta (firearm_for); finché nessuno la tocca, dopo un caricamento restano in `_firearm_saved`.
 var firearm: FirearmState
@@ -60,6 +62,8 @@ func last_holder() -> StringName:
 ## Per il salvataggio: il tipo è indicato per id (docs/ARCHITETTURA.md, R7).
 func to_dict() -> Dictionary:
 	var d := {"uid": uid, "item_id": item_id, "owner_id": owner_id, "condition": condition, "history": history.duplicate(true)}
+	if lit_until > 0.0:
+		d["lit_until"] = lit_until
 	if firearm != null:
 		d["firearm"] = firearm.to_dict()
 	elif not _firearm_saved.is_empty():
@@ -70,6 +74,7 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> ItemInstance:
 	var item := ItemInstance.create(ItemDefinition.find(StringName(data.get("item_id", ""))), int(data.get("uid", 0)), StringName(data.get("owner_id", "")))
 	item.condition = float(data.get("condition", 100.0))
+	item.lit_until = float(data.get("lit_until", 0.0))
 	var gun: Variant = data.get("firearm", {})
 	if gun is Dictionary:
 		item._firearm_saved = (gun as Dictionary).duplicate()

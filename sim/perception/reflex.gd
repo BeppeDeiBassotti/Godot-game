@@ -20,6 +20,7 @@ const KINDS := {
 	&"esplosione": {"grade": Grade.STARTLE, "line": &"riflesso_sparo", "danger": true, "cover": true},
 	&"a_terra": {"grade": Grade.STARTLE, "line": &"riflesso_a_terra", "danger": true},  # uno cade a terra lì vicino
 	&"caduta": {"grade": Grade.GLANCE, "line": &"riflesso_caduta", "danger": false},  # una cosa cade o viene posata
+	&"guaito": {"grade": Grade.TURN, "line": &"riflesso_guaito", "danger": false},  # una bestia colpita che si lamenta
 	&"campana": {"grade": Grade.GLANCE, "line": &"", "danger": false},
 	&"porta": {"grade": Grade.GLANCE, "line": &"", "danger": false, "own": 1.8},  # una porta che si apre o si chiude
 }
@@ -31,6 +32,7 @@ const LINES := {
 	&"riflesso_sparo": ["Cos'è stato?!", "Madonna santa!", "Uno sparo!", "Oh!"],
 	&"riflesso_rumore": ["Cos'è stato?", "Eh? Chi è?", "Hai sentito?", "Mh?"],
 	&"riflesso_caduta": ["Eh?", "È caduto qualcosa.", "Oh, cos'è?"],
+	&"riflesso_guaito": ["Cos'ha quella bestia?", "Chi è che fa male alle bestie?", "Ehi! Cos'è stato?"],
 	&"riflesso_a_terra": ["Ehi! Tutto bene?!", "Oh mamma!", "È caduto!"],
 }
 
@@ -52,6 +54,8 @@ const INCURIOUS := 25.0
 const HABIT_SECONDS := 6.0
 ## Secondi tra due abitanti che dicono qualcosa per lo stesso tipo di stimolo.
 const BARK_GAP_SECONDS := 1.2
+## Uno sparo o uno scoppio entro questi metri strappa sempre un grido.
+const SHOUT_METERS := 15.0
 
 
 static func info(kind: StringName) -> Dictionary:
@@ -120,13 +124,21 @@ static func hold(g: Grade, curiosity: float, rng: RandomNumberGenerator) -> floa
 
 ## Gli scappa una parola? Per un'occhiata mai; i chiacchieroni più spesso. E non subito
 ## dopo un altro (`seconds_since_other`, negativo = nessuno ha parlato).
-static func speaks(g: Grade, kind: StringName, sociability: float, seconds_since_other: float, rng: RandomNumberGenerator) -> bool:
+## `sure`: un pericolo lì a due passi (shouts): un grido scappa a chiunque.
+static func speaks(g: Grade, kind: StringName, sociability: float, seconds_since_other: float, rng: RandomNumberGenerator, sure := false) -> bool:
 	if g < Grade.TURN or info(kind)["line"] == &"":
 		return false
+	if sure:
+		return true  # anche se un altro ha appena gridato: lì vicino gridano in più d'uno
 	if seconds_since_other >= 0.0 and seconds_since_other < BARK_GAP_SECONDS:
 		return false
 	var chance := 0.8 if g == Grade.STARTLE else 0.45
 	return rng.randf() < chance * lerpf(0.6, 1.25, clampf(sociability / 100.0, 0.0, 1.0))
+
+
+## Un pericolo (sparo, scoppio) entro SHOUT_METERS: chi lo sente grida, non borbotta.
+static func shouts(kind: StringName, distance: float) -> bool:
+	return bool(info(kind)["danger"]) and bool(info(kind).get("cover", false)) and distance <= SHOUT_METERS
 
 
 ## Una delle battute di ripiego della situazione.

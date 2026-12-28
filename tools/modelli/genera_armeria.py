@@ -77,12 +77,13 @@ def tetto(m: Mesh, c: Mesh) -> None:
 	for x in (-LX / 2, LX / 2 - T):
 		m.extrude([(x, H, -LZ / 2), (x, H, LZ / 2), (x, ridge - 0.05, 0.0)], (T, 0, 0), "legno_vecchio")
 	c.box((-LX / 2, H - 0.05, -LZ / 2), (LX / 2, H + 0.1, LZ / 2), "legno")  # soffitto: "al chiuso"
-	# insegna sopra la porta: tavola gialla
-	sx = -LX / 2 - 0.08
-	m.box((sx - 0.04, DOOR_H + 0.2, -1.1), (sx, DOOR_H + 0.62, 1.1), "giallo")
-	m.box((sx - 0.05, DOOR_H + 0.18, -1.12), (sx - 0.04, DOOR_H + 0.64, -1.08), "trave")
-	m.box((sx - 0.05, DOOR_H + 0.18, 1.08), (sx - 0.04, DOOR_H + 0.64, 1.12), "trave")
-	# la scritta "ARMERIA" è un Label3D in world/armeria.tscn
+	# insegna sopra la porta: due assi vecchie con le teste storte, tenute da due bandelle
+	# di ferro. La scritta "ARMERIA" è una Scritta in world/armeria.gd, davanti a sx − 0,07
+	sx = -LX / 2
+	for y0, y1, za, zb, col in ((DOOR_H + 0.16, DOOR_H + 0.42, -1.16, 1.1, "asse_scura_a"), (DOOR_H + 0.43, DOOR_H + 0.68, -1.1, 1.18, "asse_scura_c")):
+		m.extrude([(sx, y0, za), (sx, y0 + 0.01, zb), (sx, y1, zb - 0.03), (sx, y1 - 0.012, za + 0.03)], (-0.07, 0, 0), col)
+	for z in (-0.98, 0.98):
+		m.box((sx - 0.095, DOOR_H + 0.12, z - 0.035), (sx, DOOR_H + 0.72, z + 0.035), "ferro")
 
 
 def banco(m: Mesh, c: Mesh, xa: float, xb: float, za: float, zb: float) -> None:
@@ -105,18 +106,6 @@ def rastrelliera(m: Mesh, x: float, z0: float, z1: float) -> None:
 		k += 0.45
 
 
-def casse(m: Mesh, c: Mesh) -> None:
-	"""Casse di munizioni e un bidone in un angolo, per riempire."""
-	for x, z, s, col in ((2.9, -2.3, 0.6, "verde_scuri"), (2.9, -1.65, 0.6, "verde_scuri"), (2.95, -2.0, 0.5, "verde_scuri")):
-		y = 0.0 if s == 0.6 else 0.6
-		m.box((x - s / 2, y, z - s / 2 * 0.9), (x + s / 2, y + s * 0.95, z + s / 2 * 0.9), col)
-		m.box((x - s / 2 - 0.01, y + s * 0.4, z - s / 2 * 0.9 - 0.01), (x + s / 2 + 0.01, y + s * 0.5, z + s / 2 * 0.9 + 0.01), "giallo")
-	c.box((2.6, 0, -2.6), (3.2, 1.2, -1.35), "legno")
-	m.frustum((2.9, 0, 2.3), 0.3, 0.3, 0.0, 0.9, 8, "rosso_scuri")
-	m.frustum((2.9, 0, 2.3), 0.31, 0.31, 0.3, 0.34, 8, "ferro")
-	c.box((2.6, 0, 2.0), (3.2, 0.9, 2.6), "ferro")
-
-
 def armeria() -> tuple[Mesh, Mesh]:
 	m, c = Mesh(), Mesh()
 	muri(m, c)
@@ -126,7 +115,6 @@ def armeria() -> tuple[Mesh, Mesh]:
 	banco(m, c, -2.6, 2.2, LZ / 2 - T - 0.95, LZ / 2 - T - 0.05)
 	banco(m, c, 2.4, 3.3, -1.1, 1.1)
 	rastrelliera(m, LX / 2 - T, -1.2, 1.2)
-	casse(m, c)
 	# lampada appesa
 	m.box((-0.01, 2.6, -0.01), (0.01, H, 0.01), "ferro")
 	m.frustum((0, 0, 0), 0.25, 0.08, 2.45, 2.6, 8, "ferro")

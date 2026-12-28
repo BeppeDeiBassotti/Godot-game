@@ -23,11 +23,21 @@ var _confirm_action := Callable()
 var _gameplay: VBoxContainer
 var _fullscreen: Button
 var _lungo_button: Button
+var _bill_button: Button
+var _mode_button: Button
+## Survival: il giocatore è morto; il menu offre solo caricare, ricominciare o uscire.
+var _death := false
+var _death_rows: Array[Button] = []
+var _shade_button: Button
 var _rumors_button: Button
 var _load_button: Button
 var _hour_label: Label
 var _skip_note: Label
 var _speed_button: Button
+## Il riquadro del tempo e il titolo: con T (open_time) si vede solo quello.
+var _time_frame: Control
+var _title: Label
+var _hint: Label
 ## L'ora del giorno scelta per il salto (0..24, a passi di TimeSkip.PICK_STEP).
 var _pick_hour := 8.0
 
@@ -59,6 +69,7 @@ func _ready() -> void:
 	var title := UiStyle.label("Pausa", 24, UiStyle.HIGHLIGHT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	_title = title
 	box.add_child(_gap(6))
 
 	_main = VBoxContainer.new()
@@ -75,8 +86,9 @@ func _ready() -> void:
 	_main.add_child(_gap(4))
 	_button(_main, "Salva partita", _save)
 	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
-	_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart))
-	_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit))
+	_death_rows.append(_load_button)
+	_death_rows.append(_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart)))
+	_death_rows.append(_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit)))
 
 	_gameplay = VBoxContainer.new()
 	_gameplay.add_theme_constant_override("separation", 8)
@@ -85,8 +97,11 @@ func _ready() -> void:
 	var sub := UiStyle.label("Gameplay", 16, UiStyle.TEXT)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_gameplay.add_child(sub)
+	_mode_button = _button(_gameplay, "", _toggle_mode)
 	_lungo_button = _button(_gameplay, "", _toggle_lungo)
 	_rumors_button = _button(_gameplay, "", _toggle_rumors)
+	_bill_button = _button(_gameplay, "", _toggle_bill)
+	_shade_button = _button(_gameplay, "", _toggle_shade)
 	_gameplay.add_child(_gap(4))
 	_button(_gameplay, "Indietro", _back)
 
@@ -105,6 +120,7 @@ func _ready() -> void:
 	var hint := UiStyle.label("Esc: riprendi", 12, UiStyle.TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
+	_hint = hint
 
 
 func is_open() -> bool:
@@ -118,13 +134,41 @@ func open() -> void:
 		return
 	_back()
 	_refresh_fullscreen()
+	_refresh_mode()
 	_refresh_lungo()
 	_refresh_rumors()
+	_refresh_bill()
+	_refresh_shade()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
 	_pick_hour = fposmod(floorf(GameClock.time.hour()) + 1.0, 24.0)  # di solito: l'ora dopo
 	_refresh_time()
 	visible = true
 	Audio.play_ui(&"ui_apri", -8.0)
+	get_tree().paused = true
+	_lock(true)
+
+
+## T: il menu con il solo riquadro "far passare il tempo" (stesse regole di open()).
+func open_time() -> void:
+	open()
+	if not visible:
+		return
+	_title.text = "Tempo"
+	_hint.text = "T o Esc: torna a giocare"
+	for c in _main.get_children():
+		(c as Control).visible = c == _time_frame
+
+
+## Survival, da morti: il menu con `text` e le sole righe Carica, Nuova partita, Esci.
+## Non si chiude: lo richiama ui/condition_overlay.gd quando il buio è calato.
+func open_death(text: String) -> void:
+	if _death:
+		return
+	_death = true
+	_load_button.disabled = SaveSystem.latest_slot() == ""
+	_back()
+	_title.text = text
+	visible = true
 	get_tree().paused = true
 	_lock(true)
 
@@ -140,8 +184,11 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
-		if _confirm.visible:
+	if visible and event.is_action_pressed(&"time_skip") and not _confirm.visible and not _death:
+		close()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"ui_cancel"):
+		if _confirm.visible or _death:
 			_back()
 		else:
 			close()
@@ -185,6 +232,7 @@ func _build_time_box(parent: VBoxContainer) -> void:
 	style.set_border_width_all(2)
 	frame.add_theme_stylebox_override("panel", style)
 	parent.add_child(frame)
+	_time_frame = frame
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", 8)
 	frame.add_child(inner)
@@ -263,6 +311,17 @@ func _refresh_fullscreen() -> void:
 	_fullscreen.text = "Finestra" if full else "Schermo intero"
 
 
+## Highlander (permissiva) o Survival (SurvivalRules): vale subito, anche a partita iniziata.
+func _toggle_mode() -> void:
+	WorldState.set_survival(not WorldState.survival)
+	_refresh_mode()
+
+
+func _refresh_mode() -> void:
+	_mode_button.text = "Modalità: Survival" if WorldState.survival else "Modalità: Highlander"
+	_mode_button.tooltip_text = "Highlander: reggi più spari, fame e sete non uccidono, se muori ti risvegli.\nSurvival: un braccio ferito non lo usi, una gamba ferita ti rallenta molto, uno sparo in testa uccide, il sangue va fermato in fretta, fame e sete uccidono in qualche giorno. Se muori carichi la partita."
+
+
 ## Il Lungo, la creatura horror del bosco di notte: si spegne per chi non ama la paura.
 func _toggle_lungo() -> void:
 	WorldState.set_stalker_enabled(not WorldState.stalker_enabled)
@@ -286,6 +345,31 @@ func _refresh_rumors() -> void:
 	_rumors_button.tooltip_text = "Sì: chi racconta può esagerare, sbagliare il posto o dare la colpa a un altro. No: le voci passano come sono. Le voci già in giro restano come sono."
 
 
+## Bill guidato da Claude Haiku (AiPilot): spento, Bill torna quello di sempre.
+func _toggle_bill() -> void:
+	AiPilot.set_enabled(not AiPilot.enabled)
+	_refresh_bill()
+
+
+func _refresh_bill() -> void:
+	var state := "spento"
+	if AiPilot.enabled:
+		state = "acceso" if AiPilot.has_key() else "acceso (manca la chiave API)"
+	_bill_button.text = "Bill AI: " + state
+	_bill_button.tooltip_text = "Acceso: le scelte e le parole di Bill le decide Claude Haiku (serve internet e la chiave API, la stessa della sfera: F2). Spento, o senza chiave: Bill fa come sempre. Le decisioni si leggono in F4."
+
+
+## L'ombra negli angoli in tempo reale (CornerShade): bella ma costa fotogrammi.
+func _toggle_shade() -> void:
+	CornerShade.set_enabled(not CornerShade.is_enabled(), get_viewport().find_world_3d().environment)
+	_refresh_shade()
+
+
+func _refresh_shade() -> void:
+	_shade_button.text = "Ombre negli angoli: accese" if CornerShade.is_enabled() else "Ombre negli angoli: spente"
+	_shade_button.tooltip_text = "Scurisce angoli, incavi e il punto dove le cose toccano terra. Se il gioco va a scatti, spegnile."
+
+
 func _ask(question: String, action: Callable) -> void:
 	_confirm_label.text = question
 	_confirm_action = action
@@ -297,6 +381,11 @@ func _back() -> void:
 	_confirm.visible = false
 	_gameplay.visible = false
 	_main.visible = true
+	for c in _main.get_children():
+		(c as Control).visible = not _death or _death_rows.has(c)
+	_hint.text = "In Survival non ci si risveglia." if _death else "Esc: riprendi"
+	if not _death:
+		_title.text = "Pausa"
 
 
 func _open_gameplay() -> void:

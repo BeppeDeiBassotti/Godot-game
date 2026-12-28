@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"diploma_onorario"
+display_name = "Diploma di cittadino onorario"
+description = "\"Il Comune di Pianvecchio conferisce la cittadinanza onoraria.\" Firma del sindaco, e un timbro tondo che sa un po' di patata."
+weight = 0.05
+volume = 0.35
+scene_path = "res://assets/oggetti/diploma_onorario.tscn"
+tags = Array[StringName]([&"ricordo", &"carta"])

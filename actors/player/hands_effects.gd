@@ -144,23 +144,28 @@ static func make_magazine(model: Node3D) -> MeshInstance3D:
 	return mag
 
 
-## Segno dell'impatto: un quadratino scuro appoggiato alla superficie colpita
+## Segno dell'impatto: un bozzo scuro mezzo affondato nella superficie colpita, un solido
+## vero (niente quadratini piatti che volano davanti al muro)
 ## (`hit` è il risultato del raggio). Se il bersaglio non è un Node3D va in `fallback_parent`.
 func mark(hit: Dictionary, fallback_parent: Node) -> void:
 	var node := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.05, 0.05)
+	var dent := CylinderMesh.new()
+	dent.top_radius = 0.012
+	dent.bottom_radius = 0.024
+	dent.height = 0.012
+	dent.radial_segments = 6
+	dent.rings = 0
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.06, 0.05, 0.05)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	quad.material = mat
-	node.mesh = quad
+	dent.material = mat
+	node.mesh = dent
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var parent: Node = hit.collider if hit.collider is Node3D else fallback_parent
 	parent.add_child(node)
 	var n: Vector3 = hit.normal
 	var up := Vector3.UP if absf(n.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD
-	node.global_transform = Transform3D(Basis.looking_at(-n, up), hit.position + n * 0.005)
+	node.global_transform = Transform3D(Basis.looking_at(-n, up) * Basis(Vector3.RIGHT, PI / 2.0), hit.position)
 	_marks.append(node)
 	while _marks.size() > MAX_MARKS:
 		var old: Node3D = _marks.pop_front()

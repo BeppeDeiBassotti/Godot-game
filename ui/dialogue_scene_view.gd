@@ -15,6 +15,8 @@ var box: DialogueBox
 var run: SceneRun
 var mind: NpcMind
 var here: StringName
+## Gli altri abitanti della scena (TalkScene.with), fermi finché dura.
+var others: Array[Node] = []
 var _queue: Array[Dictionary] = []
 var _options: Array[Dictionary] = []
 
@@ -46,6 +48,7 @@ func show_next() -> void:
 	var who := StringName(s.get("speaker", &""))
 	var text := _fill(String(s.get("text", "")))
 	var narrator := who == SceneBeat.NARRATOR
+	box._log(mind.npc_id, ("(%s)" % text) if narrator else "%s: «%s» [scena]" % [_name_of(who), text])
 	box.line_label.text = text if narrator else "«%s»" % text
 	box.line_label.add_theme_color_override(&"font_color", NARRATOR_COLOR if narrator else LINE_COLOR)
 	if not narrator:
@@ -79,17 +82,22 @@ func choose(index: int) -> void:
 	if choice.is_check():
 		var kind: Persuasion.Kind = Persuasion.Kind[String(choice.check)]
 		passed = Persuasion.passes(float(_options[index]["chance"]), mind.npc_id, kind, WorldState.make_context())
+	box._log(mind.npc_id, "tu: «%s» (scena%s)" % [LineGrammar.player_line(_fill(choice.text), mind),
+		", prova %s %s" % [choice.check, "riuscita" if passed else "fallita"] if choice.is_check() else ""])
 	run.choose(choice, passed)
-	# TODO(milestone 6): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
+	# TODO(0.12): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
 	# pronto, qui il giocatore scriverà e l'abitante risponderà con la voce libera (LLM).
 	_queue = run.spoken.duplicate()
 	show_next()
 
 
 ## La scena è finita o il giocatore chiude: le conseguenze passano dalle porte di sempre.
-func finish() -> void:
+func finish(walked_off := false) -> void:
 	box.line_label.remove_theme_color_override(&"font_color")
-	WorldState.scene_works.finish(run, mind, here)
+	for other in others:
+		if is_instance_valid(other):
+			other.call(&"end_conversation")
+	WorldState.scene_works.finish(run, mind, here, walked_off)
 
 
 func _clear_choices() -> void:

@@ -31,6 +31,18 @@ const ITEMS_DIR := "res://data/items/"
 @export var extra_slots: int = 0
 ## Peso in più (kg) che si può portare indossandolo.
 @export var extra_weight: float = 0.0
+@export_group("Capo")
+## Se non è vuoto l'oggetto è un capo da indossare e va in questo posto del corpo
+## (ClothingRules.SLOTS: &"testa", &"busto", &"gambe", &"piedi"). Chiunque lo può mettere.
+@export var wear_slot: StringName = &""
+## Colore del capo: la maglia (busto), i pantaloni (gambe), le scarpe (piedi).
+@export var wear_color := Color(0.5, 0.5, 0.5)
+## Colore dei pezzi sopra (gilet, grembiule, sciarpa, copricapo).
+@export var wear_accent := Color(0.4, 0.33, 0.25)
+## I pezzi che disegna sul corpo (CharacterOutfit.GARMENTS: &"gilet_v", &"gonna", &"stivali"...).
+@export var wear_parts: Array[StringName] = []
+## Per la testa: quale copricapo (CharacterOutfit.HEADWEAR).
+@export var wear_headwear: StringName = &""
 @export_group("Chiave")
 ## Se non è vuoto, l'oggetto è una chiave e apre la serratura con questo id
 ## (vedi data/locks/ e LockRegistry). Più copie = più ItemInstance dello stesso tipo.
@@ -51,6 +63,11 @@ func is_backpack() -> bool:
 ## Vero se è ingombrante: si sposta afferrandolo, non si mette in tasca (GrabRules).
 func is_bulky() -> bool:
 	return carry == &"ingombrante"
+
+
+## Vero se è un capo da indossare (ClothingRules).
+func is_garment() -> bool:
+	return wear_slot != &""
 
 
 ## Vero se è una chiave (apre una serratura).

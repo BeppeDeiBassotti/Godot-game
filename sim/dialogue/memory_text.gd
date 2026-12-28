@@ -54,6 +54,8 @@ const VERBS := {
 	&"helped": "{s} ha dato una mano a {o}",
 	&"broke_promise": "{s} aveva promesso di portare una cosa e non si è visto ({o})",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
+	&"snooped_room": "{s} ha ficcato il naso nelle stanze di {o}",
+	&"entered_forbidden": "{s} è entrato dove {o} non fa entrare nessuno",
 	&"entered_home": "{s} è entrato in casa di {o}",
 	&"made_a_scene": "{s} ha fatto una scenata a {o} davanti a tutti{luogo}",
 	&"treated": "{s} ha offerto da bere a tutti{luogo}",
@@ -100,8 +102,19 @@ const VERBS := {
 	&"said_mine": "{s} dice che è sua una cosa di {o}",
 	&"passed_on": "{s} avrebbe dato via roba di {o}",
 	&"threatened": "{s} ha minacciato {o}{luogo}",
+	&"intimidated": "{s} ha fatto il prepotente con {o}{luogo}",
 	&"blackmailed": "{s} ha ricattato {o}",
 	&"betrayed_secret": "{s} ha tradito la parola data a {o}",
+	# i fatti che nascono nelle scene scritte a mano (scheda 19)
+	&"mocked": "{s} ha preso in giro {o} davanti a tutti",
+	&"told_child": "{s} ha detto a un bambino una cosa che non gli toccava dire, su {o}",
+	&"preyed_on_sick": "{s} ha chiesto soldi a {o}, che è in un brutto momento, per tenere la bocca chiusa",
+	&"left_village": "{s} se n'è andato per sempre: {o}",
+	&"in_the_way": "{s} ha fatto sloggiare {o} dalla piazza",
+	&"talked_after_years": "{s} e {o} si sono parlati, dopo anni",
+	&"paid_secretly": "{s} passa soldi di nascosto a {o}",
+	&"burned_letters": "{s} ha fatto bruciare a {o} certe lettere",
+	&"padded_bills": "{s} sbagliava i conti a suo favore",
 	&"accused": "{s} ha dato del delinquente a {o}",
 	&"flirted_with": "{s} ha fatto il filo a {o}",
 	&"made_jealous": "{s} ha fatto ingelosire {o}",
@@ -116,8 +129,8 @@ const VERBS := {
 	&"shots_fired": "{s} ha sparato in paese{luogo}",
 	&"shot_in_village": "{s} si è messo a sparare in mezzo al paese{luogo}",
 	&"blew_up": "{s} ha fatto saltare qualcosa: un botto da far tremare i vetri{luogo}",
-	&"hurt_animal": "{s} ha ferito una bestia di {o}{luogo}",
-	&"killed_animal": "{s} ha ammazzato una bestia di {o}{luogo}",
+	&"hurt_animal": "{s} ha ferito {bestia} di {o}{luogo}",
+	&"killed_animal": "{s} ha ammazzato {bestia} di {o}{luogo}",
 	&"introduced_as": "{s} dice di chiamarsi {o}",
 	&"two_names": "{s} gira con più di un nome: {o}",
 	&"gave_false_name": "{s} ha dato un nome falso a {o}",
@@ -128,6 +141,9 @@ const VERBS := {
 	&"arrested": "{s} ha messo in cella {o}",
 	&"fined": "{s} ha fatto la multa a {o}{luogo}",
 	&"escaped_cell": "{s} è scappato dalla cella della caserma",
+	&"tampered_bars": "{s} cercava di forzare le sbarre della cella",
+	&"broke_bars": "{s} ha divelto le sbarre della finestrella della cella",
+	&"forcing_bars": "qualcuno armeggiava con le sbarre della caserma",
 	&"peed_in_public": "{s} l'hanno visto fare pipì per strada{luogo}",
 	&"foraged_unlicensed": "{s} raccoglie funghi senza il patentino{luogo}",
 	&"armed_in_village": "{s} girava armato in paese{luogo}, contro l'ordinanza",
@@ -138,7 +154,13 @@ const VERBS := {
 
 
 ## Le bestie con un nome (AnimalRegistry): nei racconti si chiamano così.
-const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
+const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina", &"cane_ottavio": "Otto", &"maiale_ernesto": "la Contessa"}
+## Come si dice una bestia con un nome in un fatto sul suo padrone (Memory.about):
+## "ha ammazzato Otto, il cane di Ottavio". Una bestia senza nome resta "una bestia".
+const PET_KINDS := {&"ginevra": "Ginevra, la capra", &"bianchina": "Bianchina, la capra", &"cane_ottavio": "Otto, il cane", &"maiale_ernesto": "la Contessa, il maiale"}
+## Le bestie con un nome che non sono di nessuno (il gatto della piazza): il fatto non ha padrone.
+const STRAYS := {&"gatto": "il gatto della piazza"}
+const NO_PET := "una bestia"
 
 
 ## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
@@ -160,9 +182,12 @@ static func describe(m: Memory, names: Dictionary) -> String:
 		place = " a %s" % pretty(m.place)
 	elif m.place != &"":
 		place = " (%s)" % pretty(m.place)
+	if STRAYS.has(m.about) and m.object == &"":
+		template = template.replace("{bestia} di {o}", String(STRAYS[m.about]))
 	return template.format({
 		"s": name_of(m.subject, names),
 		"o": name_of(m.object, names),
+		"bestia": String(PET_KINDS.get(m.about, NO_PET)),
 		"luogo": place,
 	})
 

@@ -7,6 +7,11 @@ extends RefCounted
 ## id scena -> {ending, day, path}
 var played: Dictionary = {}
 var flags: Array[StringName] = []
+## Le conseguenze che arrivano più avanti (SceneEffect.LATER), in ordine di scrittura:
+## [{at: ora di gioco, scene, npc, title, request}].
+var pending: Array[Dictionary] = []
+## Il finale di chi si alza e se ne va a metà scena (dopo aver già risposto qualcosa).
+const LEFT_HALFWAY := &"andato_via"
 
 
 ## Segna la scena finita. `day` = il giorno della partita.
@@ -17,6 +22,37 @@ func record(run: SceneRun, day: int) -> void:
 	for f in run.flags:
 		if not flags.has(f):
 			flags.append(f)
+
+
+## Mette in attesa la richiesta `q` (SceneEffect.LATER) nata nella scena di `npc_id`.
+func postpone(q: Dictionary, npc_id: StringName, scene_id: StringName, now: float) -> void:
+	pending.append({"at": due_hour(q, now), "scene": scene_id, "npc": npc_id, "request": q["later"]})
+
+
+## Tra `amount` giorni, o alle 11 del prossimo giorno della settimana scritto in `text`.
+static func due_hour(q: Dictionary, now: float) -> float:
+	var weekday := SceneWords.WEEKDAYS.find(String(q.get("text", "")))
+	if weekday < 0:
+		return now + float(q.get("amount", 0.0)) * 24.0
+	var midnight := floorf(now / 24.0) * 24.0
+	for ahead in range(1, 8):
+		var at := midnight + ahead * 24.0 + 11.0
+		if GameTime.weekday_of(int(at / 24.0) + 1) == weekday:
+			return at
+	return now
+
+
+## Toglie e restituisce le conseguenze la cui ora è arrivata.
+func take_due(now: float) -> Array[Dictionary]:
+	var due: Array[Dictionary] = []
+	var still: Array[Dictionary] = []
+	for p in pending:
+		if float(p["at"]) <= now:
+			due.append(p)
+		else:
+			still.append(p)
+	pending = still
+	return due
 
 
 func has_played(scene_id: StringName) -> bool:
@@ -62,7 +98,7 @@ func describe() -> String:
 	var parts: PackedStringArray = []
 	for id: StringName in ids.slice(0, 3):
 		parts.append("%s → %s (giorno %d)" % [id, played[id]["ending"], int(played[id]["day"])])
-	return "%d vissute, %d segni · %s" % [played.size(), flags.size(), ", ".join(parts)]
+	return "%d vissute, %d segni, %d conseguenze in arrivo · %s" % [played.size(), flags.size(), pending.size(), ", ".join(parts)]
 
 
 func to_dict() -> Dictionary:
@@ -76,12 +112,19 @@ func to_dict() -> Dictionary:
 	var f: Array[String] = []
 	for flag in flags:
 		f.append(String(flag))
-	return {"played": p, "flags": f}
+	var later: Array[Dictionary] = []
+	for w in pending:
+		later.append({"at": w["at"], "scene": String(w["scene"]), "npc": String(w["npc"]), "request": SaveCodec.plain(w["request"])})
+	return {"played": p, "flags": f, "pending": later}
 
 
 func load_dict(d: Dictionary) -> void:
 	played.clear()
 	flags.clear()
+	pending.clear()
+	for w: Dictionary in d.get("pending", []):
+		pending.append({"at": float(w.get("at", 0.0)), "scene": StringName(w.get("scene", "")), "npc": StringName(w.get("npc", "")),
+			"request": SceneEffect.request_from(w.get("request", {}))})
 	var p: Dictionary = d.get("played", {})
 	for id: Variant in p:
 		var e: Dictionary = p[id]

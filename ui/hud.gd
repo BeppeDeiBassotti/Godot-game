@@ -59,7 +59,10 @@ func _ready() -> void:
 func _on_quest_changed(quest_id: StringName, state: int) -> void:
 	var def: QuestDefinition = WorldState.quest_defs.get(quest_id)
 	var title := def.title if def != null else String(quest_id)
-	toast(("Missione nuova: %s (M)" if state == QuestLog.State.ACTIVE else "Missione finita: %s") % title)
+	var how := def.ending(WorldState.quests.ending_of(quest_id)) if def != null else null
+	if how != null:
+		title += ". " + how.title
+	toast(("Missione nuova: %s (M)" if state == QuestLog.State.ACTIVE else "Missione finita: %s (M)") % title)
 
 
 func _build() -> void:
@@ -237,6 +240,8 @@ static func _use_hint(item: ItemInstance) -> String:
 		return "clic: tira"
 	if def.has_tag(&"bevanda"):
 		return "clic: bevi"
+	if def.has_tag(&"medicina"):
+		return "clic: medicati"
 	if def.has_tag(&"cibo") or def.has_tag(&"sostanza"):
 		return "clic: mangia" if def.has_tag(&"cibo") else "clic: prendi"
 	if def.is_key():
@@ -246,12 +251,18 @@ static func _use_hint(item: ItemInstance) -> String:
 
 ## Un fatto sentito. Lo stesso fatto tra le stesse persone che si aggrava subito dopo
 ## ("ha tentato di uccidere" e poi "ha ammazzato") prende il posto dell'avviso di prima.
-func _on_overheard(m: Memory, _who: StringName) -> void:
+func _on_overheard(m: Memory, speaker: StringName, listener: StringName) -> void:
 	var key := "%s|%s" % [m.subject, m.object]
 	var old: Variant = _overheard_toasts.get(key)
-	if old is PanelContainer and is_instance_valid(old):
+	if is_instance_valid(old) and old is PanelContainer:
 		(old as PanelContainer).queue_free()
-	_overheard_toasts[key] = toast("Hai sentito: %s" % MemoryText.describe(m, {}))
+	_overheard_toasts[key] = toast(Acquaintance.overheard_text(WorldState.player_knowledge, speaker, _person_name(speaker), listener, _person_name(listener), MemoryText.describe(m, {})))
+
+
+## Il nome vero di un abitante (Acquaintance decide se mostrarlo).
+static func _person_name(id: StringName) -> String:
+	var mind: NpcMind = WorldState.minds.get(id)
+	return mind.display_name if mind != null else String(id)
 
 
 ## Un avviso breve a sinistra, che svanisce da solo.

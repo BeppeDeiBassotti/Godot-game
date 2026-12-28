@@ -23,6 +23,7 @@ const NAME_HINTS := {
 	"casa": &"legno",
 	"osteria": &"legno",
 	"stalla": &"legno",
+	"greto": &"ghiaia",
 	"terreno": &"erba",
 }
 

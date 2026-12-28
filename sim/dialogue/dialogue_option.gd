@@ -63,6 +63,11 @@ enum Kind {
 	QUEST_YES,      ## accetta la missione proposta
 	QUEST_NO,       ## la lascia stare, per ora
 	QUEST_TURN_IN,  ## torna sulla missione in corso: la consegna o si fa dire cosa manca
+	LAW,            ## l'appuntato gli contesta un fatto prima di multa o cella: risponde `move` (LawTalk)
+	ALARM,          ## dopo uno sparo l'NPC gli chiede "sei stato tu?": risponde `move` (AlarmTalk, scheda 26)
+	TRESPASS,       ## trovato in una stanza o nel cortile d'altri: cosa risponde (TrespassTalk)
+	SCENE,          ## apre una scena scritta a mano che comincia con una riga (TalkScene.ON_ROW, scheda 19)
+	QUEST_END,      ## chiude la missione `quest` con il finale `answer` (QuestEnding), parlando con lui
 }
 
 var kind: Kind
@@ -121,7 +126,7 @@ func npc_answers() -> bool:
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.SECRET_LEVER, Kind.TRADE,
 		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT,
 		Kind.INTEREST, Kind.GIFT, Kind.COUNTER_CHAT, Kind.CURIOUS, Kind.THRESHOLD,
-		Kind.QUEST_ASK, Kind.QUEST_YES, Kind.QUEST_NO, Kind.QUEST_TURN_IN]
+		Kind.QUEST_ASK, Kind.QUEST_YES, Kind.QUEST_NO, Kind.QUEST_TURN_IN, Kind.QUEST_END, Kind.ALARM, Kind.LAW, Kind.TRESPASS]
 
 
 ## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:

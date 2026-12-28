@@ -24,6 +24,23 @@ velocità, fermo rallentato quando dorme, caduta alla morte (mucca e cavallo); p
 camminano con il dondolio di `Animal._animate()` come gli animali generati. Tre pecore e un cavallo pascolano con
 mucche e capre (`world/natura.tscn`).
 
+## Il padrone e la sua bestia
+
+Regole in `sim/combat/animal_harm.gd`, stato in `AnimalRegistry` (salvato).
+
+- **Guaito**: ogni bestia colpita fa lo stimolo `guaito` (`WorldState.noise_made`, raggio `YELP_RADIUS` 22 m): chi sente si gira (`Reflex.KINDS`), uno va a vedere (`Investigate.CHECKS`).
+- **Uccisa vicino al padrone**: il registro ricorda dove è morta (`dead_at`); il padrone sveglio entro `NOTICE_METERS` la trova anche se non ha visto chi è stato (`notice_dead` con la posizione), oltre che tornando a casa.
+- **Ferita di nascosto**: `wound_unseen` nel registro; il padrone la scopre quando è dove sta la bestia (`notice_hurt`): umore giù e ricordo «qualcuno ha ferito una mia bestia».
+- **Il collare**: se il padrone vede qualcuno con in mano il collare di una sua bestia che non sapeva morta, capisce insieme che è morta e chi è stato (`notice_collar`).
+- **Le parole**: quando il padrone sa che la bestia è morta, le frasi che la nominano restano fuori (`AnimalHarm.PET_WORDS` → `NpcMind.mourned_words` → `PhraseBook.pick` e le chiuse della voce). Una bestia nuova con un nome aggiunge la sua riga a `PET_WORDS`.
+- **Le azioni**: un'azione che si fa con una bestia (`NpcAction.needs_animal`, in `tools/build_npcs.gd` con `with_animal(...)`) non si fa più se è morta.
+
+- **Un ricordo per bestia**: `Memory.key()` comprende `about`, così due bestie dello stesso padrone non si fondono in un ricordo solo.
+- **Il guaito della propria bestia**: `WorldCombat.yelp_owner()` dice a `NpcInvestigate` che chi sente è il padrone; `Investigate.role(..., own)` lo manda sempre a vedere (`Role.GO`).
+- **Parlarne da morta**: un argomento la cui domanda o risposta nomina la bestia che il padrone sa morta (`PhraseBook._mourned`) risponde con la situazione `bestia_morta` (ripiego in `AnimalHarm.LINES`).
+- **Bestie di nessuno con un nome** (il gatto della piazza, `MemoryText.STRAYS`): registrate con `animal_id` senza padrone; ammazzarle davanti a qualcuno è un fatto `killed_animal` senza oggetto, peso `AnimalHarm.WEIGHT_STRAY`.
+- **Nel registro della partita**: segnale `WorldState.animal_hit_reported` (chi, quale bestia, uccisa o ferita, chi ha visto).
+
 ## Carezze
 
 Regola (utente, 02/12/2026): gli animali si possono accarezzare.
@@ -58,3 +75,14 @@ Il nodo è `AudioBirds` (`autoload/audio_birds.gd`, aiutante dell'autoload `Audi
 ## Funghi, fiori e frutti nel salvataggio
 
 Le fonti che si riformano (`world/items/item_spawner.gd`, gruppo `fonti`: punti del bosco `bosco_natura.gd`, legna) salvano il loro stato con `SpawnerState` (`sim/nature/spawner_state.gd`): i pezzi rimasti (scena, posto, età) e le ore dall'ultima nascita. Sezione `fonti` (ordine 96) di `SaveSystem`, chiave = percorso della fonte nella scena. Il bosco nasce due fotogrammi dopo la scena, quindi lo stato non ancora usato aspetta in `item_spawner.pending` e la fonte lo prende appena nasce (scartato dopo 10 s). I pezzi delle fonti non sono nella sezione `oggetti_a_terra`. Un salvataggio senza la sezione lascia le fonti come nascono.
+
+
+## Cavalcare il cavallo
+
+Regola dell'utente (12/12/2026): il cavallo si monta **solo con la sella**, e la sella sta soltanto nella cascina.
+
+- **La sella** è un oggetto (`data/items/sella.tres`, modello `sella()` in `tools/modelli/genera_oggetti.py`, 7 kg, `volume` fissato a 30 l in `VOLUME_FISSO` così sta in tasca): sta sulla mangiatoia in fondo alla stalla della cascina (`sella_cascina` in `world/paese.tscn`, messa dal generatore del paese). Non ha un padrone, come il resto della cascina: se il paese avrà un proprietario della cascina, basta `owner_id` sul nodo e il furto lo gestiscono le regole che già ci sono. Il fienile vero e proprio (il piano di sopra) non ha scale: per ora la sella sta al piano terra.
+- **E sul cavallo** (`RideRules.action`, `Animal.interact`): senza sella lo accarezzi (il suggerimento aggiunge «serve una sella per montarlo»); con la sella in tasca gliela metti (l'oggetto sparisce dalle tasche con `Inventory.consume`, il fatto sta nel registro: `AnimalRegistry.set_saddled`, salvato con `animals`) e sali; già sellato, basta E. Non si monta un cavallo che scappa.
+- **In sella** (`Animal._ride`, `Player._ride_tick`): il giocatore sta sopra il cavallo (`Animal.seat_position`), il suo corpo non collide; WASD dice dove va il cavallo (passo 3,4 m/s, galoppo con Maiusc 8,5 m/s, indietro piano), il mouse guarda in giro; il cavallo prende le animazioni di passo e corsa (`AnimalAnim.update_ridden`). Se il giocatore finisce a terra o muore, cade giù. **E scende**, a sinistra del cavallo, che si fida e resta lì dov'è.
+- Prova sulla scena vera: `tests/soak/cavalcata.gd` (`tools/ci/cavalcata.sh`); regole pure in `tests/unit/test_ride.gd`.
+- Da fare se serve: conseguenze se il cavallo ha un padrone (furto di cavalcatura), scala o botola per il fienile, salire dal lato, saltare ostacoli, NPC che cavalcano.

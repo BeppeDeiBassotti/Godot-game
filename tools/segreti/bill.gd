@@ -33,7 +33,7 @@ static func secrets() -> Array[Secret]:
 			"stake": 55.0, "cover": "Spiccioli per la roba, capo.",
 			"aftermath": [&"sollievo"],
 		}, [
-			S.evidence(&"lattina_alla_fermata", &"lattina_alla_fermata", &"fermata", 50.0, "Dietro la panca della fermata una lattina di monete, con un biglietto: \"per Sara, 7 anni\"."),
+			S.evidence(&"lattina_alla_fermata", &"lattina_alla_fermata", &"fermata", 50.0, "Dietro la panca della fermata una lattina di monete, con un biglietto: \"per Sofia, 6 anni\"."),
 			S.place(&"disegni_di_bill", &"disegni_di_bill", &"riparo_bill", 30.0, "Sotto la tettoia, disegni a pastello: un cane, una casa, \"papà ti pensa\"."),
 			S.testimony(&"don_livio@lattina", &"don_livio", 30.0, "Don Livio: Bill ha qualcuno a cui pensare, a Torino."),
 		]),

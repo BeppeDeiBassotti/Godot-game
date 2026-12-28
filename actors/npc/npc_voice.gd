@@ -38,6 +38,7 @@ func _init(npc: Npc) -> void:
 	WorldState.intruder_found.connect(_on_intruder_found)
 	WorldState.thing_meddled.connect(_on_thing_meddled)
 	WorldState.yard_event.connect(_on_yard_event)
+	WorldState.room_event.connect(_on_room_event)
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
 	WorldState.agent_died.connect(_on_agent_died)
@@ -101,6 +102,14 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var fight := Assault.situation_for(level)
 	if fight != &"" and rel != null and rel.has_tag(Assault.TAG):
 		return _npc.line_for(fight, Assault.LINES[fight], other_id)
+	# gli ha toccato una bestia: non è un furto, niente "ridammelo" (AnimalHarm)
+	var beast := AnimalHarm.situation_for(_npc.mind, other_id, level)
+	if beast != &"":
+		return _npc.line_for(beast, AnimalHarm.LINES[beast], other_id)
+	# ha paura per un'arma, non per un furto: non grida "al ladro" (ArmedRules)
+	var armed := ArmedRules.situation_for(_npc.mind, other_id, level)
+	if armed != &"":
+		return _npc.line_for(armed, ArmedRules.FEAR_LINES[armed], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
 	# la roba non era sua: non dice "ridammelo", dice "non è tuo, mettilo a posto"
@@ -169,7 +178,7 @@ func _on_corpse_found(npc_id: StringName, _dead_id: StringName) -> void:
 func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
 	if npc_id != _npc.mind.npc_id or not can_speak():
 		return
-	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, Terror.LINES.get(situation, "")))))
+	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, Terror.LINES.get(situation, AlarmRules.LINES.get(situation, ""))))))
 	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback), values))
 	hush(2.0)
 
@@ -190,22 +199,22 @@ func _on_lines_spoken(lines: Array[Dictionary]) -> void:
 		var listener := StringName(values.get(Challenge.LISTENER, LineGrammar.PLAYER))
 		var text := LineGrammar.finish(_npc.line_for(situation, line["fallback"], listener), values)
 		if i == 0:
-			_speak(text, line.get("memory"))
+			_speak(text, line.get("memory"), listener)
 		else:
-			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_speak.bind(text, line.get("memory")))
+			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_speak.bind(text, line.get("memory"), listener))
 	if mine:
 		hush(lines.size() * SECONDS_PER_LINE / REACT_SAY_SECONDS)
 
 
 ## Dice una battuta di un copione; se racconta una voce e il giocatore è a portata
 ## d'orecchio, la sente anche lui (WorldState.overhear).
-func _speak(text: String, memory: Variant) -> void:
+func _speak(text: String, memory: Variant, listener: StringName = &"") -> void:
 	if not is_instance_valid(_npc) or not _npc.is_inside_tree():
 		return
 	_npc.say_line(text)
 	var player := _npc.get_tree().get_first_node_in_group(&"player") as Node3D
 	if memory is Memory and player != null and player.global_position.distance_to(_npc.global_position) <= HEAR_RADIUS:
-		WorldState.overhear(memory, _npc.mind.npc_id)
+		WorldState.overhear(memory, _npc.mind.npc_id, listener)
 
 
 ## Ha visto qualcuno con in mano una cosa d'altri, portarsela via o rimetterla a posto
@@ -234,6 +243,17 @@ func _on_yard_event(owner_id: StringName, who: StringName, situation: StringName
 	# "cosa ci fai lì?": viene a chiedertelo da vicino e apre il dialogo
 	if situation == YardRules.SITUATIONS[YardRules.Event.ASK] and who == AgentState.PLAYER_ID:
 		_npc.approach.call_over(_npc._player())
+
+
+## L'ha visto in una stanza di casa sua dove non deve stare (RoomRules): lo rimanda di
+## là, gli chiede cosa cerca, lo mette alla porta.
+func _on_room_event(owner_id: StringName, who: StringName, situation: StringName, room_name: String) -> void:
+	# se l'ha fermato aprendo il dialogo (TrespassTalk) le parole sono già lì
+	if owner_id != _npc.mind.npc_id or DialogueBox.talking_with(_npc):
+		return
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, RoomRules.fallback_line(situation), who), {"stanza": room_name}))
+	_npc.look_at_for(who, 2.5)
+	hush()
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

@@ -94,4 +94,4 @@ func test_tool_definitions_are_well_formed() -> void:
 		assert_true(d.has("name") and d.has("description") and d.has("input_schema"))
 		assert_eq(d["input_schema"]["type"], "object")
 		names.append(d["name"])
-	assert_eq(names.size(), 5)
+	assert_eq(names.size(), 6)

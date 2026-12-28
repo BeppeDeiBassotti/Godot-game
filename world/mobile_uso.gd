@@ -26,11 +26,16 @@ const LOCK := &"mobile"
 
 var _user: Node
 var _doing: NpcAction
+var _since := 0.0
 var _until := 0.0
 var _old_speed := 1.0
 var _screen: CanvasLayer
 var _shade: ColorRect
 var _caption: Label
+## Il fotogramma in cui ha cominciato: lo stesso tasto E che l'ha fatto partire arriva
+## anche a _unhandled_input di questo mobile (il giocatore non lo segna come gestito) e
+## lo fermava subito. Si smette solo con un tasto premuto dopo.
+var _started_frame := -1
 
 
 func _ready() -> void:
@@ -63,8 +68,12 @@ func interact(by: Node) -> void:
 	if a.id != &"dormire" and need != null and need.value > NOT_NEEDED:
 		_toast(by, "Non ne hai bisogno.")
 		return
+	if owner_id == AgentState.PLAYER_ID:
+		a = WorldState.house_works.adapted(a)
 	_user = by
 	_doing = a
+	_since = GameClock.time.total_hours
+	_started_frame = Engine.get_process_frames()
 	_until = GameClock.time.total_hours + NeedRules.hours_needed(agent, a)
 	_old_speed = GameClock.speed
 	GameClock.speed = SLEEP_SPEED if a.id == &"dormire" else USE_SPEED
@@ -94,6 +103,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_user.call("open_pause_menu")
 		return
+	if event.is_action_pressed("time_skip") and _doing != null and _doing.id == &"dormire" and _user.has_method("open_time_menu"):
+		get_viewport().set_input_as_handled()
+		_user.call("open_time_menu")
+		return
+	if Engine.get_process_frames() == _started_frame:
+		return  # è lo stesso tasto che l'ha fatto cominciare
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("jump"):
 		get_viewport().set_input_as_handled()
 		_stop()
@@ -116,7 +131,8 @@ func _stop() -> void:
 		if a != null:
 			Audio.play_ui(SoundRules.fixture_end_sound(a.id, display_name), -6.0)
 		if a != null and a.id == &"dormire":
-			_toast(_user, "Ti svegli. Sono le %s." % GameClock.time.formatted())
+			var how := WorldState.house_works.wake_up(GameClock.time.total_hours - _since) if owner_id == AgentState.PLAYER_ID else ""
+			_toast(_user, ("Ti svegli. Sono le %s. %s" % [GameClock.time.formatted(), how]).strip_edges())
 	_user = null
 	_doing = null
 	if _screen != null:
@@ -161,7 +177,7 @@ func _show_screen(a: NpcAction) -> void:
 func _caption_for(a: NpcAction) -> String:
 	match a.id:
 		&"dormire":
-			return "Dormi sul materasso... (E per alzarti, Esc per dormire fino a un'ora)"
+			return "Dormi... (E per alzarti, Esc per dormire fino a un'ora)"
 		&"gabinetto":
 			return "Un attimo di raccoglimento... (E per smettere)"
 	return "%s... (E per smettere)" % a.display_name

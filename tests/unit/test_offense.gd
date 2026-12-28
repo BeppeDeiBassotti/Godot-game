@@ -213,6 +213,23 @@ func test_an_alarmed_villager_asks_before_shutting_up() -> void:
 	assert_true(ExplainTalk.pending(ernesto, P) == null, "una volta per torto")
 
 
+func test_a_fresh_wrong_seen_is_brought_up_even_without_alarm() -> void:
+	var gigi := _mind("ernesto")
+	var seen := _saw(gigi, &"hurt_animal", &"don_livio", -30.0)
+	assert_eq(gigi.hostility_toward(P), Hostility.Level.NONE, "non è in allarme")
+	assert_true(ExplainTalk.pending(gigi, P) == seen, "ma una bestia ferita davanti ai suoi occhi te la dice")
+	var s := _start(gigi)
+	assert_false(s.explain.is_empty(), "gli chiede conto: %s" % s.npc_line)
+	seen.salience = 0.3
+	assert_true(ExplainTalk.pending(gigi, P) == null, "passati i giorni non la tira più fuori da sé")
+
+
+func test_a_small_oddity_seen_is_not_brought_up_without_alarm() -> void:
+	var m := _mind("ernesto")
+	_saw(m, Offense.VERB_MOVED, &"don_livio", Offense.WEIGHT_MOVED)
+	assert_true(ExplainTalk.pending(m, P) == null)
+
+
 func test_denying_what_he_saw_is_a_lie() -> void:
 	var ernesto := _mind("ernesto")
 	_saw(ernesto, &"stole_from", &"ernesto", -50.0)
@@ -244,6 +261,64 @@ func test_mercy_follows_gravity_and_character() -> void:
 
 
 # --- Fatti gravi ----------------------------------------------------------------------
+
+# --- "È vero che…?": le risposte rispondono (segnalazione dell'utente del 15/12/2026) ---
+
+func _heard_hit(mind: NpcMind) -> Memory:
+	var m := _saw(mind, &"hit", &"pina", -40.0)
+	m.source = Memory.Source.HEARD
+	m.heard_from = &"giulia"
+	m.reliability = 0.6
+	Hostility.raise(mind.relationship_with(P), Hostility.Level.SUSPICIOUS)
+	return m
+
+
+func test_a_rumor_question_gets_answers_that_answer_it() -> void:
+	var ines := _mind("ines")
+	_heard_hit(ines)
+	var s := _start(ines)
+	assert_eq(s.last_situation, &"spiega_chiede_sentito")
+	assert_true(_explain(s, ExplainTalk.Move.MISTAKE) == null, "botte sentite dire: niente \"non volevo, rimetto a posto\"")
+	for move: ExplainTalk.Move in [ExplainTalk.Move.SORRY, ExplainTalk.Move.PROUD, ExplainTalk.Move.DENY, ExplainTalk.Move.DEFY]:
+		assert_not_null(_explain(s, move), "c'è la risposta %s" % ExplainTalk.Move.keys()[move])
+	assert_true(_explain(s, ExplainTalk.Move.SORRY).label.begins_with("Sì, sono stato io"), "le scuse vanno con l'ammissione")
+	assert_true(_explain(s, ExplainTalk.Move.PROUD).label.contains("rifarei"))
+
+
+func test_admitting_a_rumor_makes_it_certain_and_counts_as_honest() -> void:
+	var ines := _mind("ines")
+	var m := _heard_hit(ines)
+	var seen := _saw(_mind("ines"), &"hit", &"pina", -40.0)
+	assert_true(ExplainTalk.mercy(ines, P, m, ExplainTalk.Move.SORRY, false) > ExplainTalk.mercy(ines, P, seen, ExplainTalk.Move.SORRY, false) - 0.01, "ammettere una voce non costa più che ammettere una cosa vista")
+	var s := _start(ines)
+	s.choose_option(_explain(s, ExplainTalk.Move.SORRY), ctx, rng)
+	assert_eq(m.reliability, 1.0, "adesso lo sa per certo")
+	assert_true(m.apologized)
+	assert_true(ExplainTalk.pending(ines, P) == null, "una volta per torto")
+
+
+func test_saying_you_would_do_it_again_has_a_price() -> void:
+	var ines := _mind("ines")
+	ines.personality.courage = 70.0
+	var m := _heard_hit(ines)
+	var affection := ines.affection_for(P)
+	var s := _start(ines)
+	s.choose_option(_explain(s, ExplainTalk.Move.PROUD), ctx, rng)
+	assert_eq(s.last_situation, &"spiega_fiero")
+	assert_true(s.over)
+	assert_eq(m.reliability, 1.0, "la voce è confermata e passa come vera")
+	assert_true(ines.affection_for(P) < affection)
+	assert_eq(ines.hostility_toward(P), Hostility.Level.HOSTILE)
+
+
+func test_a_timid_one_is_scared_by_who_boasts_of_violence() -> void:
+	var ines := _mind("ines")
+	ines.personality.courage = 10.0
+	_heard_hit(ines)
+	var s := _start(ines)
+	s.choose_option(_explain(s, ExplainTalk.Move.PROUD), ctx, rng)
+	assert_eq(ines.hostility_toward(P), Hostility.Level.FLEEING)
+
 
 func test_a_killer_is_shunned_each_in_their_own_way() -> void:
 	var stances := {}

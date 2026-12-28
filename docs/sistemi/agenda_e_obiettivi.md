@@ -9,6 +9,21 @@ Dove: `sim/schedule/`, piano in `docs/schede/05_vita_npc.md`.
 
 Gli impegni fissi di un NPC sono `Commitment` in `NpcDefinition.schedule` (azione, alternative, giorni, ora, durata, tolleranza, importanza), scritti in `tools/build_npcs.gd` con `commit(...)`. Ogni giorno la mente li copia in `mind.agenda` (`Agenda`, voci come Dictionary salvabili; un carattere impulsivo ritarda un po'). In `NpcMind.choose_action()` l'azione di un impegno aperto riceve il punteggio `Agenda.pull()` (da `PULL_BASE` a `PULL_BASE + PULL` secondo l'importanza, sopra i punteggi normali), parte da `LEAD_HOURS` prima per la strada, e interrompe un'azione lunga quando scocca l'ora (`_interrupt_for_commitment`, che dopo `MIN_SLEEP_HOURS` fa anche da sveglia); in quel momento un bisogno solo trascurato non lo trattiene: va all'impegno, e solo un bisogno urgente passa davanti). Un bisogno basso passa davanti (`_let_urgent_need_win`: soglia da `URGENT_NEED` a `NEGLECTED_NEED` secondo l'importanza). Il tempo passato sul posto va in conto all'impegno (`note_progress`); alla chiusura `Agenda.resolve()` dà `RESPECTED` / `LATE` / `MISSED`, che tocca `AgentState.mood_bonus` (spinta passeggera all'umore, letta da `satisfaction_target()`), il bisogno `scopo`, lascia il ricordo `missed` ed emette `NpcMind.commitment_resolved`. Un appuntamento preso al volo si aggiunge con `agenda.add()`. Un nuovo sistema che dà o toglie umore usa `agent.add_mood()`.
 
+## Giornate diverse
+
+Dove: `sim/schedule/day_flavor.gd` (`DayFlavor`), stato in `NpcMind.day_plan` (salvato in `MindSave`), test `tests/unit/test_routine_variety.gd`.
+
+Richiesta dell'utente del 13/12/2026: le giornate erano quasi uguali (più di metà delle ore negli stessi posti del giorno prima). Ogni mattina, appena l'agenda è pronta (`MindPlanning.plan()`), `DayFlavor.plan_day()` sceglie il **tipo di giornata** dal carattere, dall'umore, dal meteo (`Weather.for_day()`) e dal giorno della settimana: *come le altre*, *voglia di uscire* (più facile col sole e per i curiosi), *giornata in casa* (con la nebbia, per i riservati e per chi è giù), *voglia di compagnia* (i socievoli, la domenica), *svogliata* (gli impulsivi, chi è giù, la domenica), *di buona lena* (chi tiene al lavoro, mai la domenica). La scelta è fissa per abitante, giorno e seme della partita.
+
+Cosa cambia:
+- **Il tempo libero** (le azioni che non servono al corpo, `DayFlavor.is_leisure()`): `DayFlavor.action_factor()` moltiplica il punteggio libero in `NpcMind.choose_action()` (mai la spinta degli impegni) per le **voglie del giorno** (ogni passatempo ± `DESIRE_SPREAD`, diverse ogni giorno), per il tipo di giornata (luoghi all'aperto `OUTDOOR`, casa, compagnia, lavoro, svago), per il meteo all'aperto e per la domenica (meno lavoro, più svago).
+- **Gli impegni da poco** (importanza sotto `SHIFT_BELOW`) si spostano di qualche minuto ogni giorno; nelle giornate svogliate un quarto d'ora più tardi. Nelle giornate svogliate o "fuori" un impegno fino a `SKIP_UP_TO` può saltare senza pesare sull'umore (mai il letto né i pasti, `NEVER_SKIP`). Gli impegni nascosti (scheda 18), quelli già cominciati e i passi degli obiettivi non si toccano.
+- **Un'uscita in più**: nelle giornate "fuori", "compagnia" e "buona lena", se non ha obiettivi aperti, mette in agenda un'ora del passatempo che oggi gli tira di più (voce con `flavor`, importanza `OUTING_IMPORTANCE`). Se non la fa non succede niente (niente umore, niente ricordo, nessun esito emesso); se nasce un obiettivo l'uscita gli lascia il posto (`DayFlavor.make_room()`).
+- **Prima di una cosa nascosta** (la miniera di notte) per `COVERT_CALM_HOURS` non si fa tentare dalla giornata, così non arriva tardi.
+- **Tempo libero per tutti**: `add_leisure()` in `tools/build_npcs.gd` dà a ognuno *due passi in paese* (piazza, dove si incontra gente) e, ai grandi, *passeggiata nel bosco*, con peso basso.
+
+In F3 la scheda dell'abitante dice "oggi: voglia di uscire · in più: Fotografare il bosco · oggi salta: Orto". Misura: le ore negli stessi posti del giorno prima sono scese dal 53% al 44% in media (chi ha una bottega resta alto, ed è giusto); il test pretende meno del 50%.
+
 ## Obiettivi
 
 Dove: `sim/goals/`, piano in `docs/schede/06_obiettivi.md`.

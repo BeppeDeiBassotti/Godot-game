@@ -139,8 +139,9 @@ static func regard_factor(mind: NpcMind, who: StringName) -> float:
 
 
 ## Tratta con `who`? No con chi ce l'ha (sotto MindMemory.GRUDGE) o con chi gli è ostile.
+## Chi detesta di nascosto gli affari li fa lo stesso (Loathing).
 static func will_deal(mind: NpcMind, who: StringName) -> bool:
-	return mind.regard_for(who) > MindMemory.GRUDGE and mind.hostility_toward(who) == Hostility.Level.NONE
+	return Loathing.shown_regard(mind, who) > MindMemory.GRUDGE and mind.hostility_toward(who) == Hostility.Level.NONE
 
 
 ## Venderebbe questa cosa sua? Solo roba sua o di nessuno, che si vende, che non gli

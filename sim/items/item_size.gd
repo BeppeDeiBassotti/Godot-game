@@ -75,6 +75,8 @@ static func stacks_with(a: ItemInstance, b: ItemInstance) -> bool:
 		return false
 	if a.owner_id != b.owner_id or a.firearm != null or b.firearm != null:
 		return false
+	if a.lit_until > 0.0 or b.lit_until > 0.0:  # la candela accesa non sta con le spente
+		return false
 	if absf(a.condition - b.condition) > 0.5:
 		return false
 	return stack_max(a.definition) > 1

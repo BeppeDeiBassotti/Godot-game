@@ -43,13 +43,15 @@ static func doctor_in(minds: Dictionary, places: Dictionary, place: StringName) 
 	return &""
 
 
-## La visita: toglie i malesseri in corso o in arrivo, rende salute, ferma il morire.
+## La visita: toglie i malesseri in corso o in arrivo, medica le ferite (Wounds.treat),
+## rende salute, ferma il morire.
 ## Restituisce CURED, PATCHED o HEALTHY.
 static func treat(cond: AgentCondition, now: float) -> StringName:
 	if cond == null or cond.is_dead():
 		return HEALTHY
 	cond.update(now)
 	var had := not cond.effects.is_empty() or cond.is_dying()
+	had = cond.wounds.treat() or had  # fascia, steccatura: ogni ferita torna un graffio
 	cond.effects.clear()
 	if cond.is_dying():
 		cond.dying_since = -1.0

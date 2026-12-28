@@ -45,7 +45,7 @@ func update(delta: float) -> bool:
 		_look_in = LOOK_EVERY
 		_look_around()
 	var now: float = GameClock.time.total_hours
-	if not ZombieScare.is_panicking(mind, now) or (mind.reporting != &"" and not _fleeing):
+	if not ZombieScare.is_panicking(mind, now) or ((mind.reporting != &"" or WorldState.alarms.errand_of(mind.npc_id) != null) and not _fleeing):
 		_still()
 		return false
 	var at_home := Household.same_home(_npc.current_house, mind.npc_id, WorldState.households)
@@ -65,7 +65,8 @@ func update(delta: float) -> bool:
 	_flee_to = Vector3.INF
 	# lontano dallo zombie: a casa. Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
 	var target: PlaceInfo = WorldState.places.get(mind.current_target)
-	if mind.home_place == &"" or (target != null and Household.same_home(target.owner_id, mind.npc_id, WorldState.households)):
+	# (casa sua tra i muri: l'orto o il cortile no, revisione I4)
+	if mind.home_place == &"" or MoodRules.shelters(mind, target, WorldState.households, WorldState.buildings):
 		_still()
 		return false
 	if at_home:
@@ -137,3 +138,11 @@ func _look_around() -> void:
 	if WorldState.report_zombie_seen(_npc.mind.npc_id, best.global_position) and _npc.voice.can_speak():
 		_npc.say_line(_npc.line_for(ZombieScare.SHOUT_SITUATION, ZombieScare.SHOUT_LINE))
 		_npc.voice.hush(3.0)
+
+
+## Cosa sta facendo, per la scritta sopra la testa (Npc.body_doing): scappa, trema in
+## casa o corre a casa.
+func doing() -> String:
+	if _fleeing:
+		return "scappa"
+	return "trema" if _shaking else "corre a casa"

@@ -30,6 +30,10 @@ const OTHERS_RECOGNISE := 0.5
 const NAMES := {Kind.UNIQUE: "unico", Kind.ANONYMOUS: "anonimo", Kind.COMMON: "comune"}
 
 
+## Quanto si è attaccati ai propri vestiti (ClothingRules): quasi sempre li si riconosce.
+const GARMENT_ATTACHMENT := 0.9
+
+
 static func kind(def: ItemDefinition) -> Kind:
 	if def == null:
 		return Kind.ANONYMOUS
@@ -49,6 +53,8 @@ static func kind(def: ItemDefinition) -> Kind:
 static func attachment(owner: NpcMind, def: ItemDefinition) -> float:
 	if def != null and owner.attachments.has(def.id):
 		return clampf(float(owner.attachments[def.id]), 0.0, 1.0)
+	if def != null and def.is_garment():
+		return GARMENT_ATTACHMENT  # i propri vestiti si riconoscono
 	match kind(def):
 		Kind.UNIQUE:
 			return 1.0

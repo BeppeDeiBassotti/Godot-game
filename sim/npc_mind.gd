@@ -31,6 +31,11 @@ const SATISFACTION_RATE := AgentState.SATISFACTION_RATE
 const CRITICAL_NEED := AgentState.CRITICAL_NEED
 ## Sotto questa soglia un bisogno può interrompere un'azione lunga che non lo soddisfa.
 const URGENT_NEED := 15.0
+## Ogni quanto riprova a mollare tutto per un bisogno urgente, se l'ultima volta non c'era
+## niente di meglio da fare (6 minuti di gioco, circa 15 secondi veri).
+const URGENT_RETRY_HOURS := 0.1
+## Lo stesso per un impegno arrivato mentre fa altro (3 minuti di gioco, 7 secondi veri).
+const COMMIT_RETRY_HOURS := 0.05
 ## Nella scelta pesata entrano solo le azioni con almeno questa frazione del punteggio migliore.
 const PICK_WITHIN := 0.5
 ## Mentre dorme i bisogni calano più piano (di notte non si ha fame né sete come di giorno).
@@ -117,6 +122,8 @@ var guests: Dictionary = {}
 ## Impegni fissi (modelli condivisi, non si modificano) e agenda viva di questi giorni.
 var schedule: Array[Commitment] = []
 var agenda := Agenda.new()
+## Il tipo di giornata di oggi (DayFlavor): {"day", "kind", "skipped"}. Da salvare.
+var day_plan: Dictionary = {}
 var _now := 0.0                      # ore di gioco totali all'ultimo tick
 ## Obiettivi a medio termine (giorni o settimane): i loro passi entrano in agenda.
 var goals := GoalBook.new()
@@ -133,19 +140,38 @@ var first_goals: Array[StringName] = []
 ## I favori che il giocatore gli può chiedere (modelli condivisi, vedi GoalTalk).
 var favours: Array[GoalDefinition] = []
 
+## Se non è null, le scelte di questo abitante le fa un modello da fuori (MindPilot:
+## esperimento con Bill e Claude Haiku). Non si salva.
+var pilot: MindPilot
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 ## other_id -> ora di gioco (totale) dell'ultima chiacchierata (vedi TalkAction).
 var last_talk_with: Dictionary = {}
+## Altro abitante -> ore totali dell'ultima volta che si sono detti qualcosa ad alta voce
+## (Chatter): ci si saluta una volta al giorno, non a ogni incontro.
+var spoke_with: Dictionary = {}
 ## place_id -> ora di gioco (totale) in cui ha trovato la porta chiusa (vedi door_blocked()).
 var shut_out_at: Dictionary = {}
 ## Quante volte ha dovuto rinunciare a una meta perché la strada era bloccata (debug e test).
 var blocked_paths := 0
 ## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
 var blocked_until: Dictionary = {}
+## Le azioni finite da poco: chiave (RepeatRules.key_of) -> ora di gioco totale. Una cosa
+## appena fatta non si rifà subito (RepeatRules).
+var done_at: Dictionary = {}
+var _was_terrified := false          # al tick prima era terrorizzato (non salvato: al caricamento ci ripensa)
+var _hide: NpcAction                  # "Stare chiuso in casa" (MoodRules.hide_action), fatta al primo bisogno
+## Fino a quest'ora di gioco non si rimette a dormire (wake()).
+var awake_until: float = -1.0
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
+## L'ultimo bisogno urgente per cui ha cercato un'alternativa senza trovarla, e quando:
+## non ci ripensa a ogni tick (era metà del costo del pensiero), ma ogni URGENT_RETRY_HOURS.
+var _urgent_tried := &""
+var _urgent_tried_at := -INF
+## Lo stesso per l'impegno che scade: l'ultima volta che ci ha pensato senza cambiare niente.
+var _commit_tried_at := -INF
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
 ## Ora di gioco (totale) dell'ultima volta che ha parlato col giocatore; -1 = mai.
@@ -159,6 +185,9 @@ var warmth: Dictionary = {}
 ## La pazienza consumata dal giocatore mentre ha fretta (Hurry): {"volte", "fino"}. Da salvare.
 var hurry: Dictionary = {}
 var recent_lines: Array[StringName] = []
+## Parole che non dice più (AnimalHarm.mourned_words: il nome della bestia che sa morta).
+## Derivate dal registro degli animali a ogni giro: non si salvano.
+var mourned_words := PackedStringArray()
 ## Come parla (VoiceProfile, da data/dialogue/voci/<id>.tres; null = voce neutra).
 var voice: VoiceProfile
 ## Tic e varianti detti da poco, da non ripetere subito (LineGrammar).
@@ -221,6 +250,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	for other: Variant in def.initial_relationships:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
+	for other: Variant in def.loathing:
+		Loathing.start(mind, StringName(other), StringName(def.loathing[other]))
 	for other: Variant in def.family:
 		mind.family[StringName(other)] = StringName(def.family[other])
 	Bonds.start_family(mind)
@@ -310,6 +341,8 @@ func door_blocked(ctx: WorldContext) -> void:
 	if current_target == &"":
 		return
 	shut_out_at[current_target] = ctx.total_hours()
+	if pilot != null:
+		pilot.note("Hai trovato chiusa la porta di: %s." % String(current_target).replace("_", " "))
 	_set_current(choose_action(ctx), ctx)
 
 
@@ -321,6 +354,8 @@ func path_blocked(ctx: WorldContext) -> void:
 		return
 	blocked_paths += 1
 	blocked_until[current_target] = ctx.total_hours() + BLOCKED_PATH_HOURS
+	if pilot != null:
+		pilot.note("Non sei riuscito ad arrivare a: %s (strada bloccata)." % String(current_target).replace("_", " "))
 	_set_current(choose_action(ctx), ctx)
 
 
@@ -328,6 +363,18 @@ func is_shut_out_of(place: StringName, now: float) -> bool:
 	if blocked_until.has(place) and now < float(blocked_until[place]):
 		return true
 	return shut_out_at.has(place) and now - float(shut_out_at[place]) < SHUT_OUT_HOURS
+
+
+## Svegliato di soprassalto (uno sparo vicino, scheda 26): lascia il letto, sceglie altro
+## e per `hours` ore di gioco non si rimette a dormire. False se non dormiva.
+func wake(ctx: WorldContext, hours: float) -> bool:
+	if not is_asleep():
+		return false
+	awake_until = ctx.total_hours() + hours
+	if pilot != null:
+		pilot.note("Ti hanno svegliato di soprassalto.")
+	_set_current(choose_action(ctx), ctx)
+	return true
 
 
 ## Dorme adesso (azione in corso con l'animazione del sonno, già iniziata sul posto).
@@ -376,6 +423,13 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 		agent.update_satisfaction(delta_hours)
 		return  # a terra, svenuto: niente azioni né scelte finché non si rialza
 
+	# nasce o passa il terrore: ci ripensa subito (revisione 13/12/2026, C1: prima restava
+	# sull'azione di prima per ore, e a terrore finito ripartiva di colpo verso quella)
+	var terrified := MoodRules.has(self, MoodRules.TERRIFIED, _now)
+	if terrified != _was_terrified:
+		_was_terrified = terrified
+		_set_current(choose_action(ctx), ctx)
+
 	if current != null:
 		current_total += delta_hours
 		if ctx.is_at(npc_id, current_target):
@@ -395,7 +449,13 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 		return
 
 	if _current_is_finished():
+		if current != null and current_elapsed >= current.duration_hours:
+			RepeatRules.note_done(self, current, _now)  # fatta davvero, non lasciata a metà
 		_set_current(choose_action(ctx), ctx)
+	elif pilot != null and pilot.active:
+		# guidato da fuori: bisogni urgenti e impegni non lo interrompono da soli, glieli
+		# si racconta e decide lui (MindPilot.watch)
+		pilot.watch(self, ctx)
 	elif current.interruptible:
 		_interrupt_for_urgent_need(ctx)
 		_interrupt_for_commitment(ctx)
@@ -441,12 +501,16 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 	var urgent := lowest_need()
 	if urgent != null and urgent.value < URGENT_NEED and really_satisfies(current, urgent.id):
 		return
+	if _now - _commit_tried_at < COMMIT_RETRY_HOURS:
+		return  # ci ha appena pensato e non è cambiato niente: riprova tra poco
+	_commit_tried_at = _now
 	var alternative := choose_action(ctx)
 	if alternative == null or alternative == current:
 		return
 	if agenda.is_committed(alternative.id, _now):
 		_set_current(alternative, ctx)
-	elif not agenda.is_committed(current.id, _now) and (urgent == null or urgent.value >= URGENT_NEED):
+	elif not agenda.is_committed(current.id, _now) and (urgent == null or urgent.value >= URGENT_NEED) \
+			and not MoodRules.has(self, MoodRules.TERRIFIED, _now):  # chi è terrorizzato l'ora non la guarda
 		# Un bisogno trascurato gli farebbe scegliere altro, ma non è urgente: l'ora è
 		# l'ora, lascia lì e va all'impegno. Il bisogno lo sistema appena ha finito.
 		for id: String in due["actions"]:
@@ -472,9 +536,14 @@ func _interrupt_for_urgent_need(ctx: WorldContext) -> void:
 	var urgent := lowest_need()
 	if urgent == null or urgent.value >= URGENT_NEED or _satisfies(current, urgent.id):
 		return
+	if urgent.id == _urgent_tried and _now - _urgent_tried_at < URGENT_RETRY_HOURS:
+		return  # ci ha appena provato: niente di meglio, riprova tra poco
 	var alternative := choose_action(ctx)
 	if alternative != null and _satisfies(alternative, urgent.id):
 		_set_current(alternative, ctx)
+	else:
+		_urgent_tried = urgent.id
+		_urgent_tried_at = _now
 
 
 ## Vero se `action` è dormire e non ha sonno: l'ora di andare a letto non mette a
@@ -503,18 +572,36 @@ static func _satisfies(action: NpcAction, need_id: StringName) -> bool:
 func _current_is_finished() -> bool:
 	if current == null:
 		return true
+	if current.animation == &"dormire" and _started:
+		# le ore dell'età, e a letto fino all'ora solita se per lui è ancora notte (SleepRules)
+		return SleepRules.done(age, current_elapsed, current.in_routine(fposmod(_now, 24.0)))
 	return current_elapsed >= current.duration_hours \
 		or current_total >= current.duration_hours + GIVE_UP_EXTRA_HOURS
+
+
+## Quello che stava facendo è finito adesso (la messa è finita: ci si alza tutti insieme).
+func finish_current() -> void:
+	if current != null:
+		current_elapsed = maxf(current_elapsed, current.duration_hours)
+
+
+## Cambia azione adesso, da fuori (MindPilot.apply_now: la decisione del modello).
+func switch_to(action: NpcAction, ctx: WorldContext) -> void:
+	_set_current(action, ctx)
 
 
 func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current = action
 	current_target = action.choose_target(self, ctx) if action != null else &""
+	if pilot != null and action != null:
+		current_target = pilot.target_for(action, current_target)
 	if action != null and agenda.place_for(action.id, ctx.total_hours()) != &"":
 		current_target = agenda.place_for(action.id, ctx.total_hours())  # la voce dice dove
 	current_elapsed = 0.0
 	current_total = 0.0
 	_started = false
+	_urgent_tried = &""
+	_commit_tried_at = -INF
 	action_changed.emit(action)
 
 
@@ -524,14 +611,27 @@ func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 func choose_action(ctx: WorldContext) -> NpcAction:
 	var now := ctx.total_hours()
 	var scored: Array = []
+	var just_done: Array = []
 	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
 		var mood := MoodRules.action_factor(self, a, ctx, now)
-		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood
+		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood * DayFlavor.action_factor(self, a, ctx)
+		if SleepRules.too_early(self, a, fposmod(now, 24.0)):
+			s = 0.0  # non è ora e non crolla: a letto ci va solo se lo chiama l'agenda
+		var again := RepeatRules.willingness(self, a, now)
+		if again < 1.0 and s > 0.0:
+			just_done.append([s, a])  # appena fatta: per un po' niente (RepeatRules)
+		s *= again
 		var pull := agenda.pull(a.id, now) * mood
+		if MealRules.too_full(self, a):
+			s = 0.0  # è sazio: non si mette a tavola nemmeno se è l'ora
+			pull = 0.0
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
+		if now < awake_until and a.animation == &"dormire":
+			s = 0.0  # l'hanno appena svegliato di soprassalto: per un po' non dorme
+			pull = 0.0
 		var forced := agenda.place_for(a.id, now)
 		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):
 			pull = 0.0  # la porta di quella casa è chiusa: oggi niente
@@ -546,12 +646,34 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 			scored.append([s, a])
 	if top_committed > 0.0:
 		MindPlanning.let_urgent_need_win(self, scored, top_committed, now)
+	else:
+		# anche senza impegni: chi non ne può più molla il lavoro o lo svago e ci pensa
+		var lowest := lowest_need()
+		if lowest != null and lowest.value < URGENT_NEED:
+			var best_free: float = scored.reduce(func(high: float, x: Array) -> float: return maxf(high, x[0]), 0.0)
+			MindPlanning.let_urgent_need_win(self, scored, best_free, now)
+	if home_place != &"" and MoodRules.has(self, MoodRules.TERRIFIED, now):
+		if _hide == null or _hide.target_place != home_place:
+			_hide = MoodRules.hide_action(home_place)
+		last_scores[_hide.id] = MoodRules.HIDE_SCORE
+		scored.append([MoodRules.HIDE_SCORE, _hide])
+	# guidato da fuori (MindPilot): la decisione arrivata vince su punteggi e agenda; chi
+	# è terrorizzato non la ascolta. Senza decisione sceglie la mente, e intanto la chiede.
+	if pilot != null and pilot.active and not MoodRules.has(self, MoodRules.TERRIFIED, now):
+		var piloted := pilot.take(self, ctx)
+		if piloted != null:
+			return piloted
+	if scored.is_empty():
+		scored = just_done  # non c'è proprio altro da fare: allora la rifà
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	var best: float = scored[0][0]
 	if agenda.is_committed((scored[0][1] as NpcAction).id, now):
 		return scored[0][1]  # un impegno che vince non si tira a sorte
+	var pressing := lowest_need()
+	if pressing != null and pressing.value < URGENT_NEED and really_satisfies(scored[0][1], pressing.id):
+		return scored[0][1]  # e nemmeno quello che risolve un bisogno urgente
 	var top := scored.slice(0, 3).filter(func(x: Array) -> bool: return x[0] >= best * PICK_WITHIN)
 	return _weighted_pick(top, ctx.rng)
 

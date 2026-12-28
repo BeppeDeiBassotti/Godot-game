@@ -210,3 +210,150 @@ func test_a_forced_cell_lock_gets_repaired() -> void:
 	locks.repair(Justice.CELL_LOCK)
 	assert_true(locks.set_locked(Justice.CELL_LOCK, true), "aggiustata sì")
 	assert_false(locks.is_broken(Justice.CELL_LOCK))
+
+
+## Un contesto di dialogo con il libro della legge (come WorldState.make_context).
+func _hearing_ctx(book: LawBook, cop: NpcMind, seen: bool, arrest: bool) -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.day = 3
+	ctx.hour = 17.0
+	ctx.items = ItemRegistry.new()
+	ctx.player = AgentState.create(P)
+	ctx.places[&"piazza"] = PlaceInfo.new()
+	ctx.player_place = &"piazza"
+	ctx.npc_places[cop.npc_id] = &"piazza"
+	ctx.law = book
+	book.hearing = {"officer": cop.npc_id, "culprit": P, "fatto": "hai fatto male a Ginevra", "seen": seen, "arrest": arrest, "asked": false, "outcome": "", "said": ""}
+	return ctx
+
+
+func _law_move(s: DialogueSession, move: int) -> DialogueOption:
+	for o in s.options():
+		if o.kind == DialogueOption.Kind.LAW and o.move == move:
+			return o
+	return null
+
+
+## Prima della multa o della cella l'appuntato contesta il fatto e lascia rispondere: solo
+## le righe del colloquio, finché non si risponde; l'esito resta scritto per il suo corpo (NpcLaw).
+func test_the_officer_hears_the_player_first() -> void:
+	var cop := _cop()
+	var book := LawBook.new()
+	book.start_pursuit(P, 16.9)
+	assert_true(book.needs_hearing(P))
+	var ctx := _hearing_ctx(book, cop, false, false)
+	var base: PhraseBook = load("res://data/dialogue/base_phrases.tres")
+	var menu: DialogueMenu = load("res://data/dialogue/scelte_base.tres")
+	var s := DialogueSession.start(cop, ctx, [base], menu, ctx.rng, {})
+	assert_true(s.npc_line.contains("Ginevra"), "contesta il fatto: %s" % s.npc_line)
+	assert_true(bool(book.hearing["asked"]))
+	var opts := s.options()
+	assert_eq(opts.size(), 4, "accettare, farsi perquisire, minacciare, rifiutarsi (senza posti né persone da nominare)")
+	assert_true(opts.all(func(o: DialogueOption) -> bool: return o.kind == DialogueOption.Kind.LAW))
+	s.choose_option(_law_move(s, LawTalk.Move.REFUSE), ctx, ctx.rng)
+	assert_eq(book.hearing["outcome"], LawTalk.REFUSED)
+	assert_true(s.over)
+	book.close_hearing(17.0)
+	assert_false(book.needs_hearing(P), "per lo stesso inseguimento un colloquio solo")
+	assert_true(book.hearing.is_empty())
+	book.start_pursuit(P, 30.0)
+	assert_true(book.needs_hearing(P), "un inseguimento nuovo, un colloquio nuovo")
+
+
+func _open_talk(ctx: WorldContext, cop: NpcMind) -> DialogueSession:
+	return DialogueSession.start(cop, ctx, [load("res://data/dialogue/base_phrases.tres")], load("res://data/dialogue/scelte_base.tres"), ctx.rng, {})
+
+
+func _moves(s: DialogueSession) -> Array:
+	return s.options().map(func(o: DialogueOption) -> int: return o.move)
+
+
+const LAST_WORD := [LawTalk.Move.SURRENDER, LawTalk.Move.FLEE, LawTalk.Move.FIGHT]
+
+
+## Regola dell'utente del 24/12/2026: quando l'appuntato vuole arrestarlo e non c'è più
+## niente da dire, il colloquio finisce sempre con la scelta: farsi arrestare oppure no.
+func test_an_arrest_always_ends_with_the_last_word() -> void:
+	var outcomes := {LawTalk.Move.SURRENDER: LawTalk.ACCEPTED, LawTalk.Move.FLEE: LawTalk.REFUSED, LawTalk.Move.FIGHT: LawTalk.RESISTED}
+	for last: int in outcomes:
+		var cop := _cop()
+		var book := LawBook.new()
+		var ctx := _hearing_ctx(book, cop, true, true)
+		book.hearing["proven"] = true
+		var s := _open_talk(ctx, cop)
+		s.choose_option(_law_move(s, LawTalk.Move.ACCEPT), ctx, ctx.rng)
+		assert_false(s.over, "non si chiude da solo")
+		assert_eq(String(book.hearing["outcome"]), "", "l'appuntato aspetta la scelta")
+		assert_eq(_moves(s), LAST_WORD)
+		s.choose_option(_law_move(s, last), ctx, ctx.rng)
+		assert_true(s.over)
+		assert_eq(book.hearing["outcome"], outcomes[last])
+		assert_eq(book.hearing["verdict"], LawTalk.ACCEPTED, "quello che ha ammesso resta")
+
+
+## Ogni strada che porta in cella passa dall'ultima parola: rifiutarsi, una difesa che non
+## regge, una bugia; chi ha già mentito ci arriva subito.
+func test_every_road_to_the_cell_reaches_the_last_word() -> void:
+	for move: int in [LawTalk.Move.REFUSE, LawTalk.Move.SELF_DEFENSE, LawTalk.Move.THREATEN]:
+		var cop := _cop()
+		cop.personality.courage = 100.0
+		cop.relationship_with(P).trust = -100.0
+		var book := LawBook.new()
+		var ctx := _hearing_ctx(book, cop, true, true)
+		book.hearing.merge({"proven": true, "verb": Assault.VERB_HIT, "victim": &"rosa", "hour": 16.0})
+		var s := _open_talk(ctx, cop)
+		s.choose_option(_law_move(s, move), ctx, ctx.rng)
+		if String(book.hearing["outcome"]) == LawTalk.EXCUSED:
+			continue  # quel giorno gli ha creduto: niente arresto
+		assert_eq(_moves(s), LAST_WORD, "mossa %d" % move)
+	var cop_again := _cop()
+	var lied := LawBook.new()
+	var ctx_again := _hearing_ctx(lied, cop_again, false, true)
+	lied.hearing["liar"] = true
+	assert_eq(_moves(_open_talk(ctx_again, cop_again)), LAST_WORD, "a chi ha già mentito non resta altro")
+
+
+## Dove non c'è un arresto non c'è l'ultima parola: senza prove finisce in diffida, una
+## multa si paga, in cella ci si è già. Chi la multa non può pagarla invece ci va.
+func test_no_last_word_without_an_arrest() -> void:
+	var player := AgentState.create(P)
+	player.money = 30
+	var arrest := {"arrest": true, "proven": false}
+	assert_false(LawTalk.will_arrest(arrest, LawTalk.NOT_BELIEVED, player), "senza prove: diffida")
+	assert_true(LawTalk.will_arrest(arrest, LawTalk.ACCEPTED, player), "se confessa sì")
+	assert_true(LawTalk.will_arrest(arrest, LawTalk.LIED, player), "colto a mentire sì")
+	assert_false(LawTalk.will_arrest({"arrest": true, "proven": true, "in_cell": true}, LawTalk.LIED, player))
+	assert_false(LawTalk.will_arrest({"arrest": false, "fine": 25}, LawTalk.ACCEPTED, player), "la paga")
+	assert_true(LawTalk.will_arrest({"arrest": false, "fine": 25}, LawTalk.LIED, player), "cresciuta non la paga più")
+	assert_true(LawTalk.will_arrest({"arrest": false, "fine": 50}, LawTalk.ACCEPTED, player), "non ha i soldi")
+
+
+## Spiegarsi riesce più facilmente se l'appuntato l'ha solo sentito dire, quasi mai se
+## l'ha visto lui o se è una cosa da cella.
+func test_explaining_is_easier_against_hearsay() -> void:
+	var cop := _cop()
+	var s := DialogueSession.new()
+	s.mind = cop
+	s.law_ask = {"seen": false, "arrest": false}
+	var hearsay := LawTalk.explain_chance(s)
+	s.law_ask = {"seen": true, "arrest": false}
+	var seen := LawTalk.explain_chance(s)
+	s.law_ask = {"seen": false, "arrest": true}
+	var grave := LawTalk.explain_chance(s)
+	assert_true(hearsay > grave and grave > seen, "sentito dire %.2f, grave %.2f, visto %.2f" % [hearsay, grave, seen])
+	assert_true(hearsay >= 0.4, "contro un sentito dire c'è una possibilità vera: %.2f" % hearsay)
+
+
+## Una cosa sentita ore dopo tiene l'ora del fatto e anche quella in cui la si è saputa.
+func test_a_heard_fact_keeps_when_it_was_heard() -> void:
+	var cop := _cop()
+	var gigi := NpcMind.from_definition(load("res://data/npcs/gigi.tres"))
+	var m := _knows(gigi, &"hurt_animal", &"ottavio", 10.25)
+	var told := m.retold(&"gigi", 0.0, seeded_rng(), 16.6)
+	cop.memory.add(told)
+	var own := cop.memory.find_by_key(m.key())
+	assert_eq(own.game_time, 10.25, "il fatto è delle 10:15")
+	assert_eq(own.learned(), 16.6, "saputo alle 16:40")
+	assert_eq(m.learned(), 10.25, "chi c'era l'ha saputo sul momento")
+	assert_eq(Memory.from_dict(own.to_dict()).learned_time, 16.6, "si salva")

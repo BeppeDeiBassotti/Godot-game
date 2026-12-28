@@ -146,3 +146,27 @@ func test_no_one_keeps_beating_someone_who_is_down() -> void:
 	Assault.on_down(giulia, &"giulia")
 	assert_eq(ottavio.hostility_toward(&"giulia"), Hostility.Level.HOSTILE, "chi l'ha messa a terra smette di menare")
 	assert_eq(giulia.hostility_toward(&"ottavio"), Hostility.Level.ATTACKING, "chi è a terra non cambia idea su chi l'ha picchiato")
+
+
+func test_a_hit_spoils_the_mood() -> void:
+	var ernesto := _mind(&"ernesto")
+	ernesto.satisfaction = 70.0
+	Assault.mood_after_hit(ernesto, Hostility.Level.ATTACKING, 10.0)
+	assert_eq(MoodRules.state(ernesto, 10.5), MoodRules.ANGRY, "chi risponde è arrabbiato")
+	assert_true(ernesto.satisfaction < 55.0, "l'umore cala subito (%.0f)" % ernesto.satisfaction)
+	assert_eq(MoodRules.word(ernesto, 10.5), "arrabbiato")
+	var rosa := _mind(&"rosa")
+	Assault.mood_after_hit(rosa, Hostility.Level.FLEEING, 10.0)
+	assert_eq(MoodRules.state(rosa, 11.0), MoodRules.SHAKEN, "chi scappa resta scosso")
+	assert_eq(MoodRules.state(rosa, 10.0 + Assault.SHAKEN_HOURS + 0.1), &"" if rosa.satisfaction >= MoodRules.ANGRY_BELOW else MoodRules.ANGRY, "poi passa")
+
+
+func test_who_fled_lets_you_come_near_slowly_after_a_while() -> void:
+	var rel := Relationship.new()
+	rel.hostility = Hostility.Level.FLEEING
+	rel.hostility_hours_left = Hostility.DURATION_HOURS[Hostility.Level.FLEEING]
+	assert_true(Assault.keeps_fleeing(rel, false, false), "appena colpito scappa sempre")
+	rel.hostility_hours_left -= 0.5
+	assert_false(Assault.keeps_fleeing(rel, false, false), "dopo, se vieni piano a mani vuote, ti lascia parlare")
+	assert_true(Assault.keeps_fleeing(rel, true, false), "con un'arma in mano no")
+	assert_true(Assault.keeps_fleeing(rel, false, true), "di corsa no")

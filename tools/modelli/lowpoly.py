@@ -17,43 +17,43 @@ from pathlib import Path
 # L'ordine conta: la posizione nella lista è la casella nella palette.
 PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	# pietre
-	("pietra_chiara", (168, 166, 158)),
-	("pietra", (122, 124, 124)),
-	("pietra_scura", (82, 86, 90)),
-	("piode", (96, 104, 116)),
-	("piode_scura", (64, 70, 80)),
-	("cotto", (150, 92, 70)),
+	("pietra_chiara", (200, 188, 166)),
+	("pietra", (156, 146, 130)),
+	("pietra_scura", (110, 102, 92)),
+	("piode", (98, 96, 106)),
+	("piode_scura", (72, 68, 78)),
+	("cotto", (198, 104, 66)),
 	("terra", (92, 70, 52)),
-	("ghiaia", (140, 136, 126)),
+	("ghiaia", (170, 160, 144)),
 	# legni
-	("legno_chiaro", (176, 132, 88)),
-	("legno", (128, 86, 54)),
-	("legno_scuro", (78, 52, 36)),
-	("legno_vecchio", (110, 102, 92)),
+	("legno_chiaro", (208, 150, 88)),
+	("legno", (160, 98, 52)),
+	("legno_scuro", (108, 66, 38)),
+	("legno_vecchio", (146, 124, 100)),
 	("ceppi", (196, 160, 112)),
-	("trave", (60, 42, 30)),
-	("paglia", (196, 170, 102)),
+	("trave", (88, 54, 32)),
+	("paglia", (222, 190, 104)),
 	("fieno", (160, 150, 84)),
 	# intonaci e colori
-	("intonaco_bianco", (222, 218, 206)),
-	("intonaco_rosa", (214, 160, 150)),
-	("intonaco_ocra", (214, 178, 108)),
-	("intonaco_sporco", (170, 162, 146)),
-	("verde_scuri", (52, 96, 74)),
-	("rosso_scuri", (138, 52, 44)),
-	("azzurro", (92, 140, 170)),
+	("intonaco_bianco", (242, 232, 208)),
+	("intonaco_rosa", (238, 172, 150)),
+	("intonaco_ocra", (240, 194, 104)),
+	("intonaco_sporco", (212, 196, 164)),
+	("verde_scuri", (56, 128, 88)),
+	("rosso_scuri", (180, 60, 46)),
+	("azzurro", (92, 164, 206)),
 	("giallo", (226, 186, 70)),
 	# natura
 	("erba", (78, 108, 72)),
 	("erba_scura", (52, 80, 60)),
 	("edera", (44, 92, 52)),
-	("geranio", (204, 44, 52)),
+	("geranio", (232, 52, 62)),
 	("acqua", (64, 110, 128)),
 	("neve", (236, 240, 244)),
 	("cielo_notte", (30, 36, 52)),
 	("muschio", (96, 112, 62)),
 	# metalli e varie
-	("ferro", (44, 46, 50)),
+	("ferro", (54, 54, 60)),
 	("rame", (166, 96, 60)),
 	("rame_verde", (88, 150, 128)),
 	("nero", (20, 20, 22)),
@@ -116,6 +116,82 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("castagno_chiaro", (146, 142, 66)),
 	("quercia_chiara", (150, 128, 58)),
 	("pioppo_chiaro", (222, 200, 90)),
+	# il vestito delle case (vestito_casa.py): più toni caldi per ogni materiale
+	("muro_a", (166, 156, 140)),
+	("muro_b", (142, 134, 124)),
+	("muro_c", (188, 174, 148)),
+	("muro_d", (122, 118, 116)),
+	("muro_e", (168, 144, 114)),
+	("malta", (84, 76, 68)),
+	("concio_a", (202, 192, 172)),
+	("concio_b", (186, 174, 154)),
+	("concio_c", (214, 202, 178)),
+	("losa_a", (104, 106, 114)),
+	("losa_b", (88, 92, 102)),
+	("losa_c", (126, 124, 124)),
+	("losa_d", (116, 106, 98)),
+	("losa_e", (74, 78, 90)),
+	("losa_muschio", (112, 122, 70)),
+	("asse_miele_a", (182, 116, 64)),
+	("asse_miele_b", (160, 96, 50)),
+	("asse_miele_c", (200, 136, 80)),
+	("asse_scura_a", (104, 64, 40)),
+	("asse_scura_b", (90, 54, 36)),
+	("asse_scura_c", (124, 78, 48)),
+	("asse_grigia_a", (150, 136, 116)),
+	("asse_grigia_b", (130, 116, 98)),
+	("asse_grigia_c", (168, 154, 132)),
+	("asse_testa", (214, 166, 106)),
+	("calce_crema", (242, 228, 198)),
+	("calce_rosa", (230, 162, 134)),
+	("calce_ocra", (236, 186, 100)),
+	("calce_grigia", (206, 196, 174)),
+	("scuro_verde", (54, 124, 84)),
+	("scuro_rosso", (178, 62, 46)),
+	("scuro_azzurro", (78, 146, 178)),
+	("geranio_foglia", (84, 134, 56)),
+	("geranio_rosa", (236, 112, 128)),
+	("ferro_caldo", (52, 48, 50)),
+	("fuliggine", (38, 34, 34)),
+	("malta_chiara", (150, 138, 120)),
+	("cotto_a", (190, 104, 72)),
+	("cotto_b", (170, 90, 62)),
+	("cotto_c", (206, 122, 86)),
+	# strade, sentieri e piazza (strade.py): tinta sempre sotto 0,11, o lo shader del
+	# terreno la prende per erba
+	("strada_a", (166, 148, 122)),
+	("strada_b", (153, 134, 108)),
+	("strada_c", (134, 114, 90)),
+	("sentiero_a", (144, 118, 90)),
+	("sentiero_b", (130, 104, 78)),
+	("sentiero_c", (114, 90, 68)),
+	("lastra_a", (196, 182, 162)),
+	("lastra_b", (178, 166, 150)),
+	("lastra_c", (160, 152, 142)),
+	("lastra_d", (140, 134, 130)),
+	("sabbia_piazza", (138, 118, 94)),
+	("piastrella_bianca_a", (244, 242, 236)),
+	("piastrella_bianca_b", (232, 234, 232)),
+	("piastrella_azzurra_a", (166, 208, 222)),
+	("piastrella_azzurra_b", (152, 197, 214)),
+	("piastrella_blu_a", (58, 104, 164)),
+	("piastrella_blu_b", (50, 93, 150)),
+	# torrente (fiume.py): tinte sotto 0,11 o quasi grigie, o lo shader del terreno le fa verdi
+	("greto_a", (186, 176, 162)),
+	("greto_b", (168, 158, 146)),
+	("greto_c", (200, 188, 170)),
+	("fondo_a", (132, 122, 108)),
+	("fondo_b", (116, 108, 98)),
+	("masso_a", (150, 150, 154)),
+	("masso_b", (130, 132, 140)),
+	("masso_c", (168, 164, 160)),
+	# suolo.py: i verdi del prato attorno al paese e la terra nuda (sotto 0,12 di tinta: resta marrone)
+	("suolo_a", (88, 116, 70)),
+	("suolo_b", (68, 98, 64)),
+	("suolo_c", (104, 120, 70)),
+	("suolo_secco", (110, 106, 72)),
+	("zolla_a", (122, 106, 84)),
+	("zolla_b", (108, 92, 73)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).
@@ -256,6 +332,11 @@ class Mesh:
 
 	def __init__(self) -> None:
 		self.faces: list[tuple[list, str]] = []
+		# colore di ogni vertice, faccia per faccia (facoltativo): moltiplica la palette
+		self.colori: list | None = None
+		# una pelle sola, come il terreno: nessuna faccia sta sopra un'altra, quindi save_glb
+		# salta la ricerca delle facce complanari (che su un prato piano dura minuti)
+		self.pelle = False
 
 	def face(self, pts, color) -> None:
 		n = newell(pts)
@@ -386,6 +467,16 @@ class GlbWriter:
 		self.bin.extend(data)
 		return len(self.views) - 1
 
+	def colori(self, values) -> int:
+		"""Colori dei vertici in RGBA a 8 bit, come li tiene Godot: un quarto dello spazio
+		dei float. L'alfa sempre piena serve solo ad allineare a 4 byte."""
+		data = bytearray()
+		for v in values:
+			data += bytes(min(255, max(0, round(c * 255))) for c in v) + b"\xff"
+		view = self._push(bytes(data), 34962)
+		self.accessors.append({"bufferView": view, "componentType": 5121, "normalized": True, "count": len(values), "type": "VEC4"})
+		return len(self.accessors) - 1
+
 	def accessor(self, values, kind: str) -> int:
 		if kind == "SCALAR":
 			data = struct.pack(f"<{len(values)}I", *values)
@@ -404,7 +495,7 @@ class GlbWriter:
 		return len(self.accessors) - 1
 
 
-def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) -> dict:
+def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, colori=None, decimali: int | None = None) -> dict:
 	pos, nrm, uv, idx = [], [], [], []
 	for pts, name in faces:
 		n = newell(pts)
@@ -416,9 +507,18 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) ->
 			uv.append(t)
 		for i in range(1, len(pts) - 1):
 			idx += [base, base + i, base + i + 1]
+	if decimali is not None:
+		pos = [tuple(round(c, decimali) for c in p) for p in pos]
+		nrm = [tuple(round(c, decimali) for c in n) for n in nrm]
+	if colori is not None:
+		# le case pesano: al decimo di millimetro non si vede, e il file si comprime molto meglio
+		pos = [tuple(round(c, 4) for c in p) for p in pos]
+		nrm = [tuple(round(c, 4) for c in n) for n in nrm]
 	attrs = {"POSITION": writer.accessor(pos, "VEC3"), "NORMAL": writer.accessor(nrm, "VEC3")}
 	if with_uv:
 		attrs["TEXCOORD_0"] = writer.accessor(uv, "VEC2")
+	if colori is not None:
+		attrs["COLOR_0"] = writer.colori([c for fila in colori for c in fila])
 	prim = {"attributes": attrs, "indices": writer.accessor(idx, "SCALAR")}
 	if material is not None:
 		prim["material"] = material
@@ -476,6 +576,60 @@ def _fix_coplanar_pass(faces: list, tol: float, gap: float) -> tuple:
 	return out, len(shift)
 
 
+def taglia_coplanari(faces: list, tol: float = 1e-4) -> list:
+	"""Come fix_coplanar() toglie lo sfarfallio, ma senza muovere niente: dove due facce
+	rivolte dallo stesso lato stanno sullo stesso piano e si coprono, la più grande viene
+	ritagliata attorno alla più piccola. È la via per gli oggetti che si guardano da vicino
+	(armi in mano): lì una faccia spostata di 5 mm è una lastra che vola accanto al pezzo."""
+	info = []
+	for i, (pts, c) in enumerate(faces):
+		n = newell(pts)
+		if n != (0.0, 0.0, 0.0) and c != GLASS:
+			info.append((i, n, dot(n, pts[0]), _area(pts, n)))
+	pezzi = {i: [f[0]] for i, f in enumerate(faces)}
+	for a in range(len(info)):
+		for b in range(a + 1, len(info)):
+			fa, fb = info[a], info[b]
+			if abs(fa[2] - fb[2]) > tol or dot(fa[1], fb[1]) < 0.99999:
+				continue
+			if not _overlap_2d(faces[fa[0]][0], faces[fb[0]][0], fa[1], 5e-5):
+				continue
+			# a parità di misura vince il pezzo aggiunto dopo (il dettaglio sopra la base)
+			small, big = (fa, fb) if fa[3] < fb[3] - 1e-10 else (fb, fa)
+			taglio = faces[small[0]][0]
+			pezzi[big[0]] = [q for p in pezzi[big[0]] for q in _sottrai(p, taglio, small[1])]
+	return [(p, c) for i, (_pts, c) in enumerate(faces) for p in pezzi[i]]
+
+
+def _sottrai(poly: list, taglio: list, n) -> list:
+	"""Il poligono convesso `poly` senza la parte coperta da `taglio` (convesso, stesso piano,
+	normale n): da zero a tanti pezzi convessi quanti sono i lati di `taglio`."""
+	fuori, resto = [], list(poly)
+	for i, a in enumerate(taglio):
+		b = taglio[(i + 1) % len(taglio)]
+		verso = norm(cross(sub(b, a), n))  # punta fuori dal taglio
+		if verso == (0.0, 0.0, 0.0):
+			continue
+		dentro, esterno = [], []
+		for k, p in enumerate(resto):
+			q = resto[(k + 1) % len(resto)]
+			dp, dq = dot(sub(p, a), verso), dot(sub(q, a), verso)
+			if dp >= -1e-7:
+				esterno.append(p)
+			if dp <= 1e-7:
+				dentro.append(p)
+			if (dp > 1e-7 and dq < -1e-7) or (dp < -1e-7 and dq > 1e-7):
+				x = add(p, mul(sub(q, p), dp / (dp - dq)))
+				esterno.append(x)
+				dentro.append(x)
+		if len(esterno) >= 3 and _area(esterno, n) > 1e-10:
+			fuori.append(esterno)
+		if len(dentro) < 3 or _area(dentro, n) <= 1e-10:
+			return fuori if len(fuori) else []
+		resto = dentro
+	return fuori
+
+
 def _area(pts, n) -> float:
 	"""Area di un poligono piano con normale (unitaria) n."""
 	acc = (0.0, 0.0, 0.0)
@@ -484,8 +638,8 @@ def _area(pts, n) -> float:
 	return abs(dot(acc, n)) / 2.0
 
 
-def _overlap_2d(pa, pb, n) -> bool:
-	"""Le due facce (sullo stesso piano, normale n) si coprono per più di 2 mm?
+def _overlap_2d(pa, pb, n, minimo: float = 0.002) -> bool:
+	"""Le due facce (sullo stesso piano, normale n) si coprono per più di `minimo` metri?
 	Assi separatori sui lati dei due poligoni (convessi): due triangoli dello stesso
 	quadrato si toccano solo sul lato comune e non contano."""
 	ax = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
@@ -493,9 +647,9 @@ def _overlap_2d(pa, pb, n) -> bool:
 	v = cross(n, u)
 	a2 = [(dot(p, u), dot(p, v)) for p in pa]
 	b2 = [(dot(p, u), dot(p, v)) for p in pb]
-	if min(max(p[0] for p in a2), max(p[0] for p in b2)) - max(min(p[0] for p in a2), min(p[0] for p in b2)) <= 0.002:
+	if min(max(p[0] for p in a2), max(p[0] for p in b2)) - max(min(p[0] for p in a2), min(p[0] for p in b2)) <= minimo:
 		return False
-	if min(max(p[1] for p in a2), max(p[1] for p in b2)) - max(min(p[1] for p in a2), min(p[1] for p in b2)) <= 0.002:
+	if min(max(p[1] for p in a2), max(p[1] for p in b2)) - max(min(p[1] for p in a2), min(p[1] for p in b2)) <= minimo:
 		return False
 	for poly in (a2, b2):
 		for k in range(len(poly)):
@@ -508,15 +662,18 @@ def _overlap_2d(pa, pb, n) -> bool:
 			ex, ey = ex / le, ey / le
 			pa_ = [x * ex + y * ey for x, y in a2]
 			pb_ = [x * ex + y * ey for x, y in b2]
-			if min(max(pa_), max(pb_)) - max(min(pa_), min(pb_)) <= 0.002:
+			if min(max(pa_), max(pb_)) - max(min(pa_), min(pb_)) <= minimo:
 				return False
 	return True
 
 
-def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png") -> None:
+def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png", a_filo: bool = False) -> None:
 	"""nodes: (nome nodo, mesh, è_visibile[, posizione]). I nodi non visibili sono collisioni.
 	La posizione facoltativa (x, y, z) sposta il nodo: la mesh resta attorno alla sua
 	origine, che diventa il perno (serve per girare testa e braccia da codice).
+
+	`a_filo`: le facce sullo stesso piano si ritagliano invece di spostarsi in fuori
+	(taglia_coplanari); per tutto quello che si tiene in mano.
 
 	Godot riconosce il suffisso "-colonly" nel nome e crea un corpo statico
 	con la forma della mesh, senza disegnarla.
@@ -528,8 +685,12 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		if not mesh.faces:
 			continue
 		prims = []
-		if visible:
-			faces = fix_coplanar(mesh.faces)
+		if visible and mesh.colori is not None:
+			prims.append(_primitive(w, mesh.faces, 2, True, mesh.colori))
+		elif visible and mesh.pelle:
+			prims.append(_primitive(w, mesh.faces, 0, True, None, 3))
+		elif visible:
+			faces = taglia_coplanari(mesh.faces) if a_filo else fix_coplanar(mesh.faces)
 			solid = [f for f in faces if f[1] != GLASS]
 			glass = [f for f in faces if f[1] == GLASS]
 			if solid:
@@ -560,6 +721,10 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 				"doubleSided": True,
 				"pbrMetallicRoughness": {"baseColorFactor": [0.62, 0.74, 0.82, 0.3], "metallicFactor": 0.0, "roughnessFactor": 0.15},
 			},
+			{
+				"name": "palette_ombre",
+				"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 1.0},
+			},
 		],
 		"textures": [{"sampler": 0, "source": 0}],
 		"samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],
@@ -568,6 +733,8 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		"bufferViews": w.views,
 		"buffers": [{"byteLength": len(w.bin)}],
 	}
+	if not any(entry[1].colori is not None for entry in nodes):
+		gltf["materials"].pop()  # il materiale con le ombre nei vertici ce l'hanno solo le case
 	while len(w.bin) % 4:
 		w.bin.append(0)
 	js = json.dumps(gltf, separators=(",", ":")).encode()

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_46m3t"]
+
+[resource]
+script = ExtResource("1_46m3t")
+id = &"capo_pantaloni_del_pigiama_beige_4"
+display_name = "Pantaloni del pigiama beige"
+description = "Si porta sulle gambe. Clic destro nell'inventario: Indossa."
+weight = 0.6
+volume = 3.0
+scene_path = "res://world/items/capo.tscn"
+tags = Array[StringName]([&"vestito"])
+wear_slot = &"gambe"
+wear_color = Color(0.6768, 0.658, 0.7708, 1)
+wear_accent = Color(0.72, 0.7, 0.82, 1)

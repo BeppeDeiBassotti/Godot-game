@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bicicletta"
+display_name = "Bicicletta"
+description = "Una bicicletta da donna col cestino. In salita si spinge."
+weight = 14.0
+volume = 200.0
+scene_path = "res://assets/oggetti/bicicletta.tscn"
+tags = Array[StringName]([&"mobile"])
+carry = &"ingombrante"

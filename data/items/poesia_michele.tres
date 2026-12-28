@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"poesia_michele"
+display_name = "Poesia di Michele"
+description = "A matita, piccola e diritta: \"Sei arrivato con la corriera delle sei / che non porta mai nessuno. / La zia aveva le tende gialle. / Le hai lasciate. / Hai fatto bene.\""
+weight = 0.05
+volume = 0.35
+scene_path = "res://assets/oggetti/poesia_michele.tscn"
+tags = Array[StringName]([&"ricordo", &"carta"])

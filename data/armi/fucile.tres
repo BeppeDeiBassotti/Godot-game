@@ -11,6 +11,7 @@ fire_interval = 0.35
 impulse = 3.0
 head_factor = 1.5
 noise_radius = 90.0
+two_handed = true
 magazine_size = 2
 reload_time = 2.2
 pellets = 9

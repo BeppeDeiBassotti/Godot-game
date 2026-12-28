@@ -97,3 +97,9 @@ func test_calendar_fallback() -> void:
 	assert_eq(NatureCalendar.month_for_day(1), NatureCalendar.START_MONTH)
 	assert_eq(NatureCalendar.month_for_day(1 + NatureCalendar.DAYS_PER_MONTH), NatureCalendar.START_MONTH % 12 + 1)
 	assert_eq(NatureCalendar.month_name(10), "ottobre")
+
+
+func test_month_follows_the_game_calendar() -> void:
+	# il gioco comincia il 1 ottobre: funghi e fiori devono seguire ottobre, non settembre
+	var time := GameTime.new()
+	assert_eq(NatureCalendar.month_name(NatureCalendar.month_of(time)), GameTime.MONTHS[time.month()])

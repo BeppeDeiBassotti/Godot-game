@@ -12,7 +12,7 @@ extends RefCounted
 ## caricatore deve usare d.get("campo", predefinito).
 
 ## Versione della forma del file: sale di 1 quando cambia (vedi migrate()).
-const FORMAT := 2
+const FORMAT := 3
 
 ## id -> {save: Callable, load: Callable, order: int}
 var _sections: Dictionary = {}
@@ -68,6 +68,8 @@ func apply(data: Dictionary) -> String:
 static func migrate(data: Dictionary) -> Dictionary:
 	if int(data.get("format", 0)) <= 1:
 		data = _from_1_to_2(data)
+	if int(data.get("format", 0)) == 2:
+		data = _from_2_to_3(data)
 	return data
 
 
@@ -82,4 +84,15 @@ static func _from_1_to_2(data: Dictionary) -> Dictionary:
 			if minds[id] is Dictionary:
 				(minds[id] as Dictionary).erase("secrets")
 	data["format"] = 2
+	return data
+
+
+## Formato 3 (paese ridisposto, 23/12/2026): le case hanno cambiato posto, quindi le
+## posizioni salvate non valgono più. Corpi e oggetti per terra restano dove li mette la
+## scena nuova; tutto il resto (ricordi, rapporti, soldi, zaino, contenitori) si tiene.
+static func _from_2_to_3(data: Dictionary) -> Dictionary:
+	var sections: Dictionary = data.get("sections", {})
+	sections.erase("corpi")
+	sections.erase("oggetti_a_terra")
+	data["format"] = 3
 	return data

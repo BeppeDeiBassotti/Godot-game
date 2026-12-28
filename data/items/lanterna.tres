@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"lanterna"
+display_name = "Lanterna a olio"
+description = "Una lanterna a olio col vetro affumicato. Tienila in mano e fa una luce calda e ferma."
+weight = 0.8
+volume = 2.7
+scene_path = "res://assets/oggetti/lanterna.tscn"
+tags = Array[StringName]([&"attrezzo", &"lanterna"])

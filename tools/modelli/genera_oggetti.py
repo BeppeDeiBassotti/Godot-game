@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, add, by_normal, dot, mul, newell, save_glb, sub, write_palette  # noqa: E402
+from lowpoly import Mesh, add, by_normal, cross, dot, mul, newell, save_glb, sub, write_palette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / "assets" / "modelli" / "oggetti"
@@ -221,6 +221,23 @@ def sigaretta() -> Mesh:
 	cil_z(m, (0, 0, 0), 0.0045, -0.03, 0.035, "bianco", 6)
 	cil_z(m, (0, 0, 0), 0.0046, 0.035, 0.05, "zucca", 6)  # il filtro
 	cil_z(m, (0, 0, 0), 0.0044, -0.034, -0.03, "grigio_satana", 6)  # la cenere
+	return m
+
+
+def bende() -> Mesh:
+	"""Un rotolo di bende di garza, bianco."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.026, -0.03, 0.03, "bianco", 10)
+	return m
+
+
+def stecca() -> Mesh:
+	"""Due assicelle di legno tenute insieme da due fasce: per tenere ferma una gamba rotta."""
+	m = Mesh()
+	m.box((-0.035, -0.008, -0.18), (-0.008, 0.008, 0.18), "legno_chiaro")
+	m.box((0.008, -0.008, -0.18), (0.035, 0.008, 0.18), "legno_chiaro")
+	m.box((-0.04, -0.012, -0.12), (0.04, 0.012, -0.09), "bianco")  # le fasce, un blocco solo per parte
+	m.box((-0.04, -0.012, 0.09), (0.04, 0.012, 0.12), "bianco")
 	return m
 
 
@@ -567,250 +584,276 @@ def prof_x(m: Mesh, pts, x0: float, x1: float, color) -> None:
 	m.extrude([(x0, y, z) for z, y in pts], (x1 - x0, 0, 0), color)
 
 
-def loft(m: Mesh, a, b, color) -> None:
-	"""Scatola rastremata tra due rettangoli (xmin, xmax, ymin, ymax, z): chiusa, facce piane."""
-	def corners(r):
-		x0, x1, y0, y1, z = r
-		return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
-	pa, pb = corners(a), corners(b)
-	c = tuple(sum(p[i] for p in pa + pb) / 8 for i in range(3))
-	quads = [pa, pb] + [[pa[i], pa[(i + 1) % 4], pb[(i + 1) % 4], pb[i]] for i in range(4)]
-	for q in quads:
-		mid = tuple(sum(p[i] for p in q) / len(q) for i in range(3))
-		if dot(newell(q), sub(mid, c)) < 0:
-			q = list(reversed(q))
-		m.face(q, color)
+# Regola dell'utente (dicembre 2026): niente lastre, strisce o righe appoggiate sopra i pezzi.
+# Ogni parte di un'arma è UN solido chiuso, con uno spessore vero: si disegna la sagoma
+# intera (anche concava) e la si stende in larghezza, con gli spigoli smussati.
+def _triangoli(pts: list) -> list:
+	"""Divide in triangoli un poligono 2D anche concavo (senso antiorario): indici dei vertici."""
+	def area(a, b, c) -> float:
+		return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+	idx, out = list(range(len(pts))), []
+	while len(idx) > 3:
+		for k in range(len(idx)):
+			i, j, l = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+			a, b, c = pts[i], pts[j], pts[l]
+			if area(a, b, c) <= 1e-12:
+				continue
+			altri = [pts[o] for o in idx if pts[o] not in (a, b, c)]
+			if any(area(a, b, p) >= 0 and area(b, c, p) >= 0 and area(c, a, p) >= 0 for p in altri):
+				continue
+			out.append((i, j, l))
+			idx.pop(k)
+			break
+		else:
+			raise ValueError("sagoma che si incrocia da sola")
+	return out + [tuple(idx)]
+
+
+def _solido(m: Mesh, facce: list, color) -> None:
+	"""Aggiunge un solido chiuso girando le facce verso l'esterno (volume positivo)."""
+	vol = sum(dot(p[0], cross(p[i], p[i + 1])) for p, _c in facce for i in range(1, len(p) - 1))
+	for p, c in facce:
+		m.face(p if vol > 0 else list(reversed(p)), c or color)
+
+
+def sagoma(m: Mesh, pts, w0: float, w1: float, color, smusso: float = 0.0, asse: str = "x") -> None:
+	"""Un solido solo da una sagoma, anche concava. asse "x": pts sono coppie (z, y) viste di
+	fianco e il pezzo va da x = w0 a w1; asse "z": coppie (x, y) viste da dietro, da z = w0 a w1.
+	`smusso` toglie gli spigoli lungo tutto il contorno. Un buco si fa percorrendo il
+	contorno esterno, poi lo stesso lato di ponte avanti e indietro attorno al buco."""
+	pts = [tuple(p) for p in pts]
+	n = len(pts)
+	if sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)) < 0:
+		pts.reverse()
+	dentro = []  # la sagoma rientrata dello smusso
+	for i in range(n):
+		(ax, ay), (bx, by), (cx, cy) = pts[i - 1], pts[i], pts[(i + 1) % n]
+		l1, l2 = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+		n1, n2 = (-(by - ay) / l1, (bx - ax) / l1), (-(cy - by) / l2, (cx - bx) / l2)
+		k = smusso / max(1 + n1[0] * n2[0] + n1[1] * n2[1], 0.35)
+		dentro.append((bx + (n1[0] + n2[0]) * k, by + (n1[1] + n2[1]) * k))
+	def p3(p, w):
+		return (w, p[1], p[0]) if asse == "x" else (p[0], p[1], w)
+	facce = []
+	for tri in _triangoli(dentro):
+		facce.append(([p3(dentro[i], w1) for i in tri], None))
+		facce.append(([p3(dentro[i], w0) for i in reversed(tri)], None))
+	lati = {(pts[i], pts[(i + 1) % n]) for i in range(n)}
+	for i in range(n):
+		j = (i + 1) % n
+		if (pts[j], pts[i]) in lati:
+			continue  # il ponte verso un buco: non è un bordo
+		fasce = [(pts[i], pts[j], w0 + smusso, pts[i], pts[j], w1 - smusso)]
+		if smusso > 0:
+			fasce += [(dentro[i], dentro[j], w0, pts[i], pts[j], w0 + smusso), (pts[i], pts[j], w1 - smusso, dentro[i], dentro[j], w1)]
+		for a, b, wa, c, d, wb in fasce:
+			q = [p3(a, wa), p3(b, wa), p3(d, wb), p3(c, wb)]
+			nq = newell(q)
+			if max(abs(dot(nq, sub(p, q[0]))) for p in q) < 1e-7:
+				facce.append((q, None))
+			else:
+				facce += [(q[:3], None), ([q[0], q[2], q[3]], None)]
+	_solido(m, facce, color)
+
+
+def _con_foro(esterno: list, foro: list) -> list:
+	"""Contorno per sagoma() di un pezzo bucato: esterno antiorario, foro orario, uniti da un
+	ponte tra i loro primi punti."""
+	return esterno + [esterno[0]] + foro + [foro[0]]
+
+
+def nastro(m: Mesh, path, spessore: float, w: float, color, smusso: float = 0.0, x: float = 0.0) -> None:
+	"""Una barretta piegata lungo un percorso (z, y): ponticelli e grilletti in un pezzo solo."""
+	sopra, sotto = [], []
+	for i, (z, y) in enumerate(path):
+		(z0, y0), (z1, y1) = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+		n = math.hypot(z1 - z0, y1 - y0)
+		nz, ny = -(y1 - y0) / n * spessore / 2, (z1 - z0) / n * spessore / 2
+		sopra.append((z + nz, y + ny))
+		sotto.append((z - nz, y - ny))
+	sagoma(m, sopra + sotto[::-1], x - w, x + w, color, smusso)
+
+
+def tornito(m: Mesh, c, profilo, color, sides: int = 10) -> None:
+	"""Un solido tornito attorno all'asse Z (canne, tubi, cannocchiale): profilo = (z, raggio[,
+	colore della fascia che arriva lì]) percorso dal fondo alla bocca; rientrando con il
+	raggio e tornando indietro con z si scava un foro vero. Le facce restano piatte."""
+	def anello(z, r):
+		return [(c[0] + math.cos(math.tau * (i + 0.5) / sides) * r, c[1] + math.sin(math.tau * (i + 0.5) / sides) * r, z) for i in range(sides)]
+	facce = []
+	fasce = [(*p, None)[:3] for p in profilo]
+	prima = anello(*fasce[0][:2])
+	facce.append((prima, fasce[0][2]))
+	for z, r, col in fasce[1:]:
+		dopo = anello(z, r)
+		facce += [([dopo[i], dopo[(i + 1) % sides], prima[(i + 1) % sides], prima[i]], col) for i in range(sides)]
+		prima = dopo
+	facce.append((prima[::-1], fasce[-1][2]))
+	_solido(m, facce, color)
 
 
 def pistola() -> Mesh:
-	"""Semiautomatica: carrello smussato con le zigrinature, fusto con la guida, impugnatura a guancette."""
+	"""Semiautomatica: fusto e impugnatura in un pezzo solo, carrello smussato, guancette in noce."""
 	m = Mesh()
-	# impugnatura inclinata con le guancette, dorso rialzato e il fondo del caricatore
-	grip = Mesh()
-	grip.box((-0.014, -0.1, -0.02), (0.014, 0.0, 0.022), "brunito")
-	grip.box((-0.0155, -0.088, -0.014), (0.0155, -0.012, 0.016), "noce")
-	grip.box((-0.0125, -0.1, 0.02), (0.0125, -0.0, 0.027), "brunito")  # dorso
-	grip.box((-0.0155, -0.112, -0.024), (0.0155, -0.1, 0.027), "nero")  # fondello
-	m.add_mesh(grip.transformed(lambda p: (p[0], p[1] * math.cos(0.25) + p[2] * math.sin(0.25), -p[1] * math.sin(0.25) + p[2] * math.cos(0.25))))
-	# coda del fusto dietro la guida, sopra la mano
-	m.box((-0.0115, -0.004, 0.012), (0.0115, 0.006, 0.034), "brunito")
-	m.box((-0.009, 0.0, 0.03), (0.009, 0.012, 0.04), "nero")  # lingua di rinculo
-	# fusto sotto il carrello, con la guida per gli accessori
-	m.box((-0.0125, -0.012, -0.15), (0.0125, 0.0, 0.02), "acciaio_scuro")
-	# carrello: sezione smussata in alto, fronte inclinata
-	slide = [(-0.014, 0.0), (0.014, 0.0), (0.014, 0.031), (0.0105, 0.04), (-0.0105, 0.04), (-0.014, 0.031)]
-	m.extrude([(x, y, -0.17) for x, y in slide], (0, 0, 0.2), "brunito")
-	m.box((-0.0115, 0.0, -0.176), (0.0115, 0.028, -0.17), "acciaio_scuro")  # bocca
-	# canna che esce dal bocchello
-	cil_z(m, (0, 0.017, 0), 0.0075, -0.182, -0.176, "acciaio", 6)
-	cil_z(m, (0, 0.017, 0), 0.0045, -0.1825, -0.1815, "nero", 6)
-	# zigrinature dietro e davanti, finestra d'espulsione
-	# cane e sicura
-	m.box((-0.004, 0.02, 0.03), (0.004, 0.036, 0.04), "acciaio_scuro")
-	# mirino davanti (lama con il puntino bianco) e tacca di mira dietro (due denti): la linea
-	# di mira passa a y = 0.05 e non va toccata (TACCHE)
-	m.box((-0.0016, 0.04, -0.162), (0.0016, 0.05, -0.152), "acciaio_scuro")
-	m.box((-0.0012, 0.0455, -0.1518), (0.0012, 0.0485, -0.1514), "bianco")
-	for sx in (-1, 1):
-		m.box((sx * 0.0025 if sx > 0 else -0.008, 0.04, 0.012), (0.008 if sx > 0 else -0.0025, 0.0505, 0.022), "acciaio_scuro")
-		m.box((sx * 0.0045 - 0.001, 0.0465, 0.0221), (sx * 0.0045 + 0.001, 0.0485, 0.0224), "bianco")
-	m.box((-0.008, 0.04, 0.012), (0.008, 0.044, 0.022), "acciaio_scuro")
-	# ponticello squadrato con la punta in avanti, grilletto, pulsante del caricatore
-	prof_x(m, [(-0.082, -0.004), (-0.078, -0.03), (-0.02, -0.03), (-0.014, -0.012), (-0.014, -0.004)], -0.0035, 0.0035, "brunito")
-	m.box((-0.003, -0.022, -0.047), (0.003, -0.002, -0.041), "acciaio")
+	# fusto: guida sotto il carrello, codolo sopra la mano, impugnatura inclinata indietro
+	sagoma(m, [(-0.162, 0.002), (0.032, 0.002), (0.045, 0.005), (0.046, -0.002), (0.03, -0.018), (0.029, -0.04), (0.051, -0.104),
+		(0.008, -0.114), (-0.016, -0.034), (-0.018, -0.017), (-0.15, -0.017), (-0.162, -0.009)], -0.0128, 0.0128, "brunito", 0.003)
+	sagoma(m, [(-0.0065, -0.028), (0.021, -0.024), (0.022, -0.042), (0.0405, -0.096), (0.014, -0.102)], -0.0162, 0.0162, "noce", 0.002)
+	sagoma(m, [(0.004, -0.107), (0.052, -0.0965), (0.055, -0.108), (0.004, -0.1205)], -0.0145, 0.0145, "nero", 0.002)  # fondello
+	# carrello, con la finestra d'espulsione che sporge sulla destra
+	sagoma(m, [(-0.174, 0.001), (0.036, 0.001), (0.036, 0.034), (0.031, 0.04), (-0.166, 0.04), (-0.174, 0.031)], -0.0142, 0.0142, "acciaio_scuro", 0.0035)
+	m.box((0.002, 0.021, -0.088), (0.0152, 0.0412, -0.05), "acciaio")
+	tornito(m, (0, 0.019, 0), [(-0.16, 0.0085), (-0.182, 0.0085), (-0.182, 0.0055), (-0.17, 0.0055, "nero")], "acciaio", 8)
+	nastro(m, [(0.03, 0.012), (0.04, 0.022), (0.043, 0.034)], 0.008, 0.004, "brunito", 0.001)  # cane
+	# mirino davanti e tacca di mira dietro, ognuno un solido solo: la linea di mira passa
+	# a y = 0.05 e non va toccata (TACCHE)
+	sagoma(m, [(-0.166, 0.038), (-0.149, 0.038), (-0.152, 0.05), (-0.159, 0.05)], -0.0016, 0.0016, "brunito")
+	m.box((-0.001, 0.0455, -0.156), (0.001, 0.0485, -0.1497), "bianco")
+	sagoma(m, [(-0.008, 0.038), (0.008, 0.038), (0.008, 0.0505), (0.0025, 0.0505), (0.0025, 0.044), (-0.0025, 0.044), (-0.0025, 0.0505), (-0.008, 0.0505)],
+		0.012, 0.023, "brunito", asse="z")
+	for x in (-0.0052, 0.0052):
+		m.box((x - 0.001, 0.0462, 0.019), (x + 0.001, 0.0482, 0.0238), "bianco")
+	nastro(m, [(-0.078, -0.012), (-0.081, -0.03), (-0.072, -0.043), (-0.035, -0.044), (-0.012, -0.036)], 0.006, 0.0045, "brunito", 0.0012)
+	nastro(m, [(-0.043, -0.012), (-0.047, -0.022), (-0.053, -0.034)], 0.006, 0.0032, "acciaio", 0.0008)
 	return m
 
 
 def fucile() -> Mesh:
-	"""Doppietta da caccia: canne affiancate rastremate, bindella col mirino a pallino, bascula incisa,
-	astina e calcio in noce con l'impugnatura a pistola."""
+	"""Doppietta da caccia: due canne forate, bindella col pallino, bascula, astina e calcio in noce."""
 	m = Mesh()
-	for x in (-0.011, 0.011):
-		cil_z(m, (x, 0.02, 0), 0.0112, -0.36, -0.02, "brunito", 8)
-		cil_z(m, (x, 0.02, 0), 0.0102, -0.72, -0.36, "brunito", 8)
-		cil_z(m, (x, 0.02, 0), 0.0066, -0.7215, -0.72, "nero", 8)  # la bocca
-	# bindella in mezzo sopra le canne, con le righe, il mirino a pallino in punta
-	m.box((-0.0055, 0.026, -0.715), (0.0055, 0.0345, -0.03), "acciaio_scuro")
+	for x in (-0.0112, 0.0112):
+		tornito(m, (x, 0.02, 0), [(-0.08, 0.0122), (-0.3, 0.0122), (-0.72, 0.0108), (-0.72, 0.0078), (-0.68, 0.0078, "nero")], "brunito", 10)
+	# bindella: un listello pieno tra le canne, fino al pallino
+	sagoma(m, [(-0.716, 0.018), (-0.716, 0.0335), (-0.05, 0.0345), (-0.05, 0.018)], -0.005, 0.005, "brunito", 0.001)
 	sfera(m, (0, 0.0375, -0.708), 0.0045, "ottone", 8)  # il mirino a pallino: la cima resta a y = 0.042
-	# fascette che tengono insieme le canne e anello per l'astina
-	for z in (-0.6, -0.4):
-		m.box((-0.0235, 0.007, z - 0.006), (0.0235, 0.031, z + 0.006), "brunito")
-	m.box((-0.0245, 0.003, -0.4), (0.0245, 0.009, -0.394), "ottone")
-	# astina sotto le canne, con la punta tonda e la presa
-	prof_x(m, [(-0.4, 0.008), (-0.388, -0.012), (-0.34, -0.018), (-0.14, -0.022), (-0.12, -0.01), (-0.12, 0.012), (-0.39, 0.012)], -0.019, 0.019, "noce")
-	prof_x(m, [(-0.4, 0.008), (-0.394, 0.012), (-0.39, 0.012), (-0.388, -0.012)], -0.0195, 0.0195, "nero")  # fondello
-	# bascula arrotondata con le placche incise e la chiave d'apertura sopra
-	m.box((-0.022, -0.012, -0.12), (0.022, 0.033, 0.0), "acciaio")
-	m.box((-0.005, 0.033, -0.02), (0.005, 0.0365, 0.015), "acciaio_scuro")  # chiave d'apertura, bassa: non copre la mira
-	m.box((-0.008, 0.033, 0.008), (0.008, 0.0365, 0.016), "acciaio_scuro")
-	# calcio: collo dietro la mano, poi più alto e largo verso la spalla (+Z)
-	# (il dorso scende verso la spalla: mirando l'occhio sta sopra, e il calcio non copre la vista)
-	m.extrude([(-0.017, 0.024, 0.0), (0.017, 0.024, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
-	prof_x(m, [(0.06, 0.02), (0.32, 0.0), (0.33, -0.13), (0.15, -0.08), (0.06, -0.06)], -0.02, 0.02, "noce")
-	m.box((-0.021, -0.135, 0.325), (0.021, 0.003, 0.345), "nero")  # calciolo in gomma
-	m.box((-0.018, -0.052, 0.002), (0.018, -0.044, 0.058), "nero")  # calotta dell'impugnatura
-	# grilletti e ponticello a goccia
-	m.box((-0.003, -0.05, -0.07), (0.003, -0.01, -0.064), "acciaio")
-	m.box((-0.003, -0.05, -0.045), (0.003, -0.01, -0.039), "acciaio")
-	prof_x(m, [(-0.105, -0.012), (-0.1, -0.058), (-0.02, -0.058), (0.0, -0.03), (0.0, -0.012)], -0.0035, 0.0035, "brunito")
-	# cani esterni, ai lati e sotto la linea di mira (non devono coprire il pallino)
-	for x in (-0.017, 0.017):
-		m.box((x - 0.0035, 0.024, -0.01), (x + 0.0035, 0.036, 0.004), "acciaio_scuro")
-	# anello per la cinghia sotto il calcio
-	m.box((-0.003, -0.05, 0.28), (0.003, -0.034, 0.288), "ottone")
+	# bascula smussata, chiave d'apertura bassa (non copre la mira) e cani esterni ai lati
+	sagoma(m, [(-0.125, 0.034), (-0.006, 0.034), (0.014, 0.025), (0.014, -0.022), (-0.1, -0.022), (-0.125, -0.012)], -0.0235, 0.0235, "acciaio", 0.0045)
+	sagoma(m, [(-0.026, 0.026), (-0.022, 0.0358), (0.004, 0.0358), (0.02, 0.0285), (0.02, 0.016), (-0.01, 0.016)], -0.0045, 0.0045, "brunito", 0.0012)
+	for x in (-0.0205, 0.0205):
+		sagoma(m, [(-0.03, 0.006), (-0.006, 0.006), (0.0, 0.026), (0.012, 0.0335), (0.005, 0.0385), (-0.01, 0.035), (-0.02, 0.02)], x - 0.005, x + 0.005, "brunito", 0.0012)
+	# astina sotto le canne
+	sagoma(m, [(-0.4, 0.014), (-0.392, -0.002), (-0.36, -0.015), (-0.27, -0.0215), (-0.14, -0.0215), (-0.12, -0.014), (-0.12, 0.014)], -0.0215, 0.0215, "noce", 0.006)
+	# calcio in un pezzo solo: collo con l'impugnatura e pala. Il dorso scende verso la spalla:
+	# mirando l'occhio sta sopra, e il calcio non copre la vista
+	sagoma(m, [(0.002, 0.024), (0.05, 0.014), (0.12, 0.004), (0.332, -0.014), (0.336, -0.134), (0.3, -0.132), (0.15, -0.074), (0.095, -0.055),
+		(0.068, -0.076), (0.04, -0.076), (0.022, -0.04), (0.002, -0.021)], -0.0195, 0.0195, "noce", 0.006)
+	sagoma(m, [(0.33, -0.012), (0.35, -0.013), (0.354, -0.137), (0.334, -0.137)], -0.0205, 0.0205, "nero", 0.004)  # calciolo
+	# ponticello e i due grilletti
+	nastro(m, [(-0.096, -0.018), (-0.098, -0.044), (-0.084, -0.056), (-0.03, -0.056), (-0.004, -0.044), (0.02, -0.032)], 0.006, 0.0048, "brunito", 0.0012)
+	for z in (-0.064, -0.038):
+		nastro(m, [(z, -0.018), (z - 0.003, -0.032), (z - 0.009, -0.045)], 0.0055, 0.003, "acciaio", 0.0008)
 	return m
 
 
 def fucile_cecchino() -> Mesh:
-	"""Fucile a otturatore con cannocchiale, calcio con poggiaguancia e bipiede chiuso."""
+	"""Fucile a otturatore: calciatura verde in un pezzo solo, cannocchiale con le lenti, bipiede chiuso."""
 	m = Mesh()
-	cil_z(m, (0, 0.03, 0), 0.0125, -0.5, -0.2, "brunito", 8)
-	cil_z(m, (0, 0.03, 0), 0.0098, -0.95, -0.5, "brunito", 8)
-	# freno di bocca con le feritoie
-	cil_z(m, (0, 0.03, 0), 0.017, -0.99, -0.95, "nero", 8)
-	for z in (-0.985, -0.97, -0.955):
-		m.box((-0.0175, 0.022, z), (0.0175, 0.038, z + 0.006), "acciaio_scuro")
-	cil_z(m, (0, 0.03, 0), 0.007, -0.9905, -0.99, "nero", 8)
-	# castello e leva dell'otturatore piegata con il pomolo
-	m.box((-0.022, 0.005, -0.25), (0.022, 0.055, 0.04), "nero")
-	m.box((-0.012, 0.055, -0.24), (0.012, 0.062, 0.03), "acciaio_scuro")
-	cil_z(m, (0.03, 0.04, 0), 0.006, -0.06, -0.02, "acciaio", 6)
-	m.box((0.022, 0.036, -0.062), (0.044, 0.044, -0.054), "acciaio")
-	sfera(m, (0.048, 0.04, -0.06), 0.013, "acciaio", 6)
-	# cannocchiale con torrette, lenti e anelli
-	cil_z(m, (0, 0.1, 0), 0.02, -0.2, 0.0, "nero", 8)
-	cil_z(m, (0, 0.1, 0), 0.026, -0.27, -0.2, "nero", 8, 0.02)
-	cil_z(m, (0, 0.1, 0), 0.024, 0.0, 0.05, "nero", 8)
-	cil_z(m, (0, 0.1, 0), 0.02, -0.271, -0.268, "azzurro", 8)
-	cil_z(m, (0, 0.1, 0), 0.0215, -0.115, -0.1, "acciaio_scuro", 8)  # anello centrale
-	m.box((-0.006, 0.118, -0.12), (0.006, 0.134, -0.095), "acciaio_scuro")  # torretta alta
-	m.box((0.018, 0.094, -0.12), (0.034, 0.106, -0.098), "acciaio_scuro")  # torretta laterale
-	for z in (-0.17, -0.04):
-		m.box((-0.008, 0.055, z - 0.01), (0.008, 0.085, z + 0.01), "brunito")
-		m.box((-0.021, 0.082, z - 0.008), (0.021, 0.12, z + 0.008), "acciaio_scuro")
-	# astina e calcio
-	prof_x(m, [(-0.64, -0.02), (-0.64, 0.01), (-0.25, 0.02), (-0.25, -0.03), (-0.5, -0.034)], -0.024, 0.024, "verde_scuri")
-	m.extrude([(-0.02, y, z) for z, y in [(0.04, 0.03), (0.38, 0.05), (0.38, -0.14), (0.2, -0.09), (0.08, -0.1), (0.04, -0.03)]], (0.04, 0, 0), "verde_scuri")
-	m.box((-0.022, 0.03, 0.16), (0.022, 0.07, 0.34), "verde_scuri")  # poggiaguancia
-	m.box((-0.023, -0.14, 0.38), (0.023, 0.05, 0.4), "nero")
-	# caricatore a scatola, impugnatura e ponticello
-	m.box((-0.014, -0.05, -0.2), (0.014, 0.005, -0.12), "brunito")
-	m.box((-0.0145, -0.062, -0.202), (0.0145, -0.05, -0.118), "acciaio_scuro")
-	m.extrude([(-0.015, 0.0, -0.02), (0.015, 0.0, -0.02), (0.015, -0.1, 0.02), (-0.015, -0.1, 0.02)], (0, 0, 0.035), "verde_scuri")
-	prof_x(m, [(-0.12, 0.0), (-0.115, -0.045), (-0.04, -0.05), (-0.02, -0.03), (-0.02, 0.0)], -0.0035, 0.0035, "brunito")
-	m.box((-0.003, -0.04, -0.06), (0.003, 0.0, -0.055), "acciaio")
-	# bipiede chiuso sotto l'astina, con i piedini
-	for x in (-0.02, 0.02):
-		m.box((x - 0.004, -0.048, -0.6), (x + 0.004, -0.034, -0.4), "acciaio_scuro")
-		m.box((x - 0.005, -0.05, -0.605), (x + 0.005, -0.04, -0.59), "nero")
+	# canna con il freno di bocca: le feritoie sono gole vere nel tornito
+	tornito(m, (0, 0.03, 0), [(-0.2, 0.0135), (-0.42, 0.0125), (-0.94, 0.0098), (-0.94, 0.0165, "nero"), (-0.954, 0.0165, "nero"), (-0.954, 0.011, "nero"),
+		(-0.96, 0.011, "nero"), (-0.96, 0.0165, "nero"), (-0.972, 0.0165, "nero"), (-0.972, 0.011, "nero"), (-0.978, 0.011, "nero"), (-0.978, 0.0165, "nero"),
+		(-0.99, 0.0165, "nero"), (-0.99, 0.0065, "nero"), (-0.95, 0.0065, "nero")], "brunito", 10)
+	# castello e otturatore con la leva piegata
+	sagoma(m, [(-0.021, 0.0), (0.021, 0.0), (0.021, 0.042), (0.013, 0.056), (-0.013, 0.056), (-0.021, 0.042)], -0.25, 0.045, "brunito", 0.002, "z")
+	tornito(m, (0, 0.038, 0), [(0.075, 0.009), (0.02, 0.0125)], "acciaio", 8)
+	sagoma(m, [(0.012, 0.034), (0.034, 0.028), (0.052, 0.016), (0.056, 0.024), (0.038, 0.038), (0.012, 0.045)], -0.03, -0.018, "acciaio", 0.002, "z")
+	sfera(m, (0.057, 0.018, -0.024), 0.0115, "acciaio_scuro", 8)
+	# cannocchiale: un tornito solo, con le due lenti in fondo a una svasatura vera
+	tornito(m, (0, 0.1, 0), [(0.038, 0.019, "azzurro"), (0.05, 0.02), (0.05, 0.0245), (0.012, 0.0245), (-0.004, 0.0165), (-0.195, 0.0165), (-0.225, 0.027),
+		(-0.285, 0.027), (-0.285, 0.0225), (-0.27, 0.021), (-0.2701, 0.0205, "azzurro")], "nero", 12)
+	tornito(m, (0, 0.1, 0), [(-0.082, 0.02), (-0.118, 0.02)], "acciaio_scuro", 12)  # sella delle torrette
+	cil_y(m, (0, 0, -0.1), 0.0105, 0.115, 0.134, "acciaio_scuro", 8)
+	sagoma(m, [(-0.1 + math.cos(a * math.tau / 8) * 0.0105, 0.1 + math.sin(a * math.tau / 8) * 0.0105) for a in range(8)], 0.015, 0.034, "acciaio_scuro")
+	for z in (-0.17, -0.032):  # attacchi: piede e anello insieme
+		sagoma(m, [(-0.013, 0.052), (0.013, 0.052), (0.011, 0.075), (0.0205, 0.088), (0.0205, 0.112), (0.01, 0.1225), (-0.01, 0.1225), (-0.0205, 0.112), (-0.0205, 0.088), (-0.011, 0.075)],
+			z - 0.009, z + 0.009, "acciaio_scuro", 0.0015, "z")
+	# calciatura: astina, impugnatura, poggiaguancia e pala tutti in una sagoma
+	sagoma(m, [(-0.64, 0.014), (-0.64, -0.008), (-0.6, -0.022), (-0.27, -0.032), (-0.08, -0.026), (-0.028, -0.024), (-0.012, -0.05), (0.002, -0.106), (0.038, -0.11),
+		(0.05, -0.07), (0.075, -0.05), (0.18, -0.075), (0.3, -0.13), (0.382, -0.138), (0.382, 0.044), (0.35, 0.066), (0.17, 0.066), (0.14, 0.04), (0.062, 0.03), (0.045, 0.012)],
+		-0.0235, 0.0235, "verde_scuri", 0.006)
+	sagoma(m, [(0.376, 0.046), (0.4, 0.046), (0.402, -0.142), (0.376, -0.14)], -0.0245, 0.0245, "nero", 0.004)
+	# caricatore, ponticello e grilletto
+	sagoma(m, [(-0.205, -0.01), (-0.125, -0.01), (-0.121, -0.066), (-0.201, -0.072)], -0.0145, 0.0145, "brunito", 0.003)
+	nastro(m, [(-0.118, -0.02), (-0.112, -0.052), (-0.095, -0.06), (-0.045, -0.06), (-0.014, -0.046)], 0.006, 0.0048, "brunito", 0.0012)
+	nastro(m, [(-0.055, -0.022), (-0.059, -0.036), (-0.066, -0.05)], 0.006, 0.003, "acciaio", 0.0008)
+	# bipiede chiuso sotto l'astina: attacco e due gambe con il piedino
+	m.box((-0.018, -0.036, -0.6), (0.018, -0.012, -0.572), "brunito")
+	for x in (-0.0125, 0.0125):
+		sagoma(m, [(-0.594, -0.032), (-0.574, -0.032), (-0.4, -0.036), (-0.385, -0.032), (-0.378, -0.044), (-0.4, -0.05), (-0.594, -0.046)], x - 0.005, x + 0.005, "nero", 0.0015)
 	return m
 
 
 def ak47() -> Mesh:
-	"""Fucile d'assalto: legno chiaro, castello stampato, caricatore curvo a coste, tacca di mira e mirino veri."""
+	"""Fucile d'assalto: legno chiaro, castello stampato, caricatore a banana, tacca di mira e mirino veri."""
 	m = Mesh()
-	cil_z(m, (0, 0.03, 0), 0.008, -0.62, -0.3, "brunito", 6)
-	# freno di bocca obliquo con le feritoie
-	cil_z(m, (0, 0.03, 0), 0.011, -0.665, -0.62, "nero", 6)
-	cil_z(m, (0, 0.03, 0), 0.006, -0.6655, -0.664, "nero", 6)
-	# mirino: base sulla canna, lama al centro, orecchie ai lati che la proteggono
-	m.box((-0.008, 0.03, -0.615), (0.008, 0.046, -0.595), "brunito")
-	m.box((-0.0015, 0.046, -0.607), (0.0015, 0.066, -0.603), "brunito")
-	for sx in (-1, 1):
-		m.box((sx * 0.0075 - 0.0015, 0.044, -0.612), (sx * 0.0075 + 0.0015, 0.07, -0.598), "brunito")
-	# attacco per la baionetta e bacchetta di pulizia sotto la canna
-	m.box((-0.004, 0.012, -0.585), (0.004, 0.03, -0.57), "acciaio_scuro")
-	cil_z(m, (0, 0.016, 0), 0.0035, -0.58, -0.4, "acciaio", 4)
-	# blocco del gas e tubo, coperto dal paramano superiore (sotto la linea di mira)
-	m.box((-0.009, 0.026, -0.49), (0.009, 0.06, -0.455), "brunito")
-	m.box((-0.0095, 0.02, -0.48), (0.0095, 0.04, -0.468), "acciaio_scuro")  # cinghietta del blocco
-	cil_z(m, (0, 0.05, 0), 0.0075, -0.46, -0.24, "brunito", 6)
-	# paramano in legno: inferiore pieno con le scanalature, superiore con la copertura del tubo
-	prof_x(m, [(-0.42, 0.01), (-0.4, 0.0), (-0.22, 0.0), (-0.22, 0.046), (-0.42, 0.046)], -0.022, 0.022, "legno_chiaro")
-	prof_x(m, [(-0.4, 0.046), (-0.39, 0.058), (-0.25, 0.058), (-0.24, 0.046)], -0.0165, 0.0165, "legno_chiaro")
-	m.box((-0.0225, 0.006, -0.426), (0.0225, 0.044, -0.42), "acciaio_scuro")  # fascetta anteriore
-	m.box((-0.0225, 0.006, -0.226), (0.0225, 0.044, -0.22), "acciaio_scuro")  # fascetta posteriore
-	# castello stampato con il coperchio nervato e i rivetti
-	m.box((-0.022, 0.0, -0.22), (0.022, 0.05, 0.05), "brunito")
-	prof_x(m, [(-0.16, 0.05), (-0.15, 0.056), (0.03, 0.056), (0.04, 0.05)], -0.02, 0.02, "acciaio_scuro")
-	m.box((0.022, 0.034, -0.14), (0.03, 0.042, -0.1), "acciaio")  # maniglia d'armamento
-	m.box((0.026, 0.034, -0.125), (0.034, 0.046, -0.115), "acciaio")
-	m.box((0.022, 0.014, -0.06), (0.03, 0.026, -0.04), "acciaio_scuro")  # selettore
-	# tacca di mira: alzo sul castello con la U in mezzo, sotto la linea dei denti
-	m.box((-0.012, 0.05, -0.22), (0.012, 0.06, -0.17), "brunito")
-	for sx in (-1, 1):
-		m.box((-0.011 if sx < 0 else 0.0025, 0.06, -0.192), (-0.0025 if sx < 0 else 0.011, 0.0685, -0.186), "brunito")
-	m.box((-0.011, 0.06, -0.192), (0.011, 0.0635, -0.186), "brunito")
-	# caricatore a banana: un solo corpo pieno che si curva in avanti, spessore costante
-	curva = [(-0.092, 0.004), (-0.095, -0.04), (-0.106, -0.082), (-0.126, -0.116)]
-	lati = []
-	for i, (z, y) in enumerate(curva):
-		(z0, y0), (z1, y1) = curva[max(i - 1, 0)], curva[min(i + 1, len(curva) - 1)]
-		tz, ty = z1 - z0, y1 - y0
-		n = math.hypot(tz, ty)
-		nz, ny = ty / n, -tz / n  # normale al percorso
-		lati.append(((z + nz * 0.017, y + ny * 0.017), (z - nz * 0.017, y - ny * 0.017)))
-	for (a1, b1), (a2, b2) in zip(lati, lati[1:]):
-		prof_x(m, [a1, b1, b2, a2], -0.0125, 0.0125, "brunito")
-	# impugnatura e ponticello
-	m.extrude([(-0.014, 0.0, 0.0), (0.014, 0.0, 0.0), (0.014, -0.1, 0.05), (-0.014, -0.1, 0.05)], (0, 0, 0.03), "legno")
-	m.box((-0.0145, -0.106, 0.046), (0.0145, -0.1, 0.084), "nero")  # tallone
-	m.box((-0.0035, -0.046, -0.08), (0.0035, -0.04, 0.012), "brunito")
-	m.box((-0.0035, -0.046, -0.08), (0.0035, 0.0, -0.074), "brunito")
-	m.box((-0.0035, -0.046, 0.006), (0.0035, -0.01, 0.012), "brunito")
-	m.box((-0.003, -0.035, -0.04), (0.003, 0.0, -0.035), "acciaio")
-	# calcio con il calciolo e la maglietta della cinghia
-	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.034), (0.32, -0.005), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
-	m.box((-0.019, -0.1, 0.32), (0.019, 0.002, 0.33), "brunito")
-	m.box((-0.003, -0.07, 0.2), (0.003, -0.055, 0.23), "acciaio_scuro")
-	m.box((-0.003, -0.11, 0.06), (0.003, -0.1, 0.09), "acciaio_scuro")
+	# canna e freno di bocca in un tornito solo, con il foro
+	tornito(m, (0, 0.03, 0), [(-0.2, 0.0085), (-0.618, 0.0085), (-0.618, 0.0115, "nero"), (-0.665, 0.0115, "nero"), (-0.665, 0.006, "nero"), (-0.63, 0.006, "nero")], "brunito", 8)
+	# mirino: base, orecchie e lama al centro tutte in un pezzo (cima della lama a y = 0.066, TACCHE)
+	sagoma(m, [(-0.009, 0.02), (0.009, 0.02), (0.0095, 0.07), (0.006, 0.07), (0.0055, 0.047), (0.0015, 0.047), (0.0015, 0.066), (-0.0015, 0.066),
+		(-0.0015, 0.047), (-0.0055, 0.047), (-0.006, 0.07), (-0.0095, 0.07)], -0.614, -0.598, "brunito", asse="z")
+	tornito(m, (0, 0.0155, 0), [(-0.38, 0.0035), (-0.6, 0.0035)], "acciaio", 6)  # bacchetta, infilata sotto il mirino
+	# presa del gas e tubo, sotto la linea di mira
+	sagoma(m, [(-0.5, 0.012), (-0.452, 0.012), (-0.452, 0.06), (-0.468, 0.06), (-0.5, 0.044)], -0.0095, 0.0095, "brunito", 0.002)
+	tornito(m, (0, 0.05, 0), [(-0.2, 0.008), (-0.46, 0.008)], "brunito", 8)
+	# paramano: sotto con la pancia per la mano, sopra a coprire il tubo
+	sagoma(m, [(-0.42, 0.044), (-0.42, 0.006), (-0.395, -0.004), (-0.33, -0.009), (-0.25, -0.004), (-0.212, 0.002), (-0.212, 0.044)], -0.0225, 0.0225, "legno_chiaro", 0.006)
+	sagoma(m, [(-0.017, 0.042), (0.017, 0.042), (0.017, 0.051), (0.009, 0.0605), (-0.009, 0.0605), (-0.017, 0.051)], -0.405, -0.225, "legno_chiaro", 0.0015, "z")
+	sagoma(m, [(-0.434, 0.046), (-0.434, 0.004), (-0.418, 0.002), (-0.418, 0.046)], -0.0205, 0.0205, "brunito", 0.003)
+	# castello, coperchio bombato, leva d'armamento e selettore a destra
+	sagoma(m, [(-0.222, 0.05), (0.046, 0.05), (0.054, 0.04), (0.054, -0.004), (-0.05, -0.004), (-0.222, 0.0)], -0.0215, 0.0215, "brunito", 0.003)
+	sagoma(m, [(-0.0195, 0.044), (0.0195, 0.044), (0.0195, 0.051), (0.012, 0.0585), (-0.012, 0.0585), (-0.0195, 0.051)], -0.166, 0.042, "acciaio_scuro", 0.002, "z")
+	sagoma(m, [(-0.13, 0.033), (-0.116, 0.033), (-0.112, 0.038), (-0.116, 0.043), (-0.13, 0.043), (-0.134, 0.038)], 0.015, 0.042, "acciaio", 0.0015)
+	sagoma(m, [(-0.115, 0.018), (-0.03, 0.026), (-0.02, 0.022), (-0.024, 0.012), (-0.11, 0.01)], 0.018, 0.0262, "acciaio_scuro", 0.0015)
+	# tacca di mira: alzo sul castello e dente con la U, sotto la linea di mira
+	sagoma(m, [(-0.226, 0.046), (-0.168, 0.046), (-0.172, 0.056), (-0.184, 0.0615), (-0.2, 0.0615), (-0.226, 0.057)], -0.012, 0.012, "brunito", 0.0015)
+	sagoma(m, [(-0.011, 0.056), (0.011, 0.056), (0.011, 0.0685), (0.0025, 0.0685), (0.0025, 0.0635), (-0.0025, 0.0635), (-0.0025, 0.0685), (-0.011, 0.0685)],
+		-0.194, -0.185, "brunito", asse="z")
+	# caricatore a banana: un solo corpo che si curva in avanti
+	nastro(m, [(-0.09, 0.008), (-0.091, -0.02), (-0.096, -0.05), (-0.106, -0.08), (-0.121, -0.108), (-0.14, -0.132)], 0.038, 0.0135, "brunito", 0.003)
+	# impugnatura inclinata indietro, ponticello, grilletto
+	sagoma(m, [(0.0, 0.002), (0.034, 0.002), (0.038, -0.03), (0.068, -0.096), (0.062, -0.106), (0.036, -0.106), (0.014, -0.05)], -0.0145, 0.0145, "legno", 0.004)
+	nastro(m, [(-0.072, 0.0), (-0.07, -0.036), (-0.058, -0.045), (-0.016, -0.045), (0.012, -0.034)], 0.006, 0.0048, "brunito", 0.0012)
+	nastro(m, [(-0.026, 0.0), (-0.029, -0.016), (-0.036, -0.032)], 0.006, 0.003, "acciaio", 0.0008)
+	# calcio e calciolo
+	sagoma(m, [(0.048, 0.036), (0.1, 0.026), (0.322, 0.004), (0.324, -0.104), (0.296, -0.104), (0.15, -0.048), (0.048, -0.002)], -0.0185, 0.0185, "legno_chiaro", 0.0055)
+	sagoma(m, [(0.318, 0.006), (0.332, 0.005), (0.334, -0.107), (0.32, -0.107)], -0.0195, 0.0195, "brunito", 0.003)
 	return m
 
 
 def lanciamissili() -> Mesh:
 	"""Tubo lanciarazzi a spalla, con il razzo che spunta davanti e le tacche di mira a sinistra."""
 	m = Mesh()
-	cil_z(m, (0, 0.05, 0.1), 0.045, -0.55, 0.45, "verde_scuri", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.052, -0.6, -0.55, "nero", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.052, 0.45, 0.5, "nero", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.049, 0.1, 0.25, "nero", 8)  # paraspalla
-	# testata del razzo
-	cil_z(m, (0, 0.05, 0.1), 0.04, -0.68, -0.6, "verde_scuri", 8, 0.045)
-	cil_z(m, (0, 0.05, 0.1), 0.012, -0.74, -0.68, "ottone", 8, 0.04)
-	# impugnature e grilletto
-	m.extrude([(-0.014, 0.0, -0.02), (0.014, 0.0, -0.02), (0.014, -0.1, 0.0), (-0.014, -0.1, 0.0)], (0, 0, 0.035), "nero")
-	m.extrude([(-0.014, 0.0, -0.3), (0.014, 0.0, -0.3), (0.014, -0.09, -0.29), (-0.014, -0.09, -0.29)], (0, 0, 0.03), "nero")
-	m.box((-0.003, -0.04, -0.045), (0.003, 0.0, -0.04), "acciaio")
-	m.box((-0.004, -0.05, -0.07), (0.004, -0.045, 0.0), "nero")
-	# tacche di mira ribaltabili sul fianco sinistro: telaio davanti con la punta gialla al centro,
-	# diottra dietro; la linea di mira passa per (cx, h) (TACCHE)
+	# il tubo è un tornito solo, svasato e cavo dietro; le fasce cambiano colore, non sporgono come lastre
+	tornito(m, (0, 0.05, 0), [(0.5, 0.034, "nero"), (0.6, 0.048, "nero"), (0.6, 0.056, "nero"), (0.54, 0.053, "nero"), (0.52, 0.045, "nero"), (0.36, 0.045),
+		(0.355, 0.051, "nero"), (0.2, 0.051, "nero"), (0.195, 0.045, "nero"), (0.12, 0.045), (0.09, 0.045, "giallo"), (-0.45, 0.045),
+		(-0.455, 0.052, "nero"), (-0.5, 0.052, "nero"), (-0.5, 0.045, "nero")], "verde_scuri", 10)
+	tornito(m, (0, 0.05, 0), [(-0.48, 0.038), (-0.53, 0.044), (-0.575, 0.04), (-0.62, 0.02), (-0.62, 0.012, "ottone"), (-0.64, 0.012, "ottone")], "verde_scuri", 10)
+	# impugnature, ponticello e grilletto
+	sagoma(m, [(-0.02, 0.012), (0.016, 0.012), (0.02, -0.03), (0.036, -0.1), (0.004, -0.104), (-0.014, -0.04)], -0.0145, 0.0145, "nero", 0.004)
+	sagoma(m, [(-0.3, 0.012), (-0.264, 0.012), (-0.262, -0.03), (-0.252, -0.09), (-0.284, -0.093), (-0.296, -0.04)], -0.0145, 0.0145, "nero", 0.004)
+	nastro(m, [(-0.078, 0.01), (-0.078, -0.036), (-0.066, -0.046), (-0.03, -0.046), (-0.002, -0.036)], 0.006, 0.0048, "nero", 0.0012)
+	nastro(m, [(-0.04, 0.01), (-0.043, -0.016), (-0.05, -0.032)], 0.006, 0.003, "acciaio", 0.0008)
+	# tacche di mira ribaltabili sul fianco sinistro, ognuna col braccio fino al tubo: telaio davanti
+	# con la punta gialla al centro, diottra dietro; la linea di mira passa per (cx, h) (TACCHE)
 	cx, h = -0.07, 0.11
-	for z in (-0.3, 0.02):
-		m.box((-0.05, 0.06, z - 0.01), (-0.035, 0.072, z + 0.01), "nero")  # staffa sul tubo
-		m.box((cx + 0.004, 0.062, z - 0.004), (-0.05, 0.072, z + 0.004), "nero")
-	for sx in (-1, 1):
-		m.box((cx + sx * 0.0095 - 0.002, 0.062, -0.304), (cx + sx * 0.0095 + 0.002, h + 0.015, -0.296), "nero")
-	m.box((cx - 0.0115, h + 0.012, -0.304), (cx + 0.0115, h + 0.015, -0.296), "nero")
-	m.box((cx - 0.0015, h - 0.02, -0.303), (cx + 0.0015, h, -0.297), "giallo")  # punta del mirino
-	m.box((cx - 0.0015, 0.062, -0.303), (cx + 0.0015, h - 0.02, -0.297), "nero")
-	m.box((cx - 0.005, 0.062, 0.016), (cx + 0.005, h - 0.01, 0.024), "nero")
-	for sx in (-1, 1):
-		m.box((cx + sx * 0.0035 - 0.0015, h - 0.01, 0.016), (cx + sx * 0.0035 + 0.0015, h + 0.01, 0.024), "nero")
-	m.box((cx - 0.005, h + 0.01, 0.016), (cx + 0.005, h + 0.014, 0.024), "nero")
-	m.box((-0.03, 0.095, 0.0), (0.03, 0.105, 0.2), "giallo")  # striscia d'avviso
+	def telaio(z0: float, z1: float, r: float, foro: float, y0: float, y1: float, cima: float) -> None:
+		est = [(cx - r, cima), (cx - r, 0.056), (-0.036, 0.056), (-0.036, 0.07), (cx + r, 0.07), (cx + r, cima)]
+		buco = [(cx - foro, y1), (cx + foro, y1), (cx + foro, y0), (cx - foro, y0)]
+		sagoma(m, _con_foro(est, buco), z0, z1, "nero", asse="z")
+	telaio(-0.306, -0.294, 0.0115, 0.0075, 0.074, h + 0.012, h + 0.016)
+	telaio(0.014, 0.026, 0.0055, 0.002, h - 0.01, h + 0.01, h + 0.0145)
+	m.box((cx - 0.0015, 0.068, -0.303), (cx + 0.0015, h, -0.297), "giallo")  # punta del mirino
 	return m
 
 
 def granata() -> Mesh:
-	"""Granata a frammentazione: corpo a spicchi, leva e anello della sicura."""
+	"""Granata a frammentazione: corpo a fasce, leva piegata e anello della sicura."""
 	m = Mesh()
-	m.lathe([(0.0, -0.045), (0.026, -0.04), (0.033, -0.015), (0.033, 0.015), (0.026, 0.035), (0.012, 0.045)], 8, "verde_scuri")
-	for a in range(4):
-		ang = a * math.pi / 4
-		m.obox((0, 0, 0), (math.cos(ang), 0, math.sin(ang)), (0, 1, 0), 0.068, 0.07, 0.004, "erba_scura")
-	cil_y(m, (0, 0, 0), 0.011, 0.045, 0.065, "acciaio_scuro", 6)
-	m.box((0.008, 0.02, -0.006), (0.016, 0.068, 0.006), "acciaio")  # leva
-	m.box((-0.03, 0.05, -0.002), (-0.012, 0.068, 0.002), "acciaio")  # anello
+	m.lathe([(0.0, -0.045), (0.022, -0.043), (0.031, -0.026), (0.028, -0.022), (0.028, -0.018), (0.034, -0.014), (0.034, 0.004), (0.029, 0.008),
+		(0.029, 0.012), (0.031, 0.016), (0.022, 0.034), (0.012, 0.042), (0.012, 0.066)], 8, "verde_scuri")
+	nastro(m, [(0.0, 0.066), (0.02, 0.066), (0.034, 0.048), (0.038, 0.01)], 0.006, 0.006, "acciaio", 0.0012)
+	est = [(-0.022 + math.cos(a * math.tau / 8) * 0.013, 0.056 + math.sin(a * math.tau / 8) * 0.013) for a in range(8)]
+	buco = [(-0.022 + math.cos(a * math.tau / 8) * 0.008, 0.056 + math.sin(a * math.tau / 8) * 0.008) for a in range(8)]
+	sagoma(m, _con_foro(est, buco[::-1]), -0.002, 0.002, "acciaio", asse="z")
 	return m
 
 
@@ -1115,6 +1158,27 @@ def torcia() -> Mesh:
 	return m
 
 
+def fiaccola() -> Mesh:
+	"""Fiaccola: un bastone di legno dritto (verso +Y) con la testa di stracci incatramati,
+	più larga, in cima. Solo due volumi chiusi, ognuno un pezzo unico. La fiamma si aggiunge
+	in gioco quando è accesa (actors/player/hands_light.gd)."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.02, 0.016, -0.18, 0.22, 7, "legno")
+	m.frustum((0, 0, 0), 0.026, 0.04, 0.2, 0.3, 7, "nero")
+	return m
+
+
+def lanterna() -> Mesh:
+	"""Lanterna a olio: base e cappello di ferro, vetro al centro (un solo tronco di cono
+	pieno), maniglia a cuneo sopra. Solo volumi chiusi. Origine sul fondo."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.05, 0.05, 0.0, 0.03, 8, "acciaio_scuro")
+	m.frustum((0, 0, 0), 0.04, 0.034, 0.03, 0.19, 8, "vetro_lume")
+	m.frustum((0, 0, 0), 0.05, 0.02, 0.19, 0.23, 8, "acciaio_scuro")
+	m.box((-0.012, 0.23, -0.012), (0.012, 0.27, 0.012), "acciaio_scuro")
+	return m
+
+
 def cassa() -> Mesh:
 	"""Cassa di legno a doghe, per le mele o la legna minuta."""
 	m = Mesh()
@@ -1143,6 +1207,28 @@ def damigiana() -> Mesh:
 		a = math.pi * k
 		m.box((math.cos(a) * 0.23 - 0.02, 0.26, -0.02), (math.cos(a) * 0.23 + 0.02, 0.44, 0.02), "paglia")
 	return m
+
+
+def sella() -> Mesh:
+	"""Sella da cavallo, appoggiata sull'arcione: coperta rossa sotto, seduta di cuoio con pomo
+	davanti (verso -Z) e dietro alto, due falde spesse ai lati e il sottopancia. Solo volumi
+	chiusi, ognuno un pezzo unico. Origine sul fondo, al centro."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.3), (0.2, 0.03, 0.3), "rosso_scuri")  # la coperta sotto
+	m.box((-0.13, 0.03, -0.26), (0.13, 0.1, 0.26), "legno_scuro")  # l'arcione, imbottito
+	m.box((-0.12, 0.1, -0.2), (0.12, 0.125, 0.22), "legno")  # la seduta
+	m.frustum((0, 0, 0), 0.05, 0.035, 0.1, 0.2, 8, "legno", rot=0.0)  # pomo davanti...
+	m.box((-0.12, 0.1, 0.18), (0.12, 0.18, 0.24), "legno")  # ...e il dietro più alto
+	for sx in (-1, 1):
+		m.box((min(sx * 0.13, sx * 0.17), -0.08, -0.17), (max(sx * 0.13, sx * 0.17), 0.1, 0.17), "legno_chiaro")  # la falda
+		m.box((min(sx * 0.17, sx * 0.19), -0.2, -0.02), (max(sx * 0.17, sx * 0.19), 0.1, 0.03), "legno_scuro")  # il fondino per la staffa
+	m.box((-0.2, -0.03, -0.015), (0.2, 0.0, 0.015), "legno_scuro")  # il sottopancia che pende
+	return m
+
+
+def sacco_piccolo() -> Mesh:
+	"""Un sacchetto di juta che si porta in spalla: le lettere di Tóni, la roba della miniera."""
+	return sacco().transformed(lambda p: (p[0] * 0.5, p[1] * 0.5, p[2] * 0.5))
 
 
 def sacco() -> Mesh:
@@ -1350,6 +1436,158 @@ def tela() -> Mesh:
 	return m
 
 
+def ritratto() -> Mesh:
+	"""Il ritratto del presidente nella cornice dorata (davanti = +Z), da appendere."""
+	m = Mesh()
+	m.box((-0.3, 0.0, -0.02), (0.3, 0.6, 0.01), "ottone")
+	m.box((-0.25, 0.05, 0.01), (0.25, 0.55, 0.02), "pietra")
+	m.box((-0.15, 0.05, 0.02), (0.15, 0.22, 0.032), "nero")  # la giacca
+	m.obox((0.0, 0.33, 0.024), (1, 0, 0), (0, 1, 0), 0.15, 0.2, 0.02, "crema")  # la faccia
+	m.box((-0.08, 0.41, 0.02), (0.08, 0.45, 0.038), "acciaio")  # i capelli bianchi
+	return m
+
+
+def carta_geografica() -> Mesh:
+	"""La carta d'Italia della scuola, su una tavola con la cornice chiara (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.35, 0.0, -0.02), (0.35, 0.9, 0.005), "crema")
+	m.box((-0.3, 0.1, 0.005), (0.3, 0.8, 0.015), "azzurro")
+	m.obox((0.0, 0.45, 0.018), (0.4, -0.9, 0), (0.9, 0.4, 0), 0.55, 0.12, 0.014, "erba")
+	return m
+
+
+def tabella_vista() -> Mesh:
+	"""La tabella del medico per la vista: righe sempre più corte (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.25, 0.0, -0.015), (0.25, 0.7, 0.005), "bianco")
+	for k in range(5):
+		w = 0.36 - k * 0.06
+		m.box((-w / 2, 0.55 - k * 0.12, 0.005), (w / 2, 0.58 - k * 0.12, 0.013), "nero")
+	return m
+
+
+def specchio() -> Mesh:
+	"""Specchio da bagno con la cornice di legno (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.24, 0.0, -0.015), (0.24, 0.55, 0.005), "legno_scuro")
+	m.box((-0.2, 0.04, 0.005), (0.2, 0.51, 0.012), "acciaio")
+	return m
+
+
+def asciugamano() -> Mesh:
+	"""Un asciugamano appeso, con la riga rossa in fondo."""
+	m = Mesh()
+	m.box((-0.09, 0.0, -0.015), (0.09, 0.3, 0.015), "crema")
+	m.box((-0.092, 0.05, -0.017), (0.092, 0.08, 0.017), "rosso_scuri")
+	return m
+
+
+def giornale() -> Mesh:
+	"""Fogli di giornale tagliati, da tenere su un chiodo."""
+	m = Mesh()
+	m.box((-0.08, 0.0, -0.01), (0.08, 0.23, 0.01), "crema")
+	for k in range(4):
+		m.box((-0.06, 0.04 + k * 0.045, 0.01), (0.06, 0.055 + k * 0.045, 0.013), "acciaio_scuro")
+	return m
+
+
+def statuina_omino() -> Mesh:
+	"""Un omino di legno intagliato, con il cappello."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.035, 0.0), (0.04, 0.05), (0.022, 0.12), (0.028, 0.15), (0.045, 0.16), (0.028, 0.17), (0.0, 0.21)], 7, by_normal("legno_chiaro", "legno"))
+	return m
+
+
+def statuina_capra() -> Mesh:
+	"""Una capretta di legno intagliata: il corpo, il collo con la testa, le corna."""
+	m = Mesh()
+	for x in (-0.05, 0.035):
+		for z in (-0.022, 0.008):
+			m.box((x, 0.0, z), (x + 0.015, 0.06, z + 0.014), "legno")
+	m.box((-0.055, 0.055, -0.025), (0.055, 0.105, 0.025), "legno_chiaro")
+	m.obox((0.06, 0.12, 0.0), (0.4, 1, 0), (0, 0, 1), 0.07, 0.03, 0.03, "legno_chiaro")
+	m.obox((0.088, 0.145, 0.0), (1, -0.3, 0), (0, 0, 1), 0.055, 0.03, 0.03, "legno_chiaro")
+	for z in (-0.012, 0.012):
+		m.obox((0.06, 0.17, z), (-0.5, 1, 0), (0, 0, 1), 0.04, 0.009, 0.009, "noce")
+	return m
+
+
+def vaso_geranio() -> Mesh:
+	"""Vasetto di coccio con un geranio rosso."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.07, 0.0), (0.095, 0.14), (0.0, 0.14)], 7, "cotto")
+	m.lathe([(0.0, 0.13), (0.1, 0.17), (0.11, 0.24), (0.0, 0.29)], 6, "edera")
+	for a in (0.3, 2.4, 4.5):
+		m.lathe([(0.0, 0.0), (0.045, 0.02), (0.035, 0.06), (0.0, 0.075)], 6, "geranio", center=(math.cos(a) * 0.055, 0.25, math.sin(a) * 0.055))
+	return m
+
+
+def botte() -> Mesh:
+	"""La botte di vino (la stessa dell'arredo della piazza)."""
+	import arredo_piazza
+	return arredo_piazza.botte()[0]
+
+
+def balla_fieno() -> Mesh:
+	"""Balla di fieno pressata, legata con due giri di spago."""
+	m = Mesh()
+	m.box((-0.5, 0.0, -0.3), (0.5, 0.5, 0.3), by_normal("fieno", "paglia"))
+	for x in (-0.22, 0.2):
+		m.box((x, -0.0, -0.306), (x + 0.025, 0.506, 0.306), "legno_scuro")
+	return m
+
+
+def treppiede() -> Mesh:
+	"""Treppiede da fotografo aperto: tre gambe e la testa su cui sta la macchina."""
+	m = Mesh()
+	top = 1.35
+	for k in range(3):
+		a = k * math.tau / 3 + 0.4
+		fx, fz = 0.32 * math.cos(a), 0.32 * math.sin(a)
+		m.obox((fx / 2, top / 2, fz / 2), (fx, -top, fz), (-math.sin(a), 0, math.cos(a)), math.hypot(0.32, top) - 0.03, 0.025, 0.025, "acciaio_scuro")
+	m.prism_y((0, 0, 0), 0.045, 8, top - 0.06, top, "nero")
+	return m
+
+
+def bicicletta() -> Mesh:
+	"""Bicicletta da donna col cestino davanti (il davanti è +X), in piedi sulle ruote."""
+	m = Mesh()
+	side = (0.0, 0.0, 1.0)
+
+	def tubo_tra(a: tuple[float, float], b: tuple[float, float], w: float = 0.035, color: str = "azzurro", z: float = 0.0) -> None:
+		dx, dy = b[0] - a[0], b[1] - a[1]
+		m.obox(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z), (dx, dy, 0), side, math.hypot(dx, dy) + w * 0.5, w, w, color)
+
+	hub_y, r = 0.33, 0.31
+	for hx in (-0.52, 0.52):
+		# il copertone è un anello solo; quattro raggi e il mozzo
+		ring = [(hx + math.cos(k * math.tau / 14) * r, hub_y + math.sin(k * math.tau / 14) * r) for k in range(14)]
+		for k in range(14):
+			tubo_tra(ring[k], ring[(k + 1) % 14], 0.034, "nero")
+		for k in range(4):
+			a = k * math.pi / 4
+			dx, dy = math.cos(a) * r, math.sin(a) * r
+			tubo_tra((hx - dx, hub_y - dy), (hx + dx, hub_y + dy), 0.008, "acciaio")
+		m.box((hx - 0.025, hub_y - 0.025, -0.05), (hx + 0.025, hub_y + 0.025, 0.05), "acciaio_scuro")
+	pedals, seat, head = (-0.08, 0.29), (-0.2, 0.8), (0.38, 0.8)
+	tubo_tra(pedals, seat)
+	tubo_tra(pedals, (0.4, 0.68))
+	tubo_tra((-0.13, 0.5), (0.39, 0.76))  # la canna bassa da donna
+	tubo_tra(pedals, (-0.52, hub_y), 0.025)
+	tubo_tra((-0.17, 0.66), (-0.52, hub_y), 0.025)
+	tubo_tra((0.52, hub_y), (0.36, 0.95), 0.03)  # forcella e piantone
+	tubo_tra(seat, (-0.215, 0.87), 0.025, "acciaio")
+	m.box((-0.34, 0.87, -0.075), (-0.1, 0.92, 0.075), "nero")  # sella
+	m.box((0.33, 0.94, -0.26), (0.37, 0.975, 0.26), "acciaio")  # manubrio
+	for z0, z1 in ((-0.28, -0.17), (0.17, 0.28)):
+		m.box((0.325, 0.935, z0), (0.375, 0.98, z1), "nero")
+	m.box((pedals[0] - 0.05, pedals[1] - 0.05, -0.03), (pedals[0] + 0.05, pedals[1] + 0.05, 0.03), "acciaio_scuro")
+	for z0, z1, dx in ((-0.16, -0.03, 0.1), (0.03, 0.16, -0.1)):
+		m.box((pedals[0] + dx - 0.04, pedals[1] - 0.015, z0), (pedals[0] + dx + 0.04, pedals[1] + 0.015, z1), "nero")
+	m.box((0.4, 0.76, -0.14), (0.7, 0.97, 0.14), by_normal("paglia", "legno_chiaro"))  # il cestino
+	return m
+
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "scure": scure, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -1357,6 +1595,301 @@ ATTIVITA = {
 	"sigaretta": sigaretta, "pipa": pipa, "canna": canna, "pianta_canapa": pianta_canapa,
 }
 OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
+
+
+# --- Le cose di casa e di bottega (prima erano disegnate dentro i modelli delle case) ----------
+# Ogni cosa che si vede su un tavolo, uno scaffale o un banco è un oggetto vero, che si prende
+# (regola dell'utente, 05/12 e 22/12/2026). Origine sul fondo, al centro, dove non detto.
+
+def pentola() -> Mesh:
+	"""Pentola di rame con il coperchio e i due manici."""
+	m = Mesh()
+	r, h = 0.13, 0.17
+	m.prism_y((0, 0, 0), r, 8, 0.0, h, "rame")
+	m.prism_y((0, 0, 0), r * 1.04, 8, h, h + 0.025, "brunito")
+	m.box((-0.02, h + 0.025, -0.02), (0.02, h + 0.06, 0.02), "brunito")
+	for sx in (-1, 1):
+		x0, x1 = sorted((sx * (r - 0.01), sx * (r + 0.05)))
+		m.box((x0, h - 0.06, -0.02), (x1, h - 0.03, 0.02), "brunito")
+	return m
+
+
+def piatto() -> Mesh:
+	"""Piatto di ceramica bianca, col bordo rialzato."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.07, 0.11, 0.0, 0.018, 10, "bianco")
+	return m
+
+
+def scodella() -> Mesh:
+	"""Scodella di terracotta smaltata, vuota."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.05, 0.0), (0.08, 0.06), (0.085, 0.09), (0.0, 0.09)], 8, "crema")
+	return m
+
+
+def brocca() -> Mesh:
+	"""Brocca smaltata del lavabo, col beccuccio."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.06, 0.0), (0.07, 0.12), (0.04, 0.2), (0.05, 0.24), (0.0, 0.24)], 8, "bianco")
+	m.box((0.035, 0.08, -0.012), (0.09, 0.2, 0.012), "bianco")  # il manico
+	return m
+
+
+def _libro(cover: str, w: float = 0.16, d: float = 0.23, h: float = 0.04, ribbon: bool = False) -> Mesh:
+	"""Libro chiuso in piano: la copertina e il blocco delle pagine chiaro."""
+	m = Mesh()
+	m.box((-w / 2, 0.0, -d / 2), (w / 2, h, d / 2), cover)
+	m.box((-w / 2 + 0.008, h * 0.15, -d / 2 - 0.002), (w / 2 + 0.002, h * 0.85, d / 2 + 0.002), "crema")
+	if ribbon:
+		m.box((-0.006, 0.0, d / 2), (0.006, 0.004, d / 2 + 0.05), "rosso_scuri")
+	return m
+
+
+def libro() -> Mesh:
+	return _libro("rosso_scuri")
+
+
+def libro_vecchio() -> Mesh:
+	return _libro("legno_scuro", h=0.05)
+
+
+def quaderno() -> Mesh:
+	return _libro("azzurro", w=0.17, d=0.23, h=0.012)
+
+
+def breviario_chiuso() -> Mesh:
+	return _libro("nero", w=0.14, d=0.2, h=0.035, ribbon=True)
+
+
+def fogli() -> Mesh:
+	"""Una pila di fogli e una cartellina."""
+	m = Mesh()
+	m.box((-0.11, 0.0, -0.15), (0.11, 0.012, 0.15), "cartone")
+	m.box((-0.1, 0.012, -0.14), (0.1, 0.03, 0.14), "crema")
+	return m
+
+
+def candela() -> Mesh:
+	"""Candela di cera sul suo piattino d'ottone."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.045, 8, 0.0, 0.015, "ottone")
+	m.prism_y((0, 0, 0), 0.016, 6, 0.015, 0.16, "crema")
+	m.prism_y((0, 0, 0), 0.004, 4, 0.16, 0.175, "nero")  # lo stoppino
+	return m
+
+
+def accendino() -> Mesh:
+	"""Accendino a benzina: il corpo d'ottone e il cappuccio d'acciaio, in piedi."""
+	m = Mesh()
+	m.box((-0.018, 0.0, -0.007), (0.018, 0.036, 0.007), "ottone")
+	m.box((-0.018, 0.036, -0.007), (0.018, 0.056, 0.007), "acciaio")
+	return m
+
+
+def fiammiferi() -> Mesh:
+	"""Scatola di fiammiferi: il cassettino di cartone che sporge dalla fascia rossa."""
+	m = Mesh()
+	m.box((-0.032, 0.002, -0.019), (0.032, 0.015, 0.019), "cartone")
+	m.box((-0.026, 0.0, -0.021), (0.022, 0.017, 0.021), "rosso_scuri")
+	return m
+
+
+def pietra_focaia() -> Mesh:
+	"""Pietra focaia: una scheggia di selce scura e l'acciarino di ferro accanto."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.022, 0.003), (0.026, 0.012), (0.012, 0.026), (0.0, 0.028)], 5, "piode_scura", center=(-0.02, 0, 0))
+	m.box((0.018, 0.0, -0.03), (0.03, 0.009, 0.03), "ferro")
+	return m
+
+
+def vaso_caramelle() -> Mesh:
+	"""Il vaso di vetro delle caramelle col coperchio rosso."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.09, 8, 0.0, 0.2, "vetro_lume")
+	m.prism_y((0, 0, 0), 0.075, 8, 0.01, 0.14, "geranio")  # le caramelle
+	m.prism_y((0, 0, 0), 0.095, 8, 0.2, 0.24, "rosso_scuri")
+	return m
+
+
+def bilancia() -> Mesh:
+	"""Bilancia da banco: la base, il piatto e il quadrante."""
+	m = Mesh()
+	m.box((-0.18, 0.0, -0.12), (0.18, 0.07, 0.13), "acciaio")
+	m.prism_y((0, 0, 0.0), 0.16, 8, 0.07, 0.09, "acciaio")
+	m.box((-0.08, 0.07, -0.13), (0.08, 0.33, -0.07), "bianco")
+	return m
+
+
+def registratore_cassa() -> Mesh:
+	"""Registratore di cassa d'ottone, coi tasti e il cassetto."""
+	m = Mesh()
+	m.box((-0.175, 0.0, -0.15), (0.175, 0.2, 0.15), by_normal("ottone", "rame"))
+	m.box((-0.15, 0.2, -0.13), (0.15, 0.27, 0.0), "rame")
+	m.box((-0.12, 0.05, 0.15), (0.12, 0.12, 0.17), "ottone")  # il cassetto
+	return m
+
+
+def macchina_scrivere() -> Mesh:
+	"""Macchina da scrivere nera col foglio infilato."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.15), (0.2, 0.12, 0.15), "nero")
+	m.box((-0.15, 0.12, -0.12), (0.15, 0.27, -0.1), "crema")  # il foglio
+	m.box((-0.22, 0.1, -0.15), (0.22, 0.14, -0.09), "acciaio_scuro")  # il rullo
+	return m
+
+
+def timbro() -> Mesh:
+	"""Il timbro del comune: manico di legno e base."""
+	m = Mesh()
+	m.box((-0.035, 0.0, -0.025), (0.035, 0.02, 0.025), "nero")
+	m.prism_y((0, 0, 0), 0.015, 6, 0.02, 0.07, "legno_scuro")
+	m.prism_y((0, 0, 0), 0.022, 6, 0.07, 0.09, "legno_scuro")
+	return m
+
+
+def tampone() -> Mesh:
+	"""Il tampone d'inchiostro per i timbri."""
+	m = Mesh()
+	m.box((-0.1, 0.0, -0.065), (0.1, 0.02, 0.065), "nero")
+	return m
+
+
+def stetoscopio() -> Mesh:
+	"""Lo stetoscopio arrotolato: un anello di gomma e la campana d'acciaio."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.07, 0.07, 0.0, 0.015, 8, "nero")
+	m.prism_y((0.0, 0, 0.0), 0.05, 8, 0.0, 0.016, "nero")
+	m.prism_y((0.09, 0, 0.0), 0.025, 8, 0.0, 0.02, "acciaio")
+	return m
+
+
+def ricettario() -> Mesh:
+	"""Il ricettario del medico: un blocchetto nero."""
+	return _libro("nero", w=0.12, d=0.2, h=0.02)
+
+
+def gesso() -> Mesh:
+	m = Mesh()
+	m.box((-0.05, 0.0, -0.012), (0.05, 0.022, 0.012), "bianco")
+	return m
+
+
+def penna() -> Mesh:
+	"""La penna rossa della maestra."""
+	m = Mesh()
+	m.box((-0.006, 0.0, -0.07), (0.006, 0.012, 0.07), "geranio")
+	return m
+
+
+def annaffiatoio() -> Mesh:
+	"""Annaffiatoio di latta col beccuccio lungo verso +X."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.11, 0.24), (0.0, 0.24)], 8, "acciaio")
+	m.obox((0.2, 0.2, 0.0), (1, 1.1, 0), (0, 0, 1), 0.3, 0.03, 0.03, "acciaio")
+	m.prism_y((0.31, 0, 0.0), 0.04, 6, 0.3, 0.34, "acciaio_scuro")
+	m.obox((-0.03, 0.3, 0.0), (1, 0, 0), (0, 1, 0), 0.2, 0.08, 0.02, "acciaio_scuro")
+	return m
+
+
+def cassetta() -> Mesh:
+	"""Cassetta bassa della frutta, con la paglia fino quasi al bordo: la frutta ci sta sopra."""
+	m = Mesh()
+	w, h, d = 0.55, 0.22, 0.4
+	m.box((-w / 2 + 0.02, 0.0, -d / 2 + 0.02), (w / 2 - 0.02, 0.17, d / 2 - 0.02), by_normal("paglia", "legno_scuro"))
+	for y0 in (0.0, 0.12):
+		for s in (-1, 1):
+			z0, z1 = sorted((s * d / 2, s * (d / 2 - 0.02)))
+			m.box((-w / 2, y0, z0), (w / 2, y0 + 0.1, z1), "legno_chiaro")
+			x0, x1 = sorted((s * w / 2, s * (w / 2 - 0.02)))
+			m.box((x0, y0, -d / 2 + 0.02), (x1, y0 + 0.1, d / 2 - 0.02), "legno_chiaro")
+	return m
+
+
+def lattina() -> Mesh:
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.035, 8, 0.0, 0.12, "acciaio")
+	return m
+
+
+def borsa_spesa() -> Mesh:
+	"""Un sacchetto pieno di roba, annodato in cima."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.14, 0.0), (0.17, 0.12), (0.06, 0.26), (0.08, 0.32), (0.0, 0.32)], 6, "bianco")
+	return m
+
+
+def calamaio() -> Mesh:
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.028, 6, 0.0, 0.045, "nero")
+	return m
+
+
+def bandierina() -> Mesh:
+	"""La bandierina tricolore da scrivania, col suo piedino."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.045, 8, 0.0, 0.015, "legno_scuro")
+	m.prism_y((0, 0, 0), 0.008, 6, 0.015, 0.33, "ottone")
+	for k, c in enumerate(("verde_scuri", "bianco", "geranio")):
+		m.box((-0.005, 0.18, 0.006 + k * 0.06), (0.005, 0.31, 0.066 + k * 0.06), c)
+	return m
+
+
+def vaso_lavanda() -> Mesh:
+	"""Vaso di terracotta con la lavanda."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.25), (0.0, 0.25)], 6, "cotto")
+	m.prism_y((0, 0, 0), 0.12, 5, 0.25, 0.45, "uva")
+	return m
+
+
+def cassa_munizioni() -> Mesh:
+	"""Cassa militare verde con la fascia gialla."""
+	m = Mesh()
+	s = 0.6
+	m.box((-s / 2, 0.0, -0.27), (s / 2, 0.57, 0.27), "verde_scuri")
+	m.box((-s / 2 - 0.01, 0.24, -0.28), (s / 2 + 0.01, 0.3, 0.28), "giallo")
+	return m
+
+
+def bidone() -> Mesh:
+	"""Bidone di lamiera rosso con il cerchio di ferro."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.3, 0.3, 0.0, 0.9, 8, "rosso_scuri")
+	m.frustum((0, 0, 0), 0.31, 0.31, 0.3, 0.34, 8, "ferro")
+	return m
+
+
+def carriola() -> Mesh:
+	"""Carriola: la vasca di ferro, la ruota davanti (−Z), i due manici e le gambe."""
+	m = Mesh()
+	base = [(-0.2, 0.28, -0.3), (0.2, 0.28, -0.3), (0.2, 0.28, 0.25), (-0.2, 0.28, 0.25)]
+	cima = [(-0.32, 0.55, -0.48), (0.32, 0.55, -0.48), (0.32, 0.55, 0.35), (-0.32, 0.55, 0.35)]
+	esaedro(m, base, cima, by_normal("acciaio_scuro", "ferro"))
+	ruota = Mesh()
+	ruota.frustum((0, 0, 0), 0.17, 0.17, -0.03, 0.03, 10, "nero")
+	for pts, name in ruota.faces:
+		m.faces.append(([(p[1], 0.17 + p[0], -0.5 + p[2]) for p in pts], name))
+	for sx in (-1, 1):
+		m.box((sx * 0.22 - 0.02, 0.24, -0.45), (sx * 0.22 + 0.02, 0.28, 0.75), "legno")
+		m.box((sx * 0.22 - 0.02, 0.0, 0.2), (sx * 0.22 + 0.02, 0.24, 0.24), "ferro")
+	return m
+
+
+def corda() -> Mesh:
+	"""Un rotolo di corda di canapa."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.12, 0.12, 0.0, 0.08, 8, "fieno")
+	m.prism_y((0, 0, 0), 0.05, 6, 0.0, 0.082, "legno_scuro")
+	return m
+
+
+def campanaccio() -> Mesh:
+	"""Il campanaccio di ottone con la cinghia (origine in cima, dove si appende)."""
+	m = Mesh()
+	m.lathe([(0.0, -0.14), (0.08, -0.14), (0.06, 0.0), (0.0, 0.0)], 6, "ottone")
+	m.box((-0.012, 0.0, -0.03), (0.012, 0.04, 0.03), "legno_scuro")
+	return m
 
 
 # --- Catalogo -------------------------------------------------------------------------------
@@ -1378,6 +1911,8 @@ class Item:
 PARATA = {"coltello": 0.45, "cacciavite": 0.25, "secchio": 0.4, "rastrello": 0.5, "sega": 0.4, "falcetto": 0.45,
 	"martello": 0.5, "chiave_inglese": 0.5, "accetta": 0.65, "roncola": 0.6, "randello": 0.75, "pala": 0.75, "forcone": 0.7,
 	"piccone": 0.65, "machete": 0.72, "katana": 0.85, "spada": 0.9}
+# servono due mani: con un braccio ferito non si tengono (modalità Survival)
+DUE_MANI = {"ak47", "fucile", "fucile_cecchino", "lanciamissili", "forcone", "pala", "piccone", "rastrello", "spada", "katana"}
 LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "piccone", "falcetto", "machete", "katana", "spada"}
 
 
@@ -1421,7 +1956,13 @@ CATALOGO = [
 	Item("sigaretta", "Sigaretta", "sostanza", 0.01, sigaretta),
 	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
 	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
-	Item("torcia", "Torcia", "attrezzo", 0.35, torcia),
+	# Medicine (sim/health/first_aid.gd): si usano su di sé col clic
+	Item("bende", "Bende", "medicina", 0.1, bende),
+	Item("stecca", "Stecca", "medicina", 0.4, stecca),
+	Item("torcia", "Torcia elettrica", "attrezzo", 0.35, torcia),
+	Item("fiaccola", "Fiaccola", "attrezzo", 0.5, fiaccola),
+	Item("lanterna", "Lanterna a olio", "attrezzo", 0.8, lanterna),
+	Item("sella", "Sella", "attrezzo", 7.0, sella),
 	Item("canna", "Canna", "sostanza", 0.01, canna),
 	Item("cime_canapa", "Cime di canapa", "sostanza", 0.03, cime_canapa),
 	Item("cocaina", "Bustina di cocaina", "sostanza", 0.01, cocaina),
@@ -1491,6 +2032,8 @@ CATALOGO = [
 	Item("ceppo", "Ceppo", "mobile", 30.0, ceppo, carry="ingombrante"),
 	Item("damigiana", "Damigiana", "mobile", 18.0, damigiana, carry="ingombrante"),
 	Item("sacco", "Sacco di farina", "mobile", 25.0, sacco, carry="ingombrante"),
+	Item("sacco_lettere", "Sacco di lettere", "ricordo", 1.5, sacco_piccolo),
+	Item("sacco_miniera", "Sacco della miniera", "ricordo", 1.5, sacco_piccolo),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
 	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
@@ -1511,6 +2054,59 @@ CATALOGO = [
 	Item("rubinetto", "Rubinetto d'ottone", "materiale", 0.5, rubinetto),
 	Item("paglia", "Fascio di paglia", "materiale", 1.0, paglia),
 	Item("tela", "Telo di sacco", "materiale", 0.5, tela),
+	# Le cose di casa e di bottega: prima erano disegnate nei modelli delle case, ora si prendono
+	Item("pentola", "Pentola di rame", "casalingo", 1.5, pentola),
+	Item("piatto", "Piatto", "casalingo", 0.3, piatto),
+	Item("scodella", "Scodella", "casalingo", 0.3, scodella),
+	Item("bicchiere", "Bicchiere di vino", "casalingo", 0.2, bicchiere),
+	Item("brocca", "Brocca", "casalingo", 0.6, brocca),
+	Item("candela", "Candela", "casalingo", 0.15, candela),
+	Item("accendino", "Accendino", "casalingo", 0.05, accendino),
+	Item("fiammiferi", "Scatola di fiammiferi", "casalingo", 0.02, fiammiferi),
+	Item("pietra_focaia", "Pietra focaia", "casalingo", 0.12, pietra_focaia),
+	Item("vaso_caramelle", "Vaso di caramelle", "casalingo", 0.9, vaso_caramelle),
+	Item("libro", "Libro", "libro", 0.4, libro),
+	Item("libro_vecchio", "Libro vecchio", "libro", 0.5, libro_vecchio),
+	Item("quaderno", "Quaderno", "libro", 0.1, quaderno),
+	Item("breviario", "Breviario", "libro", 0.3, breviario_chiuso),
+	Item("ricettario", "Ricettario", "libro", 0.1, ricettario),
+	Item("fogli", "Fogli e pratiche", "libro", 0.2, fogli),
+	Item("bilancia", "Bilancia da banco", "attrezzo", 4.0, bilancia),
+	Item("registratore_cassa", "Registratore di cassa", "attrezzo", 12.0, registratore_cassa),
+	Item("macchina_scrivere", "Macchina da scrivere", "attrezzo", 6.0, macchina_scrivere),
+	Item("timbro", "Timbro del comune", "attrezzo", 0.2, timbro),
+	Item("tampone", "Tampone per timbri", "attrezzo", 0.15, tampone),
+	Item("stetoscopio", "Stetoscopio", "attrezzo", 0.2, stetoscopio),
+	Item("gesso", "Gesso", "attrezzo", 0.02, gesso),
+	Item("penna", "Penna rossa", "attrezzo", 0.02, penna),
+	Item("annaffiatoio", "Annaffiatoio", "attrezzo", 1.0, annaffiatoio),
+	Item("zappa", "Zappa", "attrezzo", 1.4, zappa),
+	Item("corda", "Rotolo di corda", "attrezzo", 1.0, corda),
+	Item("campanaccio", "Campanaccio", "attrezzo", 0.6, campanaccio),
+	Item("cassetta", "Cassetta della frutta", "mobile", 3.0, cassetta, carry="ingombrante"),
+	Item("lattina", "Lattina", "casalingo", 0.3, lattina),
+	Item("borsa_spesa", "Sacchetto di Bill", "casalingo", 1.0, borsa_spesa),
+	Item("calamaio", "Calamaio", "casalingo", 0.1, calamaio),
+	Item("bandierina", "Bandierina", "casalingo", 0.2, bandierina),
+	Item("vaso_lavanda", "Vaso di lavanda", "casalingo", 2.5, vaso_lavanda),
+	Item("cassa_munizioni", "Cassa militare", "mobile", 22.0, cassa_munizioni, carry="ingombrante"),
+	Item("bidone", "Bidone", "mobile", 18.0, bidone, carry="ingombrante"),
+	Item("carriola", "Carriola", "mobile", 14.0, carriola, carry="ingombrante"),
+	Item("portatile", "Computer portatile", "oggetto", 2.0, portatile),
+	Item("macchina_fotografica", "Macchina fotografica", "oggetto", 0.8, macchina_fotografica),
+	Item("treppiede", "Treppiede", "attrezzo", 2.0, treppiede),
+	Item("ritratto", "Ritratto del presidente", "casalingo", 2.0, ritratto),
+	Item("carta_geografica", "Carta d'Italia", "casalingo", 1.5, carta_geografica),
+	Item("tabella_vista", "Tabella per la vista", "casalingo", 0.8, tabella_vista),
+	Item("specchio", "Specchio", "casalingo", 2.0, specchio),
+	Item("asciugamano", "Asciugamano", "casalingo", 0.3, asciugamano),
+	Item("giornale", "Fogli di giornale", "casalingo", 0.1, giornale),
+	Item("statuina_omino", "Omino di legno", "casalingo", 0.2, statuina_omino),
+	Item("statuina_capra", "Capretta di legno", "casalingo", 0.2, statuina_capra),
+	Item("vaso_geranio", "Vaso di gerani", "casalingo", 1.2, vaso_geranio),
+	Item("botte", "Botte di vino", "mobile", 38.0, botte, carry="ingombrante"),
+	Item("balla_fieno", "Balla di fieno", "mobile", 16.0, balla_fieno, carry="ingombrante"),
+	Item("bicicletta", "Bicicletta", "mobile", 14.0, bicicletta, carry="ingombrante"),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -1530,6 +2126,10 @@ RICORDI = [
 	("taccuino_giulia", "Taccuino di Giulia", "diario", "Appunti fitti: i nomi dei minatori del 1974, orari, e una riga sottolineata due volte: \"chi era il caposquadra?\""),
 	("foto_nonno", "Fotografia del nonno", "fotografia", "Un minatore giovane con il casco in mano. Dietro, a matita: \"Papà, 1973\"."),
 	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
+	# le scene scritte a mano (docs/storia/scene.md): nascono quando qualcuno te le dà
+	("poesia_michele", "Poesia di Michele", "lettera", "A matita, piccola e diritta: \"Sei arrivato con la corriera delle sei / che non porta mai nessuno. / La zia aveva le tende gialle. / Le hai lasciate. / Hai fatto bene.\""),
+	("lettera_don_livio", "Foglio piegato in quattro", "lettera", "\"Cara Giuseppina, oggi ha pesato le mele con una cura che io non metto neanche nell'Eucaristia...\" Non è firmato. Profuma di incenso."),
+	("diploma_onorario", "Diploma di cittadino onorario", "lettera", "\"Il Comune di Pianvecchio conferisce la cittadinanza onoraria.\" Firma del sindaco, e un timbro tondo che sa un po' di patata."),
 	# il Comune (scheda 17): lo fa il sindaco in municipio, non sta in nessun contenitore
 	("patentino_funghi", "Patentino per i funghi", "lettera", "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."),
 	# la biblioteca del municipio: senza, il giocatore non riconosce i funghi (MushroomLore)
@@ -1557,6 +2157,8 @@ DESCRIZIONI = {
 	"rubinetto": ("Un rubinetto d'ottone nuovo, che si apre con due dita.", ("ferramenta",)),
 	"paglia": ("Un fascio di paglia asciutta, legato con lo spago.", ("fieno",)),
 	"tela": ("Un telo di sacco robusto, piegato in quattro.", ("stoffa",)),
+	"bende": ("Un rotolo di garza pulita. Ferma il sangue di una ferita.", ()),
+	"stecca": ("Due assicelle e due fasce: tengono ferma una gamba o un braccio rotti, quanto basta per tornare in piedi.", ()),
 	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
 	"pera": ("Una pera gialla, dolce e un po' farinosa.", ("frutta",)),
 	"uva": ("Un grappolo d'uva nera, dell'ultima vendemmia.", ("frutta",)),
@@ -1578,7 +2180,10 @@ DESCRIZIONI = {
 	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
-	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
+	"sella": ("Una sella di cuoio vecchio, con la coperta rossa. Serve un cavallo.", ("sella",)),
+	"torcia": ("Una torcia elettrica a pile. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
+	"lanterna": ("Una lanterna a olio col vetro affumicato. Tienila in mano e fa una luce calda e ferma.", ("lanterna",)),
+	"fiaccola": ("Un bastone con la testa di stracci e pece. Si accende con una fiamma o avvicinandola a una stufa accesa, e brucia circa un'ora.", ("fiaccola",)),
 	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
 	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
 	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),
@@ -1617,11 +2222,65 @@ DESCRIZIONI = {
 	"ceppo": ("Un ceppo largo e segnato dai colpi: ci si spacca la legna sopra.", ()),
 	"damigiana": ("Una damigiana di vino nella sua veste di paglia. Pesa come un bambino.", ()),
 	"sacco": ("Un sacco di farina da venticinque chili. Portarlo è un lavoro.", ()),
+	"sacco_lettere": ("Tre anni di posta per la baita del margaro. Le buste in fondo sono ingiallite. Nessuna è stata aperta.", ("carta",)),
+	"sacco_miniera": ("Pesa, sa di pino e di qualcosa che punge il naso. Va in cantina da Ernesto. Meglio non farselo trovare addosso.", ("droga",)),
 	"scatola_7_62": ("Due caricatori da trenta colpi per l'AK-47.", ()),
 	"scatola_cecchino": ("Una scatola di cartucce per il fucile da cecchino.", ()),
 	"razzo": ("Un razzo per il lanciamissili.", ()),
 	"scatola_proiettili": ("Una scatola di proiettili per pistola.", ()),
 	"scatola_cartucce": ("Una scatola di cartucce da caccia.", ()),
+	"pentola": ("Una pentola di rame col coperchio, annerita sotto dal fuoco.", ("cucina",)),
+	"piatto": ("Un piatto bianco, con una sbeccatura sul bordo.", ("stoviglie",)),
+	"scodella": ("Una scodella smaltata, per la minestra o il latte.", ("stoviglie",)),
+	"bicchiere": ("Un bicchiere da osteria con un dito di rosso dentro.", ("stoviglie",)),
+	"brocca": ("La brocca smaltata del lavabo. L'acqua dentro è fredda.", ("stoviglie",)),
+	"candela": ("Una candela di cera sul suo piattino d'ottone. Si accende con L, se hai una fiamma, e dura una notte.", ("candela",)),
+	"accendino": ("Un accendino a benzina, d'ottone. Accende candele e fiaccole.", ("accende",)),
+	"fiammiferi": ("Una scatola da venti. Un fiammifero, una fiamma.", ("accende",)),
+	"pietra_focaia": ("Selce e acciarino, come i nonni. Due colpi, una scintilla, e accende candele e fiaccole.", ("accende",)),
+	"vaso_caramelle": ("Il vaso delle caramelle del negozio. I bambini lo guardano da sotto il banco.", ()),
+	"libro": ("Un libro con la copertina rossa, gli angoli consumati.", ()),
+	"libro_vecchio": ("Un libro vecchio, rilegato in pelle scura. Odora di cantina.", ()),
+	"quaderno": ("Un quaderno a righe, pieno di compiti da correggere.", ("carta",)),
+	"breviario": ("Il breviario di don Livio, col segnalibro rosso.", ("carta",)),
+	"ricettario": ("Il blocchetto delle ricette del medico. Firmato in bianco, qualcuno.", ("carta",)),
+	"fogli": ("Fogli, moduli e pratiche in una cartellina. Timbri dappertutto.", ("carta",)),
+	"bilancia": ("Una bilancia da banco col piatto d'acciaio. Segna sempre un etto in più, dicono.", ()),
+	"registratore_cassa": ("Il registratore di cassa d'ottone. Pesa come un vitello.", ()),
+	"macchina_scrivere": ("Una macchina da scrivere nera, con un verbale a metà nel rullo.", ()),
+	"timbro": ("Il timbro del comune di Pianvecchio. Con questo si fa quasi tutto.", ()),
+	"tampone": ("Il tampone dell'inchiostro, viola e appiccicoso.", ()),
+	"stetoscopio": ("Lo stetoscopio del medico, freddo come il ghiaccio.", ()),
+	"gesso": ("Un gessetto bianco della lavagna.", ()),
+	"penna": ("La penna rossa della maestra, quella degli errori.", ()),
+	"annaffiatoio": ("Un annaffiatoio di latta, ammaccato.", ()),
+	"zappa": ("Una zappa da orto, la lama lucida di terra.", ()),
+	"corda": ("Un rotolo di corda di canapa, ruvida e forte.", ()),
+	"campanaccio": ("Il campanaccio di una capra. Suona anche se lo guardi.", ()),
+	"cassetta": ("Una cassetta bassa con la paglia sul fondo, per la frutta.", ()),
+	"lattina": ("Una lattina di birra. Vuota, o quasi.", ()),
+	"borsa_spesa": ("Un sacchetto annodato con dentro tutto quello che Bill possiede. Più o meno.", ()),
+	"calamaio": ("Un calamaio con l'inchiostro secco. Nessuno lo usa dal dopoguerra.", ()),
+	"bandierina": ("Il tricolore da scrivania del sindaco.", ()),
+	"vaso_lavanda": ("Un vaso di lavanda. Profuma ancora.", ()),
+	"cassa_munizioni": ("Una cassa militare inchiodata. Suona piena.", ()),
+	"bidone": ("Un bidone di lamiera rosso. Vuoto, rimbomba.", ()),
+	"carriola": ("Una carriola di ferro con la ruota che cigola.", ()),
+	"portatile": ("Un computer portatile, l'unico del paese. Quassù prende poco.", ()),
+	"macchina_fotografica": ("Una reflex nera con l'obiettivo graffiato.", ()),
+	"treppiede": ("Un treppiede da fotografo, richiudibile. Una vite manca.", ()),
+	"ritratto": ("Il presidente della Repubblica, in cornice. Sorride come chi non è mai salito fin quassù.", ()),
+	"carta_geografica": ("La carta d'Italia della scuola. Pianvecchio ce l'hanno aggiunto a penna.", ()),
+	"tabella_vista": ("Lettere sempre più piccole. L'ultima riga non l'ha mai letta nessuno.", ()),
+	"specchio": ("Uno specchio macchiato, con la cornice di legno.", ()),
+	"asciugamano": ("Un asciugamano ruvido con la riga rossa.", ("stoffa",)),
+	"giornale": ("Fogli di giornale tagliati a misura. Le notizie sono dell'anno scorso.", ()),
+	"statuina_omino": ("Un omino col cappello, intagliato nel larice.", ("legno",)),
+	"statuina_capra": ("Una capretta intagliata nel larice. Le corna sono la parte difficile.", ("legno",)),
+	"vaso_geranio": ("Un vasetto di gerani rossi.", ()),
+	"botte": ("Una botte di vino. Piena non la smuovi, così a fatica sì.", ()),
+	"balla_fieno": ("Una balla di fieno pressata. Pizzica dappertutto.", ()),
+	"bicicletta": ("Una bicicletta da donna col cestino. In salita si spinge.", ()),
 }
 MODELLI_RICORDI = {"lettera": lettera, "fotografia": fotografia, "diario": diario, "banconote": banconote, "barattolo": barattolo}
 for _id, _name, _glb, _desc in RICORDI:
@@ -1685,6 +2344,13 @@ def volume_litri(mesh: Mesh) -> float:
 	return max(0.01, round(v * 1000.0, 2))
 
 
+# Volumi scelti a mano (litri) dove la scatola del modello esagera (la zappa ha la lama di
+# traverso, come la pala). La sella si porta a spalla,
+# quindi sta in tasca (ItemSize.POCKET_LITRES) e non è "ingombrante".
+VOLUME_FISSO = {"sella": 30.0, "zappa": 25.0, "carriola": 180.0,
+	"botte": 300.0, "bicicletta": 200.0, "treppiede": 20.0}  # la botte è tonda, la bici è vuota, il treppiede si chiude
+
+
 def _definition_tres(item: Item, mesh: Mesh) -> str:
 	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
 	desc = desc.replace('"', '\\"')
@@ -1700,7 +2366,7 @@ id = &"{item.id}"
 display_name = "{item.name}"
 description = "{desc}"
 weight = {item.weight}
-volume = {volume_litri(mesh)}
+volume = {VOLUME_FISSO.get(item.id, volume_litri(mesh))}
 scene_path = "res://assets/oggetti/{item.id}.tscn"
 tags = Array[StringName]([{tag_list}])
 {carry}'''
@@ -1724,6 +2390,8 @@ def _weapon_tres(item: Item) -> str:
 	for key in ("head_factor", "noise_radius"):
 		if key in w:
 			lines.append(f'{key} = {float(w[key])}')
+	if item.id in DUE_MANI:
+		lines.append('two_handed = true')
 	if w["kind"] == "corpo_a_corpo":
 		lines.append(f'reach = {float(w["reach"])}')
 		lines.append(f'sweep_deg = {float(w.get("sweep_deg", 0.0))}')
@@ -1774,7 +2442,7 @@ def main() -> None:
 		d.mkdir(parents=True, exist_ok=True)
 	for item in CATALOGO:
 		mesh = item.model()
-		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png")
+		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png", a_filo=True)
 		(OUT_SCN / f"{item.id}.tscn").write_text(_scene(item, mesh))
 		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item, mesh))
 		if item.weapon:
@@ -1783,7 +2451,7 @@ def main() -> None:
 	OUT_ATTIVITA.mkdir(parents=True, exist_ok=True)
 	for name, model in ATTIVITA.items():
 		mesh = model()
-		save_glb(OUT_ATTIVITA / f"{name}.glb", [("Modello", mesh, True)], "../palette.png")
+		save_glb(OUT_ATTIVITA / f"{name}.glb", [("Modello", mesh, True)], "../palette.png", a_filo=True)
 		print(f"attivita/{name}: {mesh.triangle_count()} triangoli")
 
 

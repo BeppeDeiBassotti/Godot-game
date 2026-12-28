@@ -58,14 +58,39 @@ static func make_story(json: String) -> InkStory:
 
 ## La scena (id, abitante, quando comincia…) dai tag in cima al file, con `ink_path`.
 static func load_scene(json_path: String, errors: Array[String] = []) -> TalkScene:
-	var loaded := make_story(read_json(json_path))
-	if loaded == null:
+	var data: Variant = JSON.parse_string(read_json(json_path))
+	if not data is Dictionary or not (data as Dictionary).get("root") is Array:
 		errors.append("%s: non si legge" % json_path)
 		return null
-	var tags: Variant = loaded.global_tags
-	var talk_scene := SceneWords.header(tags if tags is Array else [], errors)
+	var talk_scene := SceneWords.header(top_tags(data), errors)
 	talk_scene.ink_path = json_path
 	return talk_scene
+
+
+## I tag in cima al file, letti dal JSON senza far partire il motore di Ink: con venti
+## scene la prima chiacchierata si pianterebbe. Un tag è "#", "^testo", "/#".
+static func top_tags(data: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var first: Variant = (data["root"] as Array)[0]
+	if not first is Array:
+		return out
+	var text := ""
+	var inside := false
+	for token: Variant in first:
+		if token is String and token == "#":
+			inside = true
+			text = ""
+		elif token is String and token == "/#":
+			inside = false
+			out.append(text.strip_edges())
+		elif token is String and (token as String).begins_with("^"):
+			if inside:
+				text += (token as String).substr(1)
+			elif (token as String).strip_edges() != "^":
+				break
+		elif not (token is String and token == "\n"):
+			break
+	return out
 
 
 ## Le scene in Ink di una cartella (i .json esportati da Inky), in ordine di nome.
@@ -87,11 +112,17 @@ static func load_dir(dir: String) -> Array[TalkScene]:
 	return out
 
 
+## `ready_story`: una storia già letta da far ripartire (InkSceneCheck prova cento strade
+## senza rileggere cento volte il file).
 ## Comincia la scena: `values` = SceneFacts.collect(), `formal` = ti dà del Lei.
-static func begin_ink(talk_scene: TalkScene, values: Dictionary, formal: bool = false, player_name: String = "") -> InkSceneRun:
+static func begin_ink(talk_scene: TalkScene, values: Dictionary, formal: bool = false, player_name: String = "", ready_story: InkStory = null) -> InkSceneRun:
 	var r := InkSceneRun.new()
 	r.scene = talk_scene
-	r.story = make_story(read_json(talk_scene.ink_path))
+	if ready_story != null:
+		ready_story.reset_state()
+		r.story = ready_story
+	else:
+		r.story = make_story(read_json(talk_scene.ink_path))
 	if r.story == null:
 		r.problems.append("%s: non si legge" % talk_scene.ink_path)
 		return r
@@ -136,6 +167,7 @@ func choose(choice: SceneChoice, passed: bool = true) -> void:
 	var index := _choices.find(choice)
 	if is_over() or index < 0:
 		return
+	answered = true
 	spoken.clear()
 	_apply(choice.effects)
 	if story.variables_state.global_variable_exists_with_name(VAR_PASSED):

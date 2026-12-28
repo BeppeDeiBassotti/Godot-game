@@ -25,8 +25,6 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 	if _w.policing.is_lawful(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id)
 		return
-	if attacker_id != victim_id:
-		_w.policing.note_violence(attacker_id)
 	var reactions := {}
 	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
 	if down:
@@ -38,17 +36,17 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		var child := Childhood.is_child(victim)
 		if outcome != CombatRules.Outcome.DEAD:
 			reactions[victim_id] = Childhood.on_hit(victim, attacker_id) if child else Assault.on_hit(victim, attacker_id, gun)
-		for mind: NpcMind in _w.minds.values():
-			if mind == victim or mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
-				continue
-			var aw: Awareness = mind.awareness.get(attacker_id)
-			if aw != null and aw.detected:
+			Assault.mood_after_hit(victim, reactions[victim_id], GameClock.time.total_hours, attacker_id)
+		for mind: NpcMind in _w.seeing(attacker_id):
+			if mind != victim:
 				reactions[mind.npc_id] = Childhood.on_witness(mind, attacker_id, victim_id, gun) if child or Childhood.is_child(mind) else Assault.on_witness(mind, attacker_id, victim_id, gun)
+				Assault.witness_mood(mind, reactions[mind.npc_id], GameClock.time.total_hours)
 		var witnesses: Array[StringName] = []
 		witnesses.assign(reactions.keys())
 		var weight := minf(Mortality.fact_weight(outcome, gun), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome, gun)
 		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome, gun), victim_id, place_id, weight)
 		RumorBus.report(fact, witnesses)
+		_w.alarm_watch.on_hit(attacker_id, victim_id, outcome, gun, place_id, witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, reactions)
 	if outcome == CombatRules.Outcome.DEAD and victim != null:
 		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
@@ -64,13 +62,13 @@ func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: Combat
 			Assault.on_down(mind, victim_id)
 	var now := GameClock.time.total_hours
 	var witnesses: Array[StringName] = []
-	for mind: NpcMind in _w.minds.values():
-		if mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
-			continue
-		var aw: Awareness = mind.awareness.get(attacker_id)
-		if mind.npc_id == victim_id or (aw != null and aw.detected):
-			witnesses.append(mind.npc_id)
-			ReactionRules.fright(mind, attacker_id, now)
+	var watchers: Array[NpcMind] = _w.seeing(attacker_id)
+	var hit_mind: NpcMind = _w.minds.get(victim_id)
+	if hit_mind != null and not watchers.has(hit_mind) and not hit_mind.is_asleep() and not hit_mind.is_knocked_out():
+		watchers.append(hit_mind)  # chi lo prende lo sa anche di spalle
+	for mind: NpcMind in watchers:
+		witnesses.append(mind.npc_id)
+		ReactionRules.fright(mind, attacker_id, now)
 	if not witnesses.is_empty():
 		RumorBus.report(RumorBus.make_fact(attacker_id, LawForce.VERB_FIRED, victim_id, place_id, 0.0), witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, {})
@@ -86,22 +84,31 @@ func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: Combat
 func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion: bool) -> void:
 	if radius <= 0.0:
 		return
+	var now := GameClock.time.total_hours
 	_w.noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
 	var lawful: bool = not explosion and _w.policing.is_lawful(shooter_id)
-	# sparare nel bosco (a caccia, agli zombie) non fa di nessuno un pericolo: in paese sì
-	if not lawful and Ordinances.in_village(pos):
-		_w.policing.note_violence(shooter_id)
-	var now := GameClock.time.total_hours
-	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius))
+	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius), now)
 	# ogni colpo conta per il terrore (Terror.on_shot), anche dentro una raffica
-	if not lawful:
+	# da vicino conta intero, da lontano metà, nel bosco quasi niente (Terror.shot_share)
+	var shares := {}
+	var village: bool = Ordinances.in_village(pos)
+	for mind_id: StringName in who["saw"] + who["heard"]:
+		var d: float = pos.distance_to(_w.npc_positions[mind_id])
+		shares[mind_id] = Terror.shot_share(d, radius, village, who["saw"].has(mind_id))
+	# in paese decide l'allarme (scheda 26): ognuno sceglie la sua parte da quello che sa,
+	# e il terrore è di chi sceglie di scappare. Fuori paese resta la conta dei colpi.
+	var village_alarm: bool = not lawful and not explosion and village
+	if village_alarm:
+		_w.alarm_watch.on_shot(shooter_id, pos, _w.place_at(pos, 8.0), who)
+	elif not lawful:
 		for mind_id: StringName in who["saw"] + who["heard"]:
-			Terror.on_shot(_w.minds[mind_id], who["saw"].has(mind_id), now)
+			Terror.on_shot(_w.minds[mind_id], who["saw"].has(mind_id), now, shares[mind_id])
 	if not _w.gunfire.should_report(shooter_id, now):
 		return
 	var place: StringName = _w.place_at(pos, 8.0)
 	for mind_id: StringName in who["saw"] + who["heard"]:
-		ReactionRules.fright(_w.minds[mind_id], shooter_id if who["saw"].has(mind_id) else &"", now)
+		if float(shares[mind_id]) > 0.0:  # uno sparo lontano nel bosco: niente faccia spaventata
+			ReactionRules.fright(_w.minds[mind_id], shooter_id if who["saw"].has(mind_id) else &"", now)
 	var saw: Array[StringName] = []
 	saw.assign(who["saw"])
 	var heard: Array[StringName] = []
@@ -120,32 +127,71 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 ## Un animale colpito. Se ha un padrone (AnimalRegistry) è un fatto contro il padrone;
 ## se muore, resta morto per sempre. `animal_id` è il nome (vuoto per le bestie senza
 ## nome), `owner_npc` il padrone (vuoto = selvatica).
-func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
+func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3, label := "") -> void:
+	# una bestia colpita si fa sentire: chi è lì intorno si gira, qualcuno va a vedere
+	# (il padrone che sente la sua ci va sempre: yelp_owner)
+	_yelp = {"owner": owner_npc, "pos": pos}
+	_w.noise_made.emit(pos, AnimalHarm.YELP_RADIUS, AnimalHarm.YELP_KIND)
 	if killed and animal_id != &"":
-		_w.animals.kill(animal_id, attacker_id)
-	if attacker_id == &"" or owner_npc == &"" or owner_npc == attacker_id:
-		return
+		_w.animals.kill(animal_id, attacker_id, pos)
 	var witnesses: Array[StringName] = []
-	for mind: NpcMind in _w.minds.values():
-		if mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
-			continue
-		var aw: Awareness = mind.awareness.get(attacker_id)
-		if aw != null and aw.detected:
-			witnesses.append(mind.npc_id)
-			if mind.npc_id == owner_npc:
-				AnimalHarm.on_owner(mind, attacker_id, killed)
-				if killed and animal_id != &"":
-					_w.animals.owner_learned(animal_id)
+	if attacker_id == &"" or owner_npc == attacker_id:
+		_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+		return
+	if owner_npc == &"":
+		# una bestia con un nome ma di nessuno (il gatto della piazza): chi vede se lo ricorda
+		if animal_id != &"" and killed:
+			for mind: NpcMind in _w.seeing(attacker_id):
+				witnesses.append(mind.npc_id)
+			if not witnesses.is_empty():
+				var stray := RumorBus.make_fact(attacker_id, AnimalHarm.VERB_KILLED, &"", _w.place_at(pos, 8.0), AnimalHarm.WEIGHT_STRAY)
+				stray.about = animal_id
+				RumorBus.report(stray, witnesses)
+		_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+		return
+	for mind: NpcMind in _w.seeing(attacker_id):
+		witnesses.append(mind.npc_id)
+		if mind.npc_id == owner_npc:
+			AnimalHarm.on_owner(mind, attacker_id, killed, GameClock.time.total_hours)
+			if killed and animal_id != &"":
+				_w.animals.owner_learned(animal_id)
+	# ferita senza che il padrone vedesse: la scoprirà lui quando torna dalla bestia
+	if not killed and animal_id != &"" and not witnesses.has(owner_npc):
+		_w.animals.wound_unseen(animal_id)
 	if not witnesses.is_empty():
 		var fact := RumorBus.make_fact(attacker_id, AnimalHarm.fact_verb(killed), owner_npc, _w.place_at(pos, 8.0), AnimalHarm.fact_weight(killed))
+		fact.about = animal_id  # quale bestia: nei racconti ha il suo nome
 		RumorBus.report(fact, witnesses)
+		# chi l'ha visto non se lo tiene per ore: lo grida e qualcuno va dall'appuntato
+		if animal_id != &"":
+			_w.alarm_watch.on_animal_hit(attacker_id, animal_id, owner_npc, killed, pos, witnesses)
+	_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+
+
+## L'ultimo guaito: di chi era la bestia e dove (per chi lo sente subito dopo, NpcInvestigate).
+var _yelp := {}
+
+
+## `npc_id` è il padrone della bestia che ha appena guaito vicino a `point`?
+func yelp_owner(npc_id: StringName, point: Vector3) -> bool:
+	return not _yelp.is_empty() and _yelp["owner"] == npc_id and npc_id != &"" and (_yelp["pos"] as Vector3).distance_to(point) < 1.0
 
 
 ## Il padrone che torna a casa e trova morta una sua bestia che nessuno gli ha visto
 ## ammazzare (AnimalHarm.notice_dead): ci sta male e lo ricorda, contro "qualcuno".
 func check_dead_animals(mind: NpcMind) -> void:
 	var place: StringName = _w.npc_places.get(mind.npc_id, &"")
-	for fact: Memory in AnimalHarm.notice_dead(mind, _w.animals, place):
+	# il collare della sua bestia in mano al giocatore, sotto i suoi occhi: è stato lui
+	var player: AgentState = _w.agents.get(AgentState.PLAYER_ID)
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if player != null and aw != null and aw.watching(GameClock.time.total_hours):
+		for slot: StringName in [AgentState.SLOT_MAIN, AgentState.SLOT_OFF]:
+			for fact: Memory in AnimalHarm.notice_collar(mind, _w.animals, AgentState.PLAYER_ID, player.equipped_in(slot), place):
+				RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	for fact: Memory in AnimalHarm.notice_dead(mind, _w.animals, place, _w.npc_positions.get(mind.npc_id), GameClock.time.total_hours):
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	mind.mourned_words = AnimalHarm.mourned_words(mind.npc_id, _w.animals)
+	for fact: Memory in AnimalHarm.notice_hurt(mind, _w.animals, place):
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 
 
@@ -170,7 +216,7 @@ func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") ->
 	_w.dead_minds[npc_id] = mind
 	_w.npc_positions.erase(npc_id)
 	_w.npc_places.erase(npc_id)
-	Mortality.on_death(_w.minds, npc_id)
+	Mortality.on_death(_w.minds, npc_id, now)
 	# la notizia: chi è lì vicino lo vede subito, gli altri lo sapranno dalle voci
 	var near: Array[StringName] = []
 	if pos is Vector3:
@@ -186,7 +232,8 @@ func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") ->
 ## fatto (`saved`) gira in paese. False se non c'era niente da fare (già morto, o in piedi).
 func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
 	var victim: NpcMind = _w.minds.get(victim_id)
-	if victim == null or not victim.agent.condition.rescue(GameClock.time.total_hours, CombatRules.RESCUED_REST_HOURS):
+	var cond: AgentCondition = victim.agent.condition if victim != null else _player_condition(victim_id)
+	if cond == null or not cond.rescue(GameClock.time.total_hours, CombatRules.RESCUED_REST_HOURS):
 		return false
 	Mortality.on_rescued(victim, _w.minds.get(rescuer_id), rescuer_id)
 	for mind: NpcMind in _w.minds.values():
@@ -197,6 +244,7 @@ func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
 		witnesses.append(rescuer_id)
 	var place: StringName = _w.npc_places.get(victim_id, &"")
 	RumorBus.report(RumorBus.make_fact(rescuer_id, Mortality.VERB_SAVED, victim_id, place, Mortality.WEIGHT[Mortality.VERB_SAVED]), witnesses)
+	_w.alarm_watch.on_rescued(victim_id, rescuer_id)
 	_w.rescued.emit(victim_id, rescuer_id)
 	return true
 
@@ -213,15 +261,38 @@ func watch_the_fallen(delta: float) -> void:
 		var cond := mind.agent.condition
 		if cond.is_dead():
 			kill(id, cond.cause_of_death, cond.killed_by)
-		elif cond.is_dying() and not _someone_rescuing(id) and _w.npc_positions.has(id):
-			var attacker := cond.dying_by
+		elif cond.needs_rescue() and not _someone_rescuing(id) and _w.npc_positions.has(id):
+			var attacker := cond.hurt_by()
 			var attacker_pos: Variant = _w.npc_positions.get(attacker)
 			if attacker == AgentState.PLAYER_ID:
 				attacker_pos = _w.player_position
-			var who := Mortality.rescuer_for(_w.minds, id, attacker, _w.npc_positions, _w.npc_positions[id], attacker_pos)
+			var who := Mortality.rescuer_for(_w.minds, id, attacker, _w.npc_positions, _w.npc_positions[id], attacker_pos, _w.alarms.informed_of(id))
 			if who != &"":
 				(_w.minds[who] as NpcMind).rescuing = id
 				_w.rescue_started.emit(who, id)
+	_watch_the_player()
+
+
+## Il giocatore che non si regge sulle gambe (Wounds): anche per lui si cerca chi lo vede
+## e lo vuole aiutare, con le stesse regole (Mortality.rescuer_for). Lui non resta mai
+## moribondo (muore e si risveglia), quindi qui conta solo chi è a terra ferito.
+func _watch_the_player() -> void:
+	var cond := _player_condition(AgentState.PLAYER_ID)
+	if cond == null or not cond.needs_rescue() or _someone_rescuing(AgentState.PLAYER_ID):
+		return
+	var attacker := cond.hurt_by()
+	var who := Mortality.rescuer_for(_w.minds, AgentState.PLAYER_ID, attacker, _w.npc_positions, _w.player_position,
+		_w.npc_positions.get(attacker), _w.alarms.informed_of(AgentState.PLAYER_ID))
+	if who != &"":
+		(_w.minds[who] as NpcMind).rescuing = AgentState.PLAYER_ID
+		_w.rescue_started.emit(who, AgentState.PLAYER_ID)
+
+
+func _player_condition(id: StringName) -> AgentCondition:
+	if id != AgentState.PLAYER_ID:
+		return null
+	var agent: AgentState = _w.agents.get(id)
+	return agent.condition if agent != null else null
 
 
 func _someone_rescuing(victim_id: StringName) -> bool:

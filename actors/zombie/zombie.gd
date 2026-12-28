@@ -27,6 +27,9 @@ const REACH_MARGIN := 0.3
 ## Centro e raggio della zona in cui vaga (li imposta ZombieZone).
 var home := Vector3.ZERO
 var roam_radius := 25.0
+## Una mappa di navigazione tutta sua (l'arena con gli ostacoli): chi insegue la segue. Vuota
+## = nel bosco va dritto addosso.
+var nav_map := RID()
 
 var _rng := RandomNumberGenerator.new()
 var _wander_to := Vector3.ZERO
@@ -51,6 +54,9 @@ const RAID_GONE_FAR := 70.0
 const RAID_ROAM := 10.0
 const RAID_REPATH := 2.5
 const RAID_NPC_STOP := 1.6
+## Con una mappa sua: ogni quanto rifà la strada e quanto da vicino passa le svolte.
+const CHASE_REPATH := 0.4
+const CHASE_CORNER := 0.35
 var _path: PackedVector3Array = []
 var _repath_in := 0.0
 var _stuck_check := 0.0
@@ -139,7 +145,9 @@ func _think(delta: float) -> void:
 
 func _fight(delta: float, player: Character, dist: float) -> void:
 	var weapon := data.attack()
-	_face(player.global_position, delta)
+	var walled := nav_map.is_valid() and _windup < 0.0 and not _reaches(player)
+	if not walled:
+		_face(player.global_position, delta)
 	if _windup >= 0.0:
 		_windup -= delta
 		if _windup < 0.0:
@@ -149,6 +157,9 @@ func _fight(delta: float, player: Character, dist: float) -> void:
 				play_sound(&"zombie_morso")
 		return
 	var bite_reach := (weapon.reach if weapon != null else CombatRules.PUNCH_REACH) - REACH_MARGIN
+	if nav_map.is_valid() and (walled or dist > bite_reach):
+		_walk_to(player.global_position, delta, dist > 2.5)
+		return
 	if dist > bite_reach:
 		move_input = (player.global_position - global_position).normalized()
 		move_input.y = 0.0
@@ -158,6 +169,15 @@ func _fight(delta: float, player: Character, dist: float) -> void:
 		_windup = weapon.windup if weapon != null else CombatRules.PUNCH_WINDUP
 		if model != null:
 			model.play_action(&"pugno")
+
+
+## Tra la sua testa e il giocatore non c'è niente di solido: di qua da un muro non morde.
+func _reaches(player: Character) -> bool:
+	var from := global_position + Vector3(0.0, 1.35, 0.0)
+	var q := PhysicsRayQueryParameters3D.create(from, player.global_position + Vector3(0.0, player.stand_height * 0.7, 0.0), 1)
+	q.exclude = [get_rid(), player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or not hit["collider"] is StaticBody3D
 
 
 ## Lo scorridore: chi vede lo insegue (il giocatore lo morde, gli abitanti no),
@@ -221,16 +241,17 @@ func _nearest_npc() -> Character:
 	return best
 
 
-## Cammina (o corre) verso `point` sulla navmesh del paese; se non avanza fa un passo di lato.
+## Cammina (o corre) verso `point` sulla navmesh del paese (o su `nav_map`); se non avanza fa un passo di lato.
 func _walk_to(point: Vector3, delta: float, run: bool) -> void:
 	_repath_in -= delta
 	if _repath_in <= 0.0 or _path.is_empty():
-		_repath_in = RAID_REPATH
-		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, point, true)
+		_repath_in = CHASE_REPATH if nav_map.is_valid() else RAID_REPATH
+		_path = NavigationServer3D.map_get_path(nav_map if nav_map.is_valid() else get_world_3d().navigation_map, global_position, point, true)
 	var next := point
+	var corner := CHASE_CORNER if nav_map.is_valid() else 1.0
 	while not _path.is_empty():
 		var p := _path[0]
-		if Vector2(p.x - global_position.x, p.z - global_position.z).length() > 1.0:
+		if Vector2(p.x - global_position.x, p.z - global_position.z).length() > corner:
 			next = p
 			break
 		_path.remove_at(0)

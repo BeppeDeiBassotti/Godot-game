@@ -8,6 +8,8 @@ extends AnimatableBody3D
 ##   prima aprire la serratura (F, vedi Character). Un lock_id sconosciuto conta come aperto.
 ## - Gli NPC che vanno verso la porta la aprono da soli (se è chiusa a chiave, solo
 ##   se hanno la chiave) e la richiudono quando si sono allontanati.
+## - Chi è stato fatto entrare dopo aver bussato la trova aperta finché non è passato:
+##   `hold_open()` la tiene (VisitRules.hold_over dice quando lasciarla andare).
 ## - Una porta `sealed` non si apre mai (la botola nella cantina di Ernesto).
 ## - Da dentro si apre sempre, anche chiusa a chiave: nessuno resta chiuso in casa d'altri.
 ## - Una porta con `shop_id` è quella di una bottega (ShopRules): si spalanca da sola
@@ -20,9 +22,12 @@ signal closed(by: Node)
 ## Qualcuno ha provato ad aprirla ma è chiusa a chiave (o sigillata).
 signal blocked(by: Node)
 
+## È tra due stanze dello stesso edificio (lo scrive il generatore del paese).
+@export var inner := false
 @export var door_id: StringName
 ## Serratura (WorldState.locks). Vuoto = nessuna serratura.
 @export var lock_id: StringName
+var _building: StringName = &"_"  # cache di building(): &"_" = non ancora calcolato
 @export var display_name := "Porta"
 @export var open_angle_deg := 95.0
 ## Secondi per aprirsi o chiudersi del tutto.
@@ -63,6 +68,9 @@ var _label_time := 0.0
 const KNOCK_WAIT_SECONDS := 4.0
 var _knock_wait := 0.0
 var _answering := false
+## L'invitato per cui la porta resta aperta (hold_open) e i secondi che restano.
+var _held_for: Node3D
+var _hold_left := 0.0
 ## Com'era la bottega l'ultima volta che la porta l'ha guardata (-1 = mai).
 var _shop_state := -1
 
@@ -143,11 +151,55 @@ func knock(by: Node) -> void:
 	WorldState.knock_on_door(host, by as Character, self)
 
 
-## Il padrone sta venendo ad aprire (o ha finito).
+## Il padrone sta venendo ad aprire (o ha finito). Finché risponde, la porta che ha
+## aperto non si richiude da sola: sta parlando sulla soglia.
 func answering(yes: bool) -> void:
 	_answering = yes
 	if yes:
 		_knock_wait = 0.0
+	elif _open and _held_for == null and _opened_by_npc:
+		_close_timer = auto_close_delay
+
+
+## Chi ha bussato ha avuto risposta da uno che è fuori: niente "Nessuno risponde".
+func answered_from_outside() -> void:
+	_knock_wait = 0.0
+
+
+## Tiene la porta aperta per `visitor`, che è stato invitato a entrare: non si richiude
+## finché non è passato, non se n'è andato o non è scaduto il tempo (VisitRules.hold_over).
+func hold_open(visitor: Node3D, seconds := VisitRules.HOLD_SECONDS) -> void:
+	_held_for = visitor
+	_hold_left = seconds
+	if not _open:
+		open()
+
+
+## Vero finché qualcuno la tiene aperta: il padrone sulla soglia o l'invito appena dato.
+func is_held() -> bool:
+	return _answering or _held_for != null
+
+
+func _update_hold(delta: float) -> void:
+	if _held_for == null:
+		return
+	_hold_left -= delta
+	var over := not is_instance_valid(_held_for) or not _open
+	if not over:
+		var center := _center_position()
+		var to := _held_for.global_position - center
+		to.y = 0.0
+		var inward := inside_point(1.0) - center
+		inward.y = 0.0
+		var inside_by := to.dot(inward.normalized()) if inward.length() > 0.01 else 0.0
+		over = VisitRules.hold_over(inside_by, to.length(), _hold_left)
+	if over:
+		_held_for = null
+		if _open and not start_open and not (shop_id != &"" and _shop_open()):
+			# da qui in poi si comporta come una porta aperta da uno di casa: si richiude
+			_opened_by_npc = true
+			_close_timer = auto_close_delay
+			_note_state()
 
 
 ## Un punto dalla parte di dentro, `distance` metri oltre la soglia.
@@ -189,6 +241,36 @@ func try_open(by: Node = null) -> bool:
 		return false
 	open(by)
 	return true
+
+
+## Vero se `by` (un abitante) da fuori riuscirebbe a passare: porta aperta, o chiusa
+## ma senza chiave o con la chiave sua. Non apre niente (vedi try_open).
+func lets_through(by: Node) -> bool:
+	if _open:
+		return true
+	if sealed:
+		return false
+	var inside := by is Node3D and _is_inside(by as Node3D)
+	if shop_id != &"" and lock_id == &"" and not inside and not _shop_open() and not _works_here(by):
+		return false
+	return not is_locked() or inside or _npc_can_unlock(by)
+
+
+## L'edificio a cui dà questa porta (BuildingZones), &"" se non si sa.
+func building() -> StringName:
+	if _building == &"_":
+		_building = WorldState.buildings.building_at(inside_point(1.2) + Vector3.UP * 0.5)
+	return _building
+
+
+## Vero se è una porta tra due stanze dello stesso edificio: non fa entrare nessuno da fuori.
+func is_inner() -> bool:
+	return inner
+
+
+## Un punto davanti alla porta, dalla parte di fuori, `distance` metri dalla soglia.
+func outside_point(distance: float) -> Vector3:
+	return inside_point(-distance)
 
 
 ## Vero se la bottega di questa porta è aperta adesso.
@@ -233,6 +315,7 @@ func close(by: Node = null) -> void:
 		return
 	_open = false
 	_opened_by_npc = false
+	_held_for = null
 	_note_state()
 	Audio.play_at(&"porta_chiudi", _handle_position(), -4.0, 20.0)
 	WorldState.noise_made.emit(_handle_position(), HEARD_METERS, &"porta")
@@ -295,6 +378,7 @@ func _apply() -> void:
 ## Il turno per passare dal vano (DoorwayRules): chi lo tiene e da quando.
 var _turn_holder: Node3D
 var _turn_since := 0.0
+var _turn_side := 0  # da che parte del vano era chi ha il turno quando l'ha preso
 
 
 ## `by` sta per passare: true se tocca a lui, false se deve farsi da parte e aspettare.
@@ -310,7 +394,18 @@ func claim(by: Node3D) -> bool:
 	if winner == asker_id and holder_id != asker_id:
 		_turn_holder = by
 		_turn_since = now
-	return winner == asker_id
+		_turn_side = _side_of(by)
+	# chi va nello stesso verso gli va dietro senza aspettare (DoorwayRules.may_follow)
+	return winner == asker_id or DoorwayRules.may_follow(_turn_side, _side_of(by))
+
+
+## Da che parte del vano sta `body`: +1 / -1, 0 se è proprio sulla soglia.
+func _side_of(body: Node3D) -> int:
+	var normal: Vector3 = ((get_parent() as Node3D).global_transform.basis * _closed_basis).z
+	var along := (body.global_position - _center_position()).dot(normal)
+	if absf(along) < 0.15:
+		return 0
+	return 1 if along > 0.0 else -1
 
 
 ## Distanza in pianta di `body` dal centro del vano.
@@ -381,6 +476,12 @@ func _is_passing(npc: Node3D) -> bool:
 
 
 func _update_npcs(delta: float) -> void:
+	_update_hold(delta)
+	if _open and is_held():
+		# sulla soglia si parla, o l'invitato sta entrando: nessuno la richiude
+		_close_timer = auto_close_delay
+		_forgotten = 0.0
+		return
 	_close_forgotten(delta)
 	if _npcs_near.is_empty() or not _anyone_moving():
 		# nessuno che passa (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta)

@@ -8,6 +8,8 @@ enum Kind {
 	HAVE_ITEMS,  ## ha addosso almeno `count` oggetti tra i tipi `item_ids`
 	HAVE_PERMIT, ## ha il patentino del Comune in corso di validità (OrdinanceBook)
 	DELIVER,     ## torna da chi gli ha dato la missione (si chiude nel dialogo, QuestTalk)
+	WHEN,        ## valgono le condizioni `when` (SceneGate: un indizio trovato, quanto sa di un segreto, una scena finita)
+	DECIDE,      ## la scelta finale: non è mai fatto da solo, lo chiude uno dei finali (QuestEnding)
 }
 
 @export var id: StringName
@@ -24,3 +26,6 @@ enum Kind {
 ## Per HAVE_ITEMS: gli oggetti con questo tag ma non tra `item_ids` sono quelli sbagliati
 ## (un porcino malefico al posto di un porcino): chi ha dato la missione li riconosce.
 @export var decoy_tag: StringName = &""
+## Per WHEN: le condizioni, lette sui valori di QuestFacts (senza un abitante: solo
+## quello che riguarda il giocatore).
+@export var when: Array[SceneGate] = []

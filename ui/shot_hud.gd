@@ -33,6 +33,7 @@ class Indicator:
 	var strength := 1.0
 	var hit := true
 
+var _wounds_said := ""  # le ferite già dette con un avviso
 var _player: Character
 var _cam: Camera3D
 var _draw: Control
@@ -83,6 +84,32 @@ func _on_got_hit(attacker_id: StringName, damage: float, down: bool) -> void:
 	kick(2.0 + 5.0 * strength, _rng.randf_range(-3.0, 3.0) * (0.5 + strength))
 	if damage >= 6.0 or down:
 		Audio.play_ui(&"colpo_subito", -3.0 + 3.0 * strength)
+	_say_wounds()
+
+
+## Dice con un avviso le ferite nuove (Wounds): "Ferita: gamba destra grave".
+func _say_wounds() -> void:
+	if _player.agent == null:
+		return
+	var w := _player.agent.condition.wounds
+	var now := w.describe()
+	if now != "" and now != _wounds_said:
+		var text := "Ferite: %s" % now
+		if not w.can_stand():
+			text += ". Le gambe non ti reggono."
+		elif w.limps():
+			text += ". Zoppichi."
+		if w.working_arms() == 0:
+			text += " Non riesci a usare le braccia."
+		elif w.working_arms() == 1:
+			text += " Il %s non lo usi più." % Wounds.NAMES[Wounds.ARM_R if w.arm_out(Wounds.ARM_R) else Wounds.ARM_L]
+		if w.is_bleeding():
+			text += " Perdi sangue: fasciati con delle bende, o vai dal medico."
+		for c in _player.get_children():
+			if c.has_method(&"toast"):
+				c.toast(text)
+				break
+	_wounds_said = now
 
 
 ## Un proiettile è partito da `origin` e finisce in `end`: se è passato vicino lo fai sentire.

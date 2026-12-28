@@ -82,6 +82,15 @@ func set_shadow_only(value: bool) -> void:
 ## dell'azione in corso (es. &"intagliare"), usata quando si sta fermi; `prop` è
 ## l'oggetto di scena da tenere mentre la si fa (vedi PropModels), che si vede solo
 ## finché l'animazione è proprio quella.
+## Come cammina per le ferite (Wounds, lo mette Character): &"" sano, &"zoppica_dx" /
+## &"zoppica_sx" zoppica su quella gamba, GAIT_CRAWL non sta in piedi e striscia.
+const GAIT_CRAWL := &"striscia"
+## Metri al secondo a cui le animazioni di zoppia e strisciata vanno a velocità 1.
+const LIMP_ANIM_SPEED := 1.5
+const CRAWL_ANIM_SPEED := 0.6
+var gait: StringName = &""
+
+
 func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_speed: float, sprinting: bool, activity: StringName, prop: StringName = &"") -> void:
 	if _action != &"":
 		set_prop(&"")
@@ -90,8 +99,15 @@ func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_s
 	var anim_speed := 1.0
 	if not on_floor:
 		target = &"salto" if vertical_speed > 0.0 else &"caduta"
+	elif gait == GAIT_CRAWL and activity != &"a_terra":
+		# le gambe non lo reggono (Wounds): si trascina a pancia in giù, o resta lì sveglio
+		target = &"strisciare" if speed > 0.1 else &"a_terra_sveglio"
+		anim_speed = maxf(speed, 0.3) / CRAWL_ANIM_SPEED
 	elif speed > 0.15:
-		if crouching:
+		if gait != &"" and not crouching and anim.has_animation(gait):
+			target = gait  # zoppica sulla gamba ferita
+			anim_speed = speed / LIMP_ANIM_SPEED
+		elif crouching:
 			target = &"accovacciato_cammina"
 			anim_speed = speed / CROUCH_ANIM_SPEED
 		elif sprinting and speed > WALK_ANIM_SPEED * 1.5:

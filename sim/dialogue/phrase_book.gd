@@ -18,7 +18,7 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 		if book == null:
 			continue
 		for line in book.lines:
-			if line.matches(situation, mind, hour, about_need, about_person, state):
+			if line.matches(situation, mind, hour, about_need, about_person, state) and not _mourned(line.text, mind):
 				candidates.append(line)
 	if candidates.is_empty():
 		return null
@@ -30,6 +30,7 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 	# con una frase sua sola la ripeterebbe all'infinito: allora valgono anche le comuni
 	if own.size() >= 2 or (own.size() == 1 and not mind.recent_lines.has(_key(own[0]))):
 		candidates.assign(own)
+	candidates.assign(precise(candidates, mind))
 	candidates.assign(narrow(candidates))
 	var fresh := candidates.filter(func(l: DialogueLine) -> bool: return not mind.recent_lines.has(_key(l)))
 	if not fresh.is_empty():
@@ -52,6 +53,13 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 	return candidates[-1]
 
 
+## Se ne ha una scritta proprio per quel bisogno o quel segreto ("segreto_ammette:gemello")
+## e non l'ha appena detta, restano solo quelle; se no valgono tutte.
+static func precise(candidates: Array[DialogueLine], mind: NpcMind) -> Array[DialogueLine]:
+	var exact := candidates.filter(func(l: DialogueLine) -> bool: return l.need_id != &"" and not mind.recent_lines.has(_key(l)))
+	return candidates if exact.is_empty() else exact
+
+
 ## Lo stato d'animo comanda le parole, in tutte e due le direzioni. Se tra le frasi
 ## adatte ce n'è una scritta per chi è scosso, restano solo quelle; se no, se ce n'è una
 ## per chi è giù di morale o ce l'ha con il giocatore (@bassa, @nemico), restano solo
@@ -67,6 +75,14 @@ static func narrow(candidates: Array[DialogueLine]) -> Array[DialogueLine]:
 		return dark
 	var bright := candidates.filter(func(l: DialogueLine) -> bool: return l.is_bright())
 	return bright if bright.size() >= BRIGHT_MIN else candidates
+
+
+## La frase nomina una bestia che lui sa morta ("Otto ti guarda")? Non la dice più.
+static func _mourned(text: String, mind: NpcMind) -> bool:
+	for word in mind.mourned_words:
+		if text.containsn(word):
+			return true
+	return false
 
 
 static func _key(line: DialogueLine) -> StringName:

@@ -23,6 +23,8 @@ const MAX_RANGE := 30.0
 ## Da lontano sbaglia di più: dispersione (gradi) a 0 metri e a MAX_RANGE.
 const SPREAD_NEAR := 1.5
 const SPREAD_FAR := 6.0
+## Contro una lama spara solo da così vicino (metri): se gli viene addosso.
+const BLADE_FIRE_DISTANCE := 2.5
 ## Quanto resta "violento" chi ha colpito o sparato (ore di gioco: 0,1 h = 15 s reali).
 const RECENT_VIOLENCE_HOURS := 0.1
 ## Verbo del ricordo di chi vede l'appuntato sparare in servizio.
@@ -35,12 +37,35 @@ const LINES := {
 }
 
 
+## I fatti che per l'appuntato sono violenza appena fatta.
+const VIOLENT: Array[StringName] = [Assault.VERB_HIT, Assault.VERB_KNOCKED_OUT, Mortality.VERB_NEARLY_KILLED, Mortality.VERB_KILLED, Gunfire.VERB_VILLAGE, Gunfire.VERB_BLAST]
+
+
+## Da quante ore `who` ha fatto violenza **per quello che sa `officer`** (INF = non ne sa
+## niente): l'ha visto colpire o sparare in paese, gliel'hanno detto in modo credibile, o
+## gliel'hanno gridato in un'emergenza (`alarms`, scheda 26). Niente registro che sa tutto:
+## vive nella sua memoria, e si salva con lei.
+static func hours_since_violence(officer: NpcMind, who: StringName, now: float, alarms: AlarmBook = null) -> float:
+	var best := INF
+	if officer == null or who == &"":
+		return best
+	for m: Memory in officer.memory.about(who):
+		if m.subject == who and m.verb in VIOLENT and Justice.credible(m):
+			best = minf(best, now - m.game_time)
+	if alarms != null:
+		for alarm: Alarm in alarms.alarms:
+			var note := alarm.note_of(officer.npc_id)
+			if note != null and note.culprit == who:
+				best = minf(best, now - alarm.hour)
+	return maxf(best, 0.0)
+
+
 ## Cosa fa l'appuntato davanti a chi ha in mano `threat` (ArmedRules.Threat) e ha fatto
-## violenza `hours_since_violence` ore fa (INF = mai).
-static func level(threat: ArmedRules.Threat, hours_since_violence: float) -> Level:
+## violenza `violence_hours` ore fa (INF = mai, vedi hours_since_violence).
+static func level(threat: ArmedRules.Threat, violence_hours: float) -> Level:
 	if threat < ArmedRules.Threat.BLADE:
 		return Level.NONE
-	if hours_since_violence <= RECENT_VIOLENCE_HOURS:
+	if violence_hours <= RECENT_VIOLENCE_HOURS:
 		return Level.SHOOT
 	return Level.WARN if threat == ArmedRules.Threat.GUN else Level.NONE
 
@@ -50,6 +75,10 @@ static func spread(distance: float) -> float:
 	return lerpf(SPREAD_NEAR, SPREAD_FAR, clampf(distance / MAX_RANGE, 0.0, 1.0))
 
 
-## Può sparare adesso: livello SHOOT, avvertimento già dato e aspettato, a tiro.
-static func may_fire(lvl: Level, warned_for: float, distance: float) -> bool:
-	return lvl == Level.SHOOT and warned_for >= WARN_SECONDS and distance <= MAX_RANGE
+## Può sparare adesso: livello SHOOT, avvertimento già dato e aspettato, a tiro. In
+## proporzione (scheda 26, G3): a chi ha un'arma da fuoco fino a MAX_RANGE; a chi ha una
+## lama solo se gli arriva addosso (BLADE_FIRE_DISTANCE), se no la pistola resta puntata
+## e lo prende con le manette (NpcLaw).
+static func may_fire(lvl: Level, warned_for: float, distance: float, threat: ArmedRules.Threat = ArmedRules.Threat.GUN) -> bool:
+	var reach := MAX_RANGE if threat >= ArmedRules.Threat.GUN else BLADE_FIRE_DISTANCE
+	return lvl == Level.SHOOT and warned_for >= WARN_SECONDS and distance <= reach

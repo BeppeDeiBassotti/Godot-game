@@ -422,7 +422,7 @@ BOTTINO = [
 	("carne_cruda", "Carne cruda", "cibo", 1.0, carne_cruda, "Un taglio di carne fresca. Andrebbe cotta.", ("carne",)),
 	("zanna_di_cinghiale", "Zanna di cinghiale", "trofeo", 0.1, zanna, "Una zanna ricurva, giallastra. Un trofeo da appendere all'osteria.", ()),
 	("pelle_di_lepre", "Pelle di lepre", "materiale", 0.2, pelle_lepre, "Una pelle morbida, buona per foderare un paio di guanti.", ()),
-	("collare", "Collare", "materiale", 0.1, collare, "Un collare di cuoio rosso con la fibbia d'ottone.", ()),
+	("collare", "Collare", "ricordo", 0.1, collare, "Un collare di cuoio rosso con la fibbia d'ottone. Chi conosce la bestia lo riconosce.", ()),
 ]
 
 
@@ -550,7 +550,7 @@ ANIMALI = [
 			"pet_name": "la pecora", "pet_reaction": "bela e si lascia grattare la lana"},
 		loot={"carne_cruda": 3}, cc0={"file": "pecora.fbx", "scala": 0.2}),
 	Animale("cavallo", "Cavallo", (0.6, 1.6, 2.2), "pelo_cane",
-		behaviour={"walk_speed": 0.8, "run_speed": 6.0, "health": 220.0, "flee_distance": 4.0, "wander_radius": 9.0, "sound": "cavallo", "sleep_from": 22, "sleep_to": 5,
+		behaviour={"walk_speed": 0.8, "run_speed": 6.0, "health": 220.0, "flee_distance": 4.0, "wander_radius": 9.0, "sound": "cavallo", "sleep_from": 22, "sleep_to": 5, "rideable": True,
 			"pet_name": "il cavallo", "pet_reaction": "sbuffa e abbassa il muso"},
 		loot={"carne_cruda": 9}, cc0={"file": "cavallo.fbx", "scala": 0.28}),
 	Animale("capra", "Capra", (0.3, 0.75, 0.9), "pelo_capra", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.18, "coda": 0.12},

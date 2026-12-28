@@ -31,6 +31,11 @@ const DEFINITIONS := [
 		}, "additionalProperties": false},
 	},
 	{
+		"name": "animali",
+		"description": "Gli animali: quelli con un nome e un padrone (Otto il cane di Ottavio, la Contessa maiale di Ernesto, Bianchina capra di Tóni, Ginevra capra di Ottavio, il cavallo...) e quelli senza nome (gatto, mucche, capre, pecore, lepri, cinghiali). Per ognuno: specie, padrone, vivo o morto, chi l'ha ucciso se si sa, se il padrone lo sa, se manca, cosa sta facendo, salute, posizione e distanza dal giocatore. Usalo per ogni domanda su un animale o una 'bestia'.",
+		"input_schema": {"type": "object", "properties": {"cerca": {"type": "string", "description": "nome, specie o padrone (facoltativo)"}}, "additionalProperties": false},
+	},
+	{
 		"name": "giocatore",
 		"description": "Il giocatore: dove è, salute, bisogni, soldi, inventario, cosa ha in mano, e per ogni abitante quanto lo sta percependo, se lo vede adesso, se è ostile.",
 		"input_schema": {"type": "object", "properties": {}, "additionalProperties": false},

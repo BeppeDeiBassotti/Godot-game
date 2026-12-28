@@ -62,6 +62,24 @@ func test_registry_loads_in_order_and_tolerates_missing_sections() -> void:
 	assert_true(reg.apply(data) != "", "un salvataggio più nuovo si rifiuta")
 
 
+## Un salvataggio di prima che il paese fosse ridisposto: via le posizioni, il resto intatto.
+func test_format_2_drops_positions_and_keeps_the_rest() -> void:
+	var data := SaveRegistry.migrate({"format": 2, "sections": {
+		"corpi": {"player": {"pos": [1.0, 0.0, 2.0]}},
+		"oggetti_a_terra": {"items": [{"pos": [3.0, 0.0, 4.0]}]},
+		"menti": {"ernesto": {"goals": 1}},
+		"contenitori": {"dispensa": {"items": []}},
+	}})
+	var sections: Dictionary = data["sections"]
+	assert_eq(int(data["format"]), SaveRegistry.FORMAT)
+	assert_false(sections.has("corpi"), "i corpi stanno dove li mette la scena")
+	assert_false(sections.has("oggetti_a_terra"), "gli oggetti stanno dove li mette la scena")
+	assert_eq(sections["menti"], {"ernesto": {"goals": 1}})
+	assert_true(sections.has("contenitori"))
+	var today := SaveRegistry.migrate({"format": SaveRegistry.FORMAT, "sections": {"corpi": {"player": {}}}})
+	assert_true((today["sections"] as Dictionary).has("corpi"), "un salvataggio di oggi tiene le posizioni")
+
+
 func test_minds_round_trip_after_three_days() -> void:
 	var world := _village(3.0)
 	var minds: Dictionary = world["minds"]
@@ -266,3 +284,12 @@ func test_spawner_state_round_trip_keeps_picked_mushrooms_gone() -> void:
 	assert_eq(float(odd.items[0]["born"]), 50.0)
 	# fonte svuotata: salvata vuota resta vuota
 	assert_eq(SpawnerState.from_dict(_through_json(SpawnerState.new().to_dict()), 0.0).items.size(), 0)
+
+
+func test_half_turn_is_saved_the_same_way_after_a_reload() -> void:
+	# la paglia girata di mezzo giro: 3,142 supera PI e tornava come -3,141
+	for a: float in [PI, -PI, 3.1412, -3.1412, 3.14, 1.5708, 0.0]:
+		var saved := SaveCodec.angle(a)
+		assert_true(absf(saved) < PI, "%f resta dentro il mezzo giro" % a)
+		assert_eq(SaveCodec.angle(Basis(Vector3.UP, saved).get_euler().y), saved, "%f torna uguale" % a)
+		assert_true(absf(angle_difference(a, saved)) < 0.002, "%f è lo stesso verso" % a)

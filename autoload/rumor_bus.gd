@@ -4,6 +4,8 @@ extends Node
 ## da conversation(), che usa la logica pura di sim/rumor_exchange.gd.
 
 signal fact_created(memory: Memory)
+## Lo stesso fatto con chi l'ha visto (per il registro della partita: chi è testimone di cosa).
+signal fact_witnessed(memory: Memory, witnesses: Array[StringName])
 signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
 ## Due abitanti si sono detti qualcosa che si sente: righe {"who", "situation", "fallback",
 ## "values", e "memory" se raccontano una voce}, in ordine (Challenge.between,
@@ -37,6 +39,8 @@ func distortion_setup() -> RumorDistortion.Setup:
 	var dead: Array[StringName] = []
 	for id: Variant in WorldState.deaths.dead:
 		dead.append(StringName(id))
+	for id: StringName in WorldState.departures.gone:
+		dead.append(id)
 	return RumorDistortion.setup(WorldState.minds, dead, distortion_enabled)
 
 
@@ -46,6 +50,7 @@ func report(fact: Memory, witnesses: Array[StringName]) -> void:
 	if fact.id == &"":
 		fact.id = StringName("%s_%s_%s_%d" % [fact.subject, fact.verb, fact.object, Time.get_ticks_msec()])
 	fact_created.emit(fact)
+	fact_witnessed.emit(fact, witnesses)
 	WorldState.notable(fact, witnesses)
 	for w in witnesses:
 		var mind: NpcMind = WorldState.minds.get(w)
@@ -87,7 +92,11 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 		# il forestiero è la novità del paese: come si chiama passa di bocca in bocca
 		told.append_array(PlayerNames.gossip(a, b, WorldState.rng, GameClock.time.total_hours))
 	# quello che si sono detti davvero diventa un copione che si legge e si origlia
-	lines_spoken.emit(Chatter.script(a, b, said, told, WorldState.make_context(), _names()))
+	# (vuoto se oggi si sono già parlati e non c'è niente di nuovo)
+	var lines := Chatter.script(a, b, said, told, WorldState.make_context(), _names())
+	if not lines.is_empty():
+		Chatter.note_spoken(a, b, GameClock.time.total_hours)
+		lines_spoken.emit(lines)
 	if row:
 		return
 	var ages := WorldState.ages()

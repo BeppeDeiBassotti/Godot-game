@@ -19,6 +19,8 @@ func perform(mind: NpcMind, delta_hours: float, ctx: WorldContext) -> void:
 		return
 	# Prima chi cercava per dirgli qualcosa (anche uno con cui ce l'ha), poi chi gli va.
 	var partner := SocialIntentions.wants_to_speak_to(mind, free)
+	if mind.pilot != null and mind.pilot.active and mind.pilot.own_current:
+		partner = mind.pilot.partner(free)  # guidato da fuori: con chi ha deciso lui
 	if partner == &"":
 		partner = MindMemory.pick_partner(mind, free, ctx.rng)
 	if partner == &"":

@@ -1,14 +1,14 @@
 class_name NotebookScreen
 extends CanvasLayer
 ## Il taccuino del giocatore (tasto J): le pagine Voci, Persone, Indizi, Segreti,
-## In sospeso, Bugie e Casa. Non decide niente: mostra le righe già pronte delle regole
+## In sospeso, Bugie, Casa e Momenti. Non decide niente: mostra le righe già pronte delle regole
 ## pure in sim/dialogue/notebook.gd (Notebook), con i titoli dei fatti di
 ## NotebookTitles. Si crea da codice come figlio del giocatore (Player._ready) e
 ## blocca i comandi finché è aperto. Una pagina nuova è una funzione in Notebook
 ## e una riga in _fill().
 
 const LOCK_SOURCE := &"taccuino"
-const PAGES := ["Voci", "Persone", "Indizi", "Segreti", "In sospeso", "Bugie", "Casa"]
+const PAGES := ["Voci", "Persone", "Indizi", "Segreti", "In sospeso", "Bugie", "Casa", "Momenti"]
 ## Quando una pagina è vuota.
 const EMPTY := [
 	"Nessuna voce, per ora. Parla con la gente, o tendi l'orecchio quando chiacchierano tra loro.",
@@ -18,6 +18,7 @@ const EMPTY := [
 	"Nessuna promessa, nessun invito, nessun favore in sospeso.",
 	"Nessuno ti ha ancora preso in castagna. O non te ne sei accorto.",
 	"Ancora nessun lavoro finito. Il cantiere è il cavalletto dentro casa: guardalo e premi E.",
+	"Ancora niente da ricordare. I momenti importanti vissuti con qualcuno finiscono qui.",
 ]
 
 var character: Character
@@ -96,6 +97,7 @@ func _refresh() -> void:
 		_fill_pending(_pages[4], Notebook.pending(WorldState.minds.values(), GameClock.time.day(), now, names), GameClock.time.day()),
 		_fill_lies(_pages[5], Notebook.contradictions(knowledge, books, names, titles)),
 		_fill_house(_pages[6]),
+		_fill_moments(_pages[7], Notebook.moments(WorldState.scenes, WorldState.scene_works.library, names)),
 	]
 	for i in PAGES.size():
 		if int(counts[i]) == 0:
@@ -118,6 +120,17 @@ func _fill_house(page: VBoxContainer) -> int:
 			page.add_child(_line(text))
 		page.add_child(_gap())
 	return done
+
+
+## Le scene scritte a mano già vissute (scheda 19).
+func _fill_moments(page: VBoxContainer, rows: Array[Dictionary]) -> int:
+	_clear(page)
+	for r in rows:
+		var meta := "con %s, giorno %d" % [r["who"], r["day"]]
+		if r["left"]:
+			meta += ". Te ne sei andato a metà"
+		_entry(page, r["title"], meta, UiStyle.TEXT)
+	return rows.size()
 
 
 func _fill_rumors(page: VBoxContainer, rows: Array[Dictionary], now: float) -> int:

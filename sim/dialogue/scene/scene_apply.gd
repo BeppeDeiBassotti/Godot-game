@@ -8,39 +8,51 @@ extends RefCounted
 ## porta alla porta giusta (WorldScenes). Logica pura (scheda 19, P4).
 
 ## Le richieste che questa classe lascia al paese.
-const FOR_THE_WORLD: Array[StringName] = [SceneEffect.REMEMBER, SceneEffect.PACT, SceneEffect.INTENT]
+const FOR_THE_WORLD: Array[StringName] = [SceneEffect.REMEMBER, SceneEffect.PACT, SceneEffect.INTENT,
+	SceneEffect.FACT, SceneEffect.REVEAL, SceneEffect.BETWEEN, SceneEffect.PAUSE, SceneEffect.DENY, SceneEffect.SETTLE,
+	SceneEffect.DEPART, SceneEffect.LATER]
+
+
+## Le richieste che possono valere per un altro abitante (`subject`).
+const PERSONAL: Array[StringName] = [SceneEffect.REGARD, SceneEffect.TRUST, SceneEffect.SUSPICION, SceneEffect.MOOD]
 
 
 ## Esegue `requests` nell'ordine. Restituisce quelle che non ha potuto fare qui: quelle
 ## di FOR_THE_WORLD e quelle fallite (oggetto che non c'è, soldi che mancano), queste
 ## con "failed" = true, così chi chiama lo vede in F3 invece di perderle in silenzio.
-static func apply(requests: Array, mind: NpcMind, knowledge: PlayerKnowledge, player: AgentState, items: ItemRegistry, now: float, day: int) -> Array[Dictionary]:
+static func apply(requests: Array, mind: NpcMind, knowledge: PlayerKnowledge, player: AgentState, items: ItemRegistry, now: float, day: int, minds: Dictionary = {}) -> Array[Dictionary]:
 	var left: Array[Dictionary] = []
 	for request: Variant in requests:
 		var q: Dictionary = request
 		var kind := StringName(q.get("kind", &""))
 		if FOR_THE_WORLD.has(kind):
 			left.append(q)
-		elif not _one(kind, q, mind, knowledge, player, items, now, day):
+		elif not _one(kind, q, mind, knowledge, player, items, now, day, minds):
 			var failed := q.duplicate()
 			failed["failed"] = true
 			left.append(failed)
 	return left
 
 
-static func _one(kind: StringName, q: Dictionary, mind: NpcMind, knowledge: PlayerKnowledge, player: AgentState, items: ItemRegistry, now: float, day: int) -> bool:
+static func _one(kind: StringName, q: Dictionary, mind: NpcMind, knowledge: PlayerKnowledge, player: AgentState, items: ItemRegistry, now: float, day: int, minds: Dictionary) -> bool:
 	var key := StringName(q.get("key", &""))
 	var amount := float(q.get("amount", 0.0))
 	var me := AgentState.PLAYER_ID
+	# "stima +15 don_livio": vale per quell'abitante (se c'è ancora), non per chi parla
+	var whose := mind
+	if PERSONAL.has(kind) and StringName(q.get("subject", &"")) != &"":
+		whose = minds.get(StringName(q["subject"]))
+		if whose == null:
+			return false
 	match kind:
 		SceneEffect.REGARD:
-			mind.relationship_with(me).adjust_lasting(amount, 0.0)
+			whose.relationship_with(me).adjust_lasting(amount, 0.0)
 		SceneEffect.TRUST:
-			mind.relationship_with(me).adjust_lasting(0.0, amount)
+			whose.relationship_with(me).adjust_lasting(0.0, amount)
 		SceneEffect.SUSPICION:
-			mind.relationship_with(me).add_suspicion(amount)
+			whose.relationship_with(me).add_suspicion(amount)
 		SceneEffect.MOOD:
-			mind.satisfaction = clampf(mind.satisfaction + amount, 0.0, 100.0)
+			whose.agent.add_mood(amount)
 		SceneEffect.LEARN:
 			return knowledge != null and (knowledge.knows(key) or knowledge.learn(key, mind.npc_id, now))
 		SceneEffect.CLUE:
@@ -55,7 +67,13 @@ static func _one(kind: StringName, q: Dictionary, mind: NpcMind, knowledge: Play
 			var euros := int(absf(amount))
 			if euros == 0 or player == null:
 				return euros == 0
-			return Money.pay(mind.agent, player, euros) if amount > 0.0 else Money.pay(player, mind.agent, euros)
+			if amount < 0.0:
+				return Money.pay(player, mind.agent, euros)
+			# quello che non ha in tasca lo tira fuori dal cassetto: la scena non si inceppa
+			var pocket := mini(mind.agent.money, euros)
+			if pocket > 0:
+				Money.pay(mind.agent, player, pocket)
+			return pocket == euros or Money.pay(null, player, euros - pocket)
 		SceneEffect.GOAL:
 			return mind.goals.find(key) != null or mind.goals.start(key, day) != null
 		SceneEffect.RUMOR:

@@ -17,7 +17,6 @@ const HELP_LINE := "Ehi! Non riesco a passare, qualcuno mi dà una mano?"
 @export var arrive_distance := 1.2
 
 var mind: NpcMind
-var _say_timer := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
@@ -28,15 +27,10 @@ var navigation: NpcNavigation
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
 var _player_cache: Character
-## Distanze delle reazioni al giocatore (metri).
-const FLEE_DISTANCE := 15.0
-const CHASE_DISTANCE := 12.0
-const CHASE_STOP := 1.8
-const WARN_DISTANCE := 6.0
-## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
-const FACE_LOOK_DISTANCE := 8.0
-## Oltre questa distanza dal giocatore viso e testa non si aggiornano: non si vedono.
-const FACE_DETAIL_DISTANCE := 25.0
+
+## Cosa fa il corpo adesso quando non segue la mente (scappa, trema, soccorre...), per la
+## scritta sopra la testa; "" = fa quello che dice mind.current (revisione 13/12/2026, I7).
+var body_doing := ""
 ## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
 const WALKING_SPEED := 0.6
 const LATE_CHECK_SECONDS := 1.0
@@ -68,13 +62,17 @@ func _ready() -> void:
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
 	WorldState.door_knocked.connect(_on_door_knocked)
+	WorldState.agent_left.connect(func(id: StringName, _where: String) -> void: _leave_if(id))
+	WorldState.loaded.connect(func() -> void: _leave_if(mind.npc_id if WorldState.departures.is_gone(mind.npc_id) else &""))
 	GameClock.time_skipped.connect(_on_time_skipped)
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
 	dread = NpcDread.new(self)
 	reporter = NpcReport.new(self)
+	alarm = NpcAlarm.new(self)
 	law = NpcLaw.new(self)
+	break_in = NpcBreakIn.new(self)
 	gun = NpcGun.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
@@ -106,10 +104,15 @@ func _ready() -> void:
 		if not CharacterOverride.apply(model, definition.id):
 			CharacterOutfit.apply(model, definition)
 		wardrobe = NpcLook.new(self)
-		_make_gaze_pivot()
-	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
+		head_look.make_gaze_pivot()
 
 
+## Testa, sguardo e scritta sopra la testa (actors/npc/npc_head.gd).
+var head_look := NpcHead.new(self)
+## Le reazioni al giocatore che vengono prima della routine (actors/npc/npc_player_reaction.gd).
+var player_reaction := NpcPlayerReaction.new(self)
+## Davanti a una casa d'altri chiusa a chiave aspetta fuori (actors/npc/npc_locked_out.gd).
+var locked_out := NpcLockedOut.new(self)
 ## Va ad aprire la porta quando bussano (actors/npc/npc_door_visit.gd).
 var door_visit: NpcDoorVisit
 ## Le battute dette ad alta voce per quello che succede (actors/npc/npc_voice.gd).
@@ -126,13 +129,17 @@ var manners: NpcManners
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
 var fight: NpcFight
-var _stare_left := 0.0
 ## Come sta davanti a chi ha fatto una cosa grave: aggredisce, trema, scappa (NpcDread).
 var dread: NpcDread
 ## Corre a dire di un morto a chi di dovere (NpcReport).
 var reporter: NpcReport
+## La sua parte in un'emergenza (scheda 26): correre dall'autorità, andare a vedere.
+var alarm: NpcAlarm
 ## La legge (scheda 15): in cella ci resta; l'appuntato insegue i colpevoli (NpcLaw).
 var law: NpcLaw
+## Davanti a una porta chiusa a chiave con una cosa urgente da fare di là: bussa, chiama,
+## sfonda (actors/npc/npc_break_in.gd).
+var break_in: NpcBreakIn
 ## L'appuntato e la sua pistola: la tira fuori e la usa se serve (NpcGun, scheda 17).
 var gun: NpcGun
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
@@ -161,7 +168,16 @@ func _physics_process(delta: float) -> void:
 ## disegnato e non a ogni passo della fisica (su un PC lento la fisica fa anche due o
 ## tre passi per fotogramma, e ognuno rifaceva tutto).
 func _process(delta: float) -> void:
-	_update_label(delta)
+	head_look.update(delta)
+
+
+## Ha lasciato il paese per sempre (Departures): il corpo non c'è più.
+func _leave_if(id: StringName) -> void:
+	if mind == null or id != mind.npc_id:
+		return
+	spot.release()
+	remove_from_group(&"npc")
+	queue_free()
 
 
 ## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
@@ -181,6 +197,7 @@ func _think(delta: float) -> void:
 	activity = &""
 	activity_prop = &""
 	navigation.idle()
+	body_doing = ""
 	if is_knocked_out():
 		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
 	if law.jailed():
@@ -196,35 +213,56 @@ func _think(delta: float) -> void:
 		return
 	if gun.update(delta):
 		_stand_if_moving()
+		body_doing = "pistola in pugno"
 		return
 	if reflex.freezes():
 		activity = reflex.freeze_activity()
+		body_doing = "sobbalza"
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
+	if break_in.update(delta):
+		_stand_if_moving()
+		body_doing = "bussa a una porta chiusa"
+		return  # una porta chiusa a chiave e una cosa urgente di là (BreakIn)
+	if law.update(delta):
+		_stand_if_moving()
+		body_doing = "cerca chi deve fermare"
+		return  # l'appuntato con un colpevole da cercare non fa altro (regola del 13/12/2026)
+	if alarm.update(delta):
+		_stand_if_moving()
+		return  # corre dall'autorità o va a vedere cos'è stato (scheda 26)
 	if zombie_flight.update(delta):
 		_stand_if_moving()
+		body_doing = zombie_flight.doing()
 		return
 	if rescuer.update(delta):
 		_stand_if_moving()
+		body_doing = "corre a soccorrere"
 		return
+	if rescuer.crippled(delta):
+		body_doing = "chiama aiuto"
+		return  # a terra con le gambe ferite: chiama aiuto e aspetta chi arriva
 	if door_visit.update(delta):
+		body_doing = "alla porta"
 		return
-	if _react_to_player(delta):
+	if player_reaction.update(delta):
 		_stand_if_moving()
 		return
 	if manners.update(delta, _player()):
 		_stand_if_moving()
+		body_doing = "si scansa"
 		return  # un passo indietro, o gelato davanti alla mira
 	if reflex.holds(delta):
+		body_doing = "guarda cos'è stato"
 		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):
 		_stand_if_moving()
-		return
-	if law.update(delta):
-		_stand_if_moving()
+		body_doing = "corre ad avvertire"
 		return
 	if investigate.update(delta):
+		body_doing = "va a vedere"
 		return
 	if approach.update(delta, _player(), here):
+		body_doing = "ti viene incontro"
 		return
 	if mind.current == null:
 		return
@@ -237,6 +275,8 @@ func _think(delta: float) -> void:
 		# anche arrivato, se è sulla soglia fa ancora due passi dentro: lì chiude il passo e la porta
 		move_input = steer_to(_target_position())
 		wants_sprint = _is_late(delta) or bool(_gait.get("sprint", false))  # in ritardo o terrorizzato: corre (scheda 24, A3)
+		if locked_out.tired_of_waiting(delta):
+			mind.door_blocked(WorldState.make_context())  # ha trovato chiuso: sceglie altro
 		return
 	if _fetch_item(delta):
 		return
@@ -272,7 +312,23 @@ func _current_place() -> StringName:
 		_place_cache_at = global_position
 		_place_cache_target = target
 		_place_cache = WorldState.place_at(global_position, arrive_distance, target)
+		# tra i muri di casa sua, lontano da ogni segnaposto: è "a casa" (revisione I1:
+		# chi tremava in camera risultava per strada e non rispondeva alla porta). Non
+		# quando la meta è la casa stessa: lì cammina fino al posto, non si ferma all'ingresso.
+		if _place_cache == &"" and mind.home_place != &"" and target != mind.home_place \
+				and current_house != &"" and _inside_own_home():
+			_place_cache = mind.home_place
 	return _place_cache
+
+
+## Vero se è tra i muri dello stesso edificio della sua casa: non basta un edificio
+## della famiglia (l'osteria di Rosa non è "casa" per chi ci va a bere).
+func _inside_own_home() -> bool:
+	var home: PlaceInfo = WorldState.places.get(mind.home_place)
+	if home == null:
+		return false
+	var here := WorldState.buildings.building_at(global_position + Vector3.UP * 0.5)
+	return here != &"" and here == WorldState.buildings.building_at(home.position + Vector3.UP * 0.5)
 
 
 ## Arrivato a `point`: a due passi, allo stesso piano, o fermato lì vicino (c'è un mobile).
@@ -332,8 +388,24 @@ func _find_pickup(item_id: StringName) -> Pickup:
 
 ## Direzione in cui camminare per arrivare a `target`: segue la navmesh del paese
 ## (gira attorno alle case e agli altri, entra dalle porte) e si sblocca da solo.
+## Se `target` è in una casa d'altri chiusa a chiave da tutte le parti si ferma davanti
+## alla porta e aspetta lì (NpcLockedOut), invece di sbattere contro l'anta.
 func steer_to(target: Vector3) -> Vector3:
-	return navigation.steer(target, get_physics_process_delta_time())
+	var delta := get_physics_process_delta_time()
+	var outside: Variant = locked_out.goal_for(target, delta)
+	if outside is Vector3:
+		if locked_out.waiting():
+			# chi ha una cosa urgente di là non aspetta e basta: bussa, chiama, sfonda (BreakIn)
+			break_in.start(locked_out.door())
+			navigation.idle()
+			face(locked_out.door().doorway_center(), delta)
+			body_doing = "aspetta alla porta"
+			return Vector3.ZERO
+		# i curiosi davanti alla porta gli chiudono la strada: chi la può sfondare si fa largo
+		if navigation.is_settled_at(outside as Vector3) and break_in.can_break():
+			navigation.push_through()
+		return navigation.steer(outside as Vector3, delta)
+	return navigation.steer(target, delta)
 
 
 ## Bloccato senza rimedio: chiede aiuto ad alta voce e lo dice alla mente, che
@@ -363,11 +435,22 @@ func _on_time_skipped(_hours: float) -> void:
 	spot.release()
 	conversation_partner = null
 	if mind.current_target != &"" and WorldState.places.has(mind.current_target):
-		global_position = _target_position()
+		global_position = navigation.free_spot(_target_position(), _bodies_near(_target_position()))
 	velocity = Vector3.ZERO
 	navigation.reset()
 	WorldState.set_npc_position(mind.npc_id, global_position)
 	WorldState.set_npc_place(mind.npc_id, mind.current_target)
+
+
+## Dove stanno gli altri abitanti entro due metri da `point` (per non ricomparire uno
+## dentro l'altro dopo un salto dell'ora).
+func _bodies_near(point: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for node: Node in get_tree().get_nodes_in_group(&"npc"):
+		var other := node as Node3D
+		if other != null and other != self and other.global_position.distance_to(point) < 2.0:
+			out.append(other.global_position)
+	return out
 
 
 func _target_position() -> Vector3:
@@ -392,7 +475,18 @@ func _body_target() -> StringName:
 
 
 ## Una porta chiusa a chiave gli ha sbarrato la strada (vedi Door._refuse()).
-func door_blocked(_door: Node) -> void:
+func door_blocked(door: Node) -> void:
+	# con una cosa urgente da fare là dentro non rinuncia: bussa, chiama, sfonda (BreakIn)
+	# (solo la porta della casa dove deve arrivare, non una qualsiasi sulla strada)
+	if door is Door and locked_out.door() == door and break_in.start(door as Door):
+		return
+	# una porta chiusa incontrata per strada non è la meta: Ernesto di notte passava accanto
+	# alla porta della maestra e rinunciava alla miniera, 37 metri più in là (diario del 28/12)
+	if door is Door:
+		var zones: BuildingZones = WorldState.buildings
+		var up := Vector3.UP * 0.5
+		if not LockRules.door_stops_trip((door as Door).building(), zones.building_at(_target_position() + up), zones.building_at(global_position + up)):
+			return
 	mind.door_blocked(WorldState.make_context())
 
 
@@ -400,8 +494,8 @@ func door_blocked(_door: Node) -> void:
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
-	if is_dying() and player is Character:
-		(player as Character).rescue(self)
+	if needs_rescue() and player is Character:
+		(player as Character).rescue(self)  # moribondo, o ferito alle gambe che non si regge
 		return
 	var can_rob := is_knocked_out() or (player is Character and (player as Character).is_crouching)
 	if can_rob and player.has_method("open_pockets"):
@@ -410,6 +504,10 @@ func interact(player: Node) -> void:
 	if is_knocked_out():
 		return
 	var who := (player as Character).character_id if player is Character else AgentState.PLAYER_ID
+	# chi corre dall'autorità per colpa sua si lascia fermare, una volta (AlarmTalk.stoppable)
+	if who == AgentState.PLAYER_ID and AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
+		DialogueBox.open_for(self, player)
+		return
 	# chi sa di un fatto grave (un morto ammazzato, una sua bestia) non parla più
 	if Offense.shuns(mind, who):
 		say_line(dread.line())
@@ -418,7 +516,9 @@ func interact(player: Node) -> void:
 	# chi è ostile o spaventato per qualcosa di meno ti lascia spiegare, una volta per
 	# torto (ExplainTalk); a chi non ha più niente da spiegare, e a chi sta menando, no
 	if Hostility.refuses_talk(level) and (level == Hostility.Level.ATTACKING or ExplainTalk.pending(mind, who) == null):
-		say_line(voice.reaction_line(level))
+		# chi mena urla; gli altri dicono a parole che con te non parlano più
+		var refusal := level != Hostility.Level.ATTACKING
+		say_line(line_for(&"rissa_non_parlo", Assault.LINES[&"rissa_non_parlo"]) if refusal else voice.reaction_line(level))
 		return
 	DialogueBox.open_for(self, player)
 
@@ -427,7 +527,12 @@ func interact(player: Node) -> void:
 ## cammina di fretta non si ferma, dice la sua battuta sopra la testa e tira dritto.
 ## True se ha tirato dritto (il dialogo non si apre). Lo chiama DialogueBox.start().
 func brushes_off() -> bool:
-	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking())
+	if AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
+		return false  # il messaggero fermato: la corsa aspetta
+	if WorldState.law.hearing.get("officer", &"") == mind.npc_id:
+		return false  # l'appuntato che contesta un fatto: è lui che ha aperto il discorso
+	var at_counter := CounterTalk.at_counter(mind, WorldState.make_context())
+	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking(), at_counter)
 	if gate.is_empty():
 		return false
 	var situation: StringName = gate["situation"]
@@ -468,7 +573,8 @@ func is_walking() -> bool:
 	return Vector2(velocity.x, velocity.z).length() > WALKING_SPEED
 
 
-## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
+## Suggerimento sotto il mirino: parlare e, se si può, rubare (Ctrl+E, anche da in piedi);
+## accovacciati, frugare nelle tasche; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
 		return "E: fruga nelle tasche di %s (morto) · tieni E: trascinalo" % shown_name()
@@ -476,11 +582,16 @@ func interaction_hint() -> String:
 		return "E: soccorri %s, che sta morendo" % shown_name()
 	if is_knocked_out():
 		return "E: fruga nelle tasche di %s (svenuto, si riprenderà)" % shown_name()
+	if needs_rescue():
+		return "E: aiuta %s, che non si regge sulle gambe" % shown_name()
 	var player := _player()
-	if player != null and player.is_crouching:
-		var r := TheftRules.can_attempt(mind, player.character_id, true)
+	if player == null:
+		return "E: parla"
+	var r := TheftRules.can_attempt(mind, player.character_id, true)
+	if player.is_crouching:
 		return "E: fruga nelle tasche di %s" % shown_name() if r == TheftRules.Result.OK else TheftRules.MESSAGES[r]
-	return "E: parla"
+	# in piedi si vede lo stesso che si può rubare (Ctrl tenuto = accovacciato), richiesta dell'utente del 15/12/2026
+	return "E: parla · Ctrl+E: ruba" if r == TheftRules.Result.OK else "E: parla"
 
 
 ## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
@@ -491,16 +602,12 @@ func on_caught_stealing(thief: Character) -> void:
 ## Si ferma a guardare `id` per `seconds` secondi (per ora solo il giocatore).
 func look_at_for(id: StringName, seconds: float) -> void:
 	if id == AgentState.PLAYER_ID and not seated:
-		_stare_left = seconds
-
-
-func flee_point(to: Vector3) -> Vector3:
-	return _flee_point(to)
+		player_reaction.stare(seconds)
 
 
 ## Dove scappa lontano dal giocatore (`to` = dal corpo al giocatore): via di corsa;
 ## un bambino corre da un genitore, se ce n'è uno a portata (Childhood).
-func _flee_point(to: Vector3) -> Vector3:
+func flee_point(to: Vector3) -> Vector3:
 	if unharmable:
 		var parents := {}
 		for id in Childhood.parents_of(mind):
@@ -512,18 +619,33 @@ func _flee_point(to: Vector3) -> Vector3:
 	return global_position - to.normalized() * 6.0
 
 
-## Bussano alla porta di casa sua: se è in casa e sveglio va ad aprire.
+## Bussano alla porta di casa sua e tocca a lui rispondere (WorldState.knock_on_door).
+## Se è dentro va ad aprire; se è fuori lì vicino (in giardino) chiama da dov'è e va
+## incontro a chi ha bussato, senza rientrare. Se la casa è di un altro di famiglia,
+## sulla soglia dice dov'è (NpcDoorVisit, DoorTalk).
 func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, visitor: Node3D) -> void:
-	if owner_id != mind.npc_id or door_visit.is_active():
+	if owner_id != mind.npc_id or door_visit.is_active() or mind.is_asleep():
 		return
-	var at_home: bool = WorldState.is_at_home(mind.npc_id)
-	var shout := TalkGate.door(mind, GameClock.time.total_hours) if at_home else &""
+	var inside: bool = WorldState.property.inside_house(mind.npc_id, door)
+	var shout := TalkGate.door(mind, GameClock.time.total_hours)
 	if shout != &"":
-		say_line(line_for(shout, TalkGate.LINES[shout]))  # grida da dentro, non viene ad aprire
+		if inside:
+			say_line(line_for(shout, TalkGate.LINES[shout]))  # grida da dentro, non viene ad aprire
 		return
-	if VisitRules.comes_to_door(mind, visitor_id, at_home):
+	if not VisitRules.comes_to_door(mind, visitor_id, true):
+		return
+	var house_owner := door.house_owner()
+	var sought: StringName = house_owner if house_owner != mind.npc_id else &""
+	if inside:
 		say_line(line_for(&"porta_chiede", VisitRules.LINES[&"porta_chiede"]))
-		door_visit.start(door, visitor)
+	else:
+		say_line(line_for(&"porta_fuori", VisitRules.LINES[&"porta_fuori"]))
+	door_visit.start(door, visitor, not inside, sought)
+
+
+## Il dialogo alla porta si apre: chi ha aperto al posto del padrone dice dov'è.
+func door_opening(session: DialogueSession) -> void:
+	door_visit.opening(session)
 
 
 ## Risposta data sulla soglia (DialogueBox, "Posso entrare?").
@@ -554,69 +676,10 @@ func _stand_if_moving() -> void:
 		spot.release()
 
 
-## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,
-## lo avverte o si gira a guardare se ha sentito qualcosa. True se se ne occupa.
-func _react_to_player(delta: float) -> bool:
-	voice.tick(delta)
-	var player := _player()
-	if player == null or mind.is_asleep():
-		return false
-	voice.passing(player)
-	var to := player.global_position - global_position
-	to.y = 0.0
-	var dist := to.length()
-	var level := mind.hostility_toward(player.character_id)
-	if unharmable and level in [Hostility.Level.ATTACKING, Hostility.Level.HOSTILE]:
-		level = Hostility.Level.FLEEING  # un bambino non mena e non insegue: scappa
-	var aw: Awareness = mind.awareness.get(player.character_id)
-	if level != Hostility.Level.ATTACKING and dread.update(delta, player, dist, aw != null and aw.detected):
-		return true
-	if _stare_left > 0.0:
-		# si ferma a guardarlo mentre gli dice qualcosa (un rimprovero, "cosa ci fai lì?")
-		_stare_left -= delta
-		face(player.global_position, delta)
-		return true
-	match level:
-		Hostility.Level.ATTACKING:
-			if fight.update(delta, player, dist):
-				voice.react(level)
-				return true
-		Hostility.Level.FLEEING:
-			if dist < FLEE_DISTANCE:
-				move_input = steer_to(_flee_point(to))
-				wants_sprint = true
-				voice.react(level)
-				return true
-		Hostility.Level.HOSTILE:
-			if dist < CHASE_DISTANCE:
-				if dist > CHASE_STOP:
-					move_input = steer_to(player.global_position)
-					wants_sprint = dist > 4.0
-				else:
-					face(player.global_position, delta)
-				voice.react(level)
-				return true
-		Hostility.Level.WARNING:
-			if dist < WARN_DISTANCE and aw != null and aw.detected:
-				face(player.global_position, delta)
-				voice.react(level)
-				return true
-	# Ha sentito o intravisto qualcosa: si ferma e si gira a guardare.
-	if aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS:
-		if aw.seeing:
-			return false  # lo vede arrivare in piena vista: lo segue con lo sguardo, non chiede "chi c'è?"
-		face(player.global_position, delta)
-		if voice.can_speak():
-			say_line(line_for(&"insospettito", "Chi c'è?"))
-			voice.hush(2.0)
-		return true
-	return false
-
-
 ## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
 ## `listener` = a chi la dice (il giocatore, se non si sa).
 func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
-	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng, &"", &"", MoodRules.state(mind, GameClock.time.total_hours))
+	var line := PlayerTalk.choose_line(dialogue_books(), situation, mind, GameClock.time.total_hours, GameClock.time.hour(), WorldState.rng)
 	var text := LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
 	return PlayerTalk.with_greeting(text, mind, GameClock.time.hour())
 
@@ -682,92 +745,19 @@ func shown_name() -> String:
 
 
 func say_line(text: String) -> void:
-	label.text = "%s: %s" % [shown_name(), text]
-	_say_timer = 6.0
+	head_look.say(text)
 
 
-func _update_label(delta: float) -> void:
-	_bubble.follow(mind.reaction, delta)
-	_scale_label()
-	if visage != null and _near_player(FACE_DETAIL_DISTANCE):
-		var look: Variant = reflex.look_point()
-		if look != null:
-			pass  # un rumore, uno sparo: guarda là, anche mentre parla
-		elif conversation_partner != null:
-			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
-		elif glance.look_point() != null:
-			look = glance.look_point()  # uno che passa
-		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
-			look = _player().global_position + Vector3(0, 1.6, 0)
-		visage.follow(mind, look, delta)
-		_turn_head(look, delta)
-	if conversation_partner != null:
-		return  # le battute sono nella finestra di dialogo
-	if _say_timer > 0.0:
-		_say_timer -= delta
-		return
-	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
-	label.text = "%s\n%s" % [shown_name(), doing]
-
-
-func _near_player(distance: float) -> bool:
+## Vero se il giocatore è entro `distance` (o non c'è, o ci sta parlando): viso e
+## sguardo si aggiornano solo da vicino.
+func near_player(distance: float) -> bool:
 	var p := _player()
 	return p == null or conversation_partner != null or p.global_position.distance_squared_to(global_position) < distance * distance
 
 
-## Quanto gira la testa verso chi guarda (oltre agli occhi) e quanto in fretta.
-const HEAD_TURN_MAX := deg_to_rad(40.0)
-const HEAD_TILT_MAX := deg_to_rad(15.0)
-const HEAD_TURN_SPEED := 5.0
-## Un perno sotto la testa animata: l'animazione muove "Head", lo sguardo gira questo.
-var _gaze_pivot: Node3D
-
-
-func _make_gaze_pivot() -> void:
-	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
-	if head == null:
-		return
-	_gaze_pivot = Node3D.new()
-	_gaze_pivot.name = "Sguardo"
-	var parts := head.get_children()
-	head.add_child(_gaze_pivot)
-	for part in parts:
-		part.reparent(_gaze_pivot, false)
-
-
-## Gira un po' la testa verso `look` (dove guarda, o null = dritto davanti).
-func _turn_head(look: Variant, delta: float) -> void:
-	if _gaze_pivot == null:
-		return
-	var yaw := 0.0
-	var pitch := 0.0
-	if look is Vector3 and not is_knocked_out() and not mind.is_dead():
-		var head := _gaze_pivot.get_parent() as Node3D
-		var local := head.global_transform.affine_inverse() * (look as Vector3)
-		if local.z < 0.0:  # davanti: dietro le spalle non si gira
-			yaw = clampf(atan2(-local.x, -local.z), -HEAD_TURN_MAX, HEAD_TURN_MAX)
-			pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -HEAD_TILT_MAX, HEAD_TILT_MAX)
-	var k := clampf(HEAD_TURN_SPEED * delta, 0.0, 1.0)
-	_gaze_pivot.rotation.y = lerp_angle(_gaze_pivot.rotation.y, yaw, k)
-	_gaze_pivot.rotation.x = lerp_angle(_gaze_pivot.rotation.x, pitch, k)
-
-
-## La scritta sopra la testa segue la testa (seduto, chino, a terra), sempre alla
-## stessa distanza sopra di lei, in proporzione alla statura (cappelli compresi).
-const LABEL_ABOVE_HEAD := 0.72
-
-
-func _follow_head_with_label() -> void:
-	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D if model != null else null
-	if head == null:
-		return
-	label.global_position = head.global_position + Vector3.UP * (LABEL_ABOVE_HEAD * body_scale())
-
-
-## Grandezza della scritta: le regole comuni di FloatingLabel (si legge anche da lontano).
-func _scale_label() -> void:
-	_follow_head_with_label()
-	FloatingLabel.fit(label)
+## Dove guarda la testa, in pianta (la vista parte da qui: actors/npc/perception.gd).
+func gaze_forward() -> Vector3:
+	return head_look.gaze_forward()
 
 
 ## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera

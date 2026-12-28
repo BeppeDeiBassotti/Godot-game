@@ -20,6 +20,34 @@ static func seen(catalog: SecretCatalog, knowledge: PlayerKnowledge, thing: Stri
 	return _find(knowledge, valid, hour, SecretRules.HOW_SEEN)
 
 
+## Ha esaminato un oggetto che è un indizio (world/indizio.gd, tasto E): segna la cosa
+## come vista (e gli indizi che valgono adesso) e dice cosa scrivere nella pagina: le righe degli indizi che il giocatore ha di questa cosa e
+## la nota in fondo. Gli indizi appena trovati escono dagli avvisi (li dice già la pagina).
+static func examine(knowledge: PlayerKnowledge, thing: StringName, hour: float) -> Dictionary:
+	var clues := knowledge.secrets_catalog().clues_for(Clue.Kind.PLACE, thing)
+	var had: Dictionary = {}
+	for c in clues:
+		had[c.id] = knowledge.has_clue(c.id)
+	knowledge.see(thing, hour)
+	var rows: Array[String] = []
+	var fresh := false
+	for c in clues:
+		if not knowledge.has_clue(c.id):
+			continue
+		rows.append(c.note)
+		if not had[c.id]:
+			fresh = true
+			knowledge.fresh_clues.erase(c.id)
+	var footer := ""
+	if rows.is_empty():
+		rows.append("Lo guardi bene da tutte le parti, ma adesso non ti dice niente di strano.")
+	elif fresh:
+		footer = "Segnato nel taccuino (J)."
+	else:
+		footer = "È già nel taccuino (J)."
+	return {"rows": rows, "footer": footer}
+
+
 ## Ha sentito una voce (raccontata a lui o origliata): se è il fatto di un segreto,
 ## da adesso è almeno un sospetto.
 static func heard(catalog: SecretCatalog, knowledge: PlayerKnowledge, m: Memory, hour: float) -> Array[Clue]:

@@ -89,7 +89,7 @@ static func attention(personality: Personality) -> float:
 
 
 ## Al chiuso = soffitto sopra e muri attorno in almeno ENCLOSED_MIN_WALLS direzioni su
-## WALL_DIRECTIONS (i numeri li misura il corpo, `Character._update_house`).
+## WALL_DIRECTIONS (i numeri li misura il corpo, `CharacterMotion.update_house`).
 static func is_indoor(has_ceiling: bool, walls_hit: int) -> bool:
 	return has_ceiling and walls_hit >= ENCLOSED_MIN_WALLS
 

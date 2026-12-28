@@ -173,6 +173,13 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 			DialogueOption.Kind.THRESHOLD:
 				if o.move == ThresholdTalk.Move.ASK:
 					_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
+				elif o.move == ThresholdTalk.Move.EXCUSE:
+					_mark(o, Kind.DECEIVE, ThresholdTalk.excuse_chance(s.mind), _people_factors(s.mind))
+			DialogueOption.Kind.TRESPASS:
+				if o.move == TrespassTalk.Move.STAY:
+					_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
+				elif o.move == TrespassTalk.Move.EXCUSE:
+					_mark(o, Kind.DECEIVE, TrespassTalk.excuse_chance(s.mind, s.trespass), _people_factors(s.mind))
 			DialogueOption.Kind.ASK_FAVOUR:
 				if o.favour != null:
 					_mark(o, Kind.CONVINCE, favour_chance(s, o.favour), _favour_factors(s), true)
@@ -181,7 +188,7 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 				if wrong != null:
 					_mark(o, Kind.CONVINCE, apology_chance(s.mind, wrong), _apology_factors(s.mind, wrong), true)
 			DialogueOption.Kind.PRESS:
-				if o.act == PhraseActs.THREAT:
+				if o.act == PhraseActs.THREAT or o.act == PhraseActs.DEATH_THREAT:
 					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 				elif o.act == PhraseActs.CALM:
 					_mark(o, Kind.CONVINCE, PressTalk.calm_chance(s, ctx), _calm_factors(s, ctx))
@@ -192,6 +199,33 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
 				elif o.secret != null and o.act == SecretTalk.DENOUNCE:
 					_mark(o, Kind.CONVINCE, SecretTalk.denounce_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretTalk.level(s, o.secret) >= SecretRules.Level.PROOF)
+			DialogueOption.Kind.LAW:
+				# alibi e testimone non hanno percentuale: decidono i fatti (Defense)
+				if o.move == LawTalk.Move.SEARCH:
+					_mark(o, Kind.CONVINCE, LawTalk.search_chance(s), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.BLAME and o.person != &"":
+					_mark(o, Kind.DECEIVE, LawTalk.blame_chance(s, o, ctx), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.SELF_DEFENSE and Defense.attacked_first(ctx.minds, s.law_ask) == null:
+					# con un testimone regge da sé (niente percentuale); senza, è carisma
+					_mark(o, Kind.DECEIVE, Defense.self_defense_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.BRIBE:
+					_mark(o, Kind.CONVINCE, Defense.bribe_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, LawTalk.threat_chance(s, ctx), _threat_factors(s, ctx))
+			DialogueOption.Kind.ALARM when bool(s.alarm_ask.get("why", false)):
+				if o.move == AlarmTalk.Move.ACCIDENT:
+					_mark(o, Kind.CONVINCE, AlarmTalk.accident_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.PAY:
+					_mark(o, Kind.CONVINCE, AlarmTalk.pay_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
+			DialogueOption.Kind.ALARM:
+				if o.move == AlarmTalk.Move.DENY:
+					var alarm: Alarm = s.alarm_ask.get("alarm")
+					var lie := alarm != null and alarm.culprit == AgentState.PLAYER_ID
+					_mark(o, Kind.DECEIVE if lie else Kind.CONVINCE, AlarmTalk.deny_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 			DialogueOption.Kind.CHALLENGE:
 				var item: ItemInstance = s.challenge.get("item")
 				if item != null and Challenge.CREDIBLE.has(o.move):

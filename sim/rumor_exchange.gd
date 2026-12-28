@@ -13,6 +13,8 @@ extends RefCounted
 ## `rules`: RumorDistortion.setup(); con `rules.enabled` falso le voci passano come sono
 ## (nessuno esagera, sbaglia posto o dà la colpa a un altro).
 static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = [], rules: RumorDistortion.Setup = null) -> Memory:
+	if speaker.pilot != null and speaker.pilot.active:
+		return _tell_chosen(speaker, listener, rng, now)
 	var distort := rules == null or rules.enabled
 	var candidates: Array[Memory] = []
 	var purpose := SocialTalk.pick(speaker, listener)
@@ -31,35 +33,59 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	for m in candidates:
 		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m) or SecretRules.keeps(speaker, m):
 			continue  # già sentita, un guaio suo che un riservato si tiene, o un segreto
+		if m.subject == listener.npc_id and m.is_true:
+			continue  # una cosa che ha fatto lui: non gliela si viene a raccontare
+		if SocialTalk.idle_slander(m, listener):
+			continue  # "ha parlato male di": interessa solo a chi ci tiene
 		var heard: Memory
 		if SocialTalk.protects(speaker, m):
 			# il male di un amico se lo tiene, o lo scarica su uno che non sopporta
 			var goat := RumorDistortion.scapegoat(speaker, listener, m, rules)
 			if goat == &"":
 				continue
-			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng)
+			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng, now)
 			if listener.memory.knows(heard.key()):
 				continue
 		else:
 			# spente: il tiro si fa lo stesso (probabilità zero), così il resto del paese
 			# non cambia accendendo o spegnendo l'opzione
-			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker) if distort else 0.0, rng)
+			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker) if distort else 0.0, rng, now)
 			if distort:
 				RumorDistortion.cap_weight(heard, m)
 				RumorDistortion.detail(heard, m, speaker, listener, homes)
-		# La fiducia nella fonte pesa sull'affidabilità percepita.
-		var trust := listener.trust_for(speaker.npc_id)
-		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
-		SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
-		listener.memory.add(heard)
-		LawRules.share_report(speaker, listener, heard)
-		react_to_rumor_about_self(listener, heard)
-		# un altro nome del giocatore? se ne accorge (PlayerNames)
-		PlayerNames.on_heard(listener, heard, now)
-		# una risposta del giocatore sulla sua vita: se la segna, e la confronta (PlayerStory)
-		PlayerStory.on_heard(listener, heard, now)
+		_deliver(speaker, listener, heard, m, now)
+		return heard
+	# niente da raccontare: chi detesta qualcuno ne parla male lo stesso (Loathing)
+	Loathing.slander(speaker, listener, now)
+	return null
+
+
+## Un abitante guidato da fuori (MindPilot) racconta solo quello che ha deciso lui
+## (`pilot.tell`), così com'è: niente tiro della voglia, niente deformazione.
+static func _tell_chosen(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float) -> Memory:
+	for key: String in speaker.pilot.tell:
+		var m := speaker.memory.find_by_key(key)
+		if m == null or listener.memory.knows(key) or m.subject == listener.npc_id:
+			continue
+		var heard := m.retold(speaker.npc_id, 0.0, rng, now)
+		_deliver(speaker, listener, heard, m, now)
 		return heard
 	return null
+
+
+## `listener` sente `heard` (la versione di `speaker` del suo ricordo `m`) e ne tira le somme.
+static func _deliver(speaker: NpcMind, listener: NpcMind, heard: Memory, m: Memory, now: float) -> void:
+	# La fiducia nella fonte pesa sull'affidabilità percepita.
+	var trust := listener.trust_for(speaker.npc_id)
+	heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
+	SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
+	listener.memory.add(heard)
+	LawRules.share_report(speaker, listener, heard)
+	react_to_rumor_about_self(listener, heard)
+	# un altro nome del giocatore? se ne accorge (PlayerNames)
+	PlayerNames.on_heard(listener, heard, now)
+	# una risposta del giocatore sulla sua vita: se la segna, e la confronta (PlayerStory)
+	PlayerStory.on_heard(listener, heard, now)
 
 
 ## Chi sente una voce falsa su di sé sa che è falsa: se la prende con chi

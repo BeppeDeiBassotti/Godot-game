@@ -2,7 +2,7 @@ extends Node3D
 ## Foto di tutte le animazioni dell'omino, a gruppi di 8, ferme a metà, con l'oggetto di
 ## scena dell'attività in mano (non fa parte del gioco). Serve per le PR sul corpo.
 ## Uso (con xvfb-run e Vulkan, vedi docs/PASSAGGIO.md):
-##   godot --path . res://tools/foto/animazioni.tscn -- file=/percorso/foto [a=0.5]
+##   godot --path . res://tools/foto/animazioni.tscn -- file=/percorso/foto [a=0.5] [solo=nome1,nome2] [lato=1]
 ## Scrive <file>_1.png, <file>_2.png, ... Esce da solo.
 
 const MODEL := preload("res://actors/character/character_model.tscn")
@@ -11,6 +11,8 @@ const SPACING := 1.25
 
 var _out := ""
 var _at := 0.5
+var _only: PackedStringArray = []
+var _side := false
 var _names: PackedStringArray = []
 var _page := 0
 var _frames := 0
@@ -23,6 +25,10 @@ func _ready() -> void:
 			_out = a.substr(5)
 		elif a.begins_with("a="):
 			_at = float(a.substr(2))
+		elif a.begins_with("solo="):
+			_only = a.substr(5).split(",")
+		elif a == "lato=1":
+			_side = true  # di fianco: si vedono meglio passi e strisciate
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.62, 0.68, 0.74)
@@ -50,6 +56,12 @@ func _ready() -> void:
 	var probe := MODEL.instantiate() as CharacterModel
 	_names = (probe.get_node("AnimationPlayer") as AnimationPlayer).get_animation_list()
 	probe.free()
+	if not _only.is_empty():
+		var kept: PackedStringArray = []
+		for n in _names:
+			if _only.has(n):
+				kept.append(n)
+		_names = kept
 	_show_page()
 
 
@@ -64,7 +76,7 @@ func _show_page() -> void:
 		var m := MODEL.instantiate() as CharacterModel
 		add_child(m)
 		m.position = Vector3((i - (count - 1) * 0.5) * SPACING, 0, 0)
-		m.rotation_degrees.y = 150.0  # di tre quarti, verso la camera
+		m.rotation_degrees.y = 90.0 if _side else 150.0  # di fianco, o di tre quarti verso la camera
 		m.anim.play(anim_name)
 		m.anim.seek(m.anim.current_animation_length * _at, true)
 		m.anim.pause()

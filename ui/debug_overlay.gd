@@ -5,7 +5,7 @@ extends CanvasLayer
 ##   COMPATTA: orologio e una riga per NPC, piccola, in alto a sinistra;
 ##   COMPLETA: scheda dell'NPC più vicino (bisogni a barre, cosa fa e perché,
 ##     a cosa pensa, cosa ricorda, cosa pensa di te) e una riga per gli altri;
-## TODO(milestone 2): grafo delle relazioni e memorie sopra la testa degli NPC.
+## TODO(strumenti): grafo delle relazioni e memorie sopra la testa degli NPC.
 
 enum Mode { COMPATTA, COMPLETA, NASCOSTA }
 
@@ -65,6 +65,7 @@ func _full(lines: PackedStringArray) -> void:
 	for h: Household in WorldState.households.values():
 		houses.append("%s: dispensa %d%s%s" % [", ".join(h.members), h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
 	lines.append("Case: " + "  |  ".join(houses))
+	lines.append("Luci accese: %s" % (", ".join(WorldState.lights.lit.keys()) if not WorldState.lights.lit.is_empty() else "nessuna"))
 	var shops: PackedStringArray = []
 	for id: StringName in WorldState.shops:
 		shops.append("%s %s" % [MemoryText.pretty(id), "aperta" if WorldState.shops[id] else "chiusa"])
@@ -92,6 +93,8 @@ func _full(lines: PackedStringArray) -> void:
 		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
 			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	lines.append("Arena degli zombie: %s" % WorldState.waves.describe())
+	if player != null:
+		lines.append("Stanza: " + _room_line(player))
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Debiti: %s" % WorldState.debts.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
@@ -148,6 +151,15 @@ func _full(lines: PackedStringArray) -> void:
 	_deaths(lines)
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
+
+
+## In che stanza sei, di chi è e come ci stai agli occhi del padrone (RoomRules).
+func _room_line(player: Character) -> String:
+	var room := player.current_room
+	var host: NpcMind = WorldState.minds.get(room.owner_id) if room != null else null
+	if host == null:
+		return RoomRules.describe(room, RoomRules.Verdict.FREE, GameClock.time.hour(), room == null or WorldState.property.room_open(room))
+	return RoomRules.describe(room, WorldState.property.room_verdict(host, player.character_id, room), GameClock.time.hour(), WorldState.property.room_open(room))
 
 
 ## I morti del paese (per sempre: WorldState.deaths), di cosa e per mano di chi.

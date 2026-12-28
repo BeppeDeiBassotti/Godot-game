@@ -56,7 +56,8 @@ func holds(minds: Dictionary, ctx: WorldContext, state: int, cast: Dictionary) -
 		STATES:
 			return values.has(StringName(DirectorLogic.STATE_NAMES[state]))
 		RESENTS:
-			return who.regard_for(whom) < from and not who.intentions.is_resting(Intention.TELL_OFF, whom, ctx.day)
+			# chi detesta di nascosto non fa scenate in piazza
+			return Loathing.shown_regard(who, whom) < from and not who.intentions.is_resting(Intention.TELL_OFF, whom, ctx.day)
 		LIKES:
 			return who.regard_for(whom) >= from
 		TRAIT:

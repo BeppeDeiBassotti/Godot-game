@@ -69,7 +69,7 @@ func _ground(pos: Vector3) -> Variant:
 	# solo sul terreno (il corpo statico del .glb sta sotto il nodo "Terreno"), non sulle strade
 	var n := String(hit.collider.name)
 	var parent := String(hit.collider.get_parent().name)
-	if n.contains("Strade") or not (n.contains("Terreno") or parent.contains("Terreno")):
+	if n.contains("Strade") or n.contains("Greto") or not (n.contains("Terreno") or parent.contains("Terreno")):
 		return null
 	if hit.normal.angle_to(Vector3.UP) > deg_to_rad(max_slope_deg):
 		return null

@@ -100,14 +100,14 @@ Più avanti (sezione 7, C3): chi ha poca intesa può venire **a pagamento** (`Mo
 
 Quattro effetti da 0 a 1 (`RenovationRules.level()`), somma dei lavori finiti; `comfort()` è la media ("casa sistemata al 45%").
 
-| Effetto | Viene da | A cosa servirà (C4) |
+| Effetto | Viene da | A cosa serve |
 | --- | --- | --- |
-| `riparo` | tetto | con la pioggia dentro non ci si bagna; gli oggetti lasciati in casa non si rovinano |
-| `tepore` | finestre, stufa | la stufa si può accendere; di notte e d'inverno il sonno rende di più |
+| `riparo` | tetto | di notte non entrano freddo e umido: si dorme meglio, soprattutto con la nebbia (nel gioco non piove) |
+| `tepore` | finestre, stufa | si dorme meglio e si guarisce dormendo; la stufa accesa cura e tira su il morale |
 | `riposo` | letto | quanto rende un'ora di sonno a casa |
-| `acqua` | tubi, rubinetto | acqua pulita: bere e lavarsi a casa rendono come alla fontana |
+| `acqua` | tubi, rubinetto | acqua pulita: bere e lavarsi a casa rendono di più |
 
-Oggi gli effetti si **calcolano e si vedono in F3**, ma non cambiano ancora i bisogni: il materasso e il rubinetto di oggi funzionano come prima. Collegarli è il passo C4, insieme ai mobili, per non cambiare l'equilibrio dei bisogni del giocatore due volte.
+Dal 28/12/2026 (C4) gli effetti cambiano davvero come si vive in casa: numeri e regole in `docs/sistemi/casa_della_zia.md`, "Vivere meglio".
 
 Quando un lavoro finisce `WorldState` emette `house_job_done(job_id)`: è l'aggancio per il modello della casa che cambia, il suono, l'avviso a schermo e la voce in paese.
 
@@ -117,10 +117,10 @@ Quando un lavoro finisce `WorldState` emette `house_job_done(job_id)`: è l'agga
 | --- | --- | --- |
 | C1 | Regole, dati, stato salvato, aiuto come favore, F3, test (questa PR) | fatto (06/12/2026) |
 | C2 | I 14 materiali come oggetti (`genera_oggetti.py`) con i prezzi | fatto (06/12/2026) |
-| C2b | Dove si trovano nel mondo: scaffali del negozio della Pina, cortile di Ernesto, cascina, banco del fabbro, piode attorno alla casa (`genera_paese.py`) | chi tiene `genera_paese.py` nella 0.10 |
+| C2b | **Fatto (22/12)**: i materiali nel paese (dispensa della Pina, assi di Ernesto, mattoni e tubi alla miniera, paglia in cascina, piode dietro la casa) e gli attrezzi della zia nella sua credenza (`genera_paese.py`) | fatto |
 | C3 | **Fatto (06/12)**: il cantiere nel gioco (cavalletto in casa, E apre la finestra dei lavori: posa i materiali, lavora un'ora col tempo che passa); "Mi darebbe una mano?" tra le chiacchiere come favore, con la percentuale; pagina **Casa** nel taccuino. Senza toccare i file dei dialoghi | fatto |
 | C3b | Un punto per ogni parte della casa al posto del cavalletto unico, l'animazione del lavoro, aiuto pagato, battute per abitante sull'aiuto | dopo S6 dei segreti e con le piante nuove (0.10) |
-| C4 | Gli effetti sui bisogni (sonno, acqua, freddo, pioggia), stufa accendibile; il modello della casa che cambia a ogni lavoro (varianti di tetto, scuri, vetri in `genera_case.py`) | con la 0.10 (case e stanze): stesso generatore |
+| C4 | **Fatto (28/12)**: ogni lavoro cambia il modello della casa (`casa_giocatore_lavori.glb`, un pezzo prima e uno dopo) e la vita di chi ci abita (sonno, risveglio, acqua, stufa accendibile: `HouseComfort`) | fatto |
 | C5 | Il paese che ne parla: un lavoro finito è un fatto (`RumorBus.report()`), chi ha aiutato lo racconta, il regista conta la casa nel polso (coesione) | dopo C3 |
 | poi | Lavori in più (cantina, orto, porta, imbiancare), mobili da costruire, aiutare gli altri con le loro case | dopo la 1.0, se piace |
 

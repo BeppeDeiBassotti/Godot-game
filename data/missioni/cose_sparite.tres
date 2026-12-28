@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_vfngl"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_effect.gd" id="2_dh28u"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_qnkkl"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="4_5f3an"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="5_ykha7"]
+
+[sub_resource type="Resource" id="Resource_ijgfq"]
+script = ExtResource("2_dh28u")
+kind = &"reveal"
+key = &"gazza"
+text = "ines"
+
+[sub_resource type="Resource" id="Resource_1yhox"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_755wx"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = -15.0
+subject = &"michele"
+
+[sub_resource type="Resource" id="Resource_xwhvo"]
+script = ExtResource("2_dh28u")
+kind = &"trust"
+amount = -15.0
+subject = &"michele"
+
+[sub_resource type="Resource" id="Resource_hgn43"]
+script = ExtResource("2_dh28u")
+kind = &"give"
+key = &"minestra"
+
+[sub_resource type="Resource" id="Resource_enh7k"]
+script = ExtResource("2_dh28u")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_s5u0k"]
+script = ExtResource("3_qnkkl")
+kind = &"secret"
+key = &"gazza"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_qewew"]
+script = ExtResource("1_vfngl")
+id = &"detto_a_ines"
+title = "Detto alla mamma"
+npc = &"ines"
+label = "È una gazza. Quella di Michele. Le cose sono in una latta, sotto il carretto in piazza."
+when = Array[ExtResource("3_qnkkl")]([SubResource("Resource_s5u0k")])
+line = "Una gazza. Di Michele. Lo sapevo che c'entravano le ali, te l'avevo detto che avevo un'idea. Mio figlio non parla con le persone e ha ammaestrato un uccello ladro. Lo sgrido? Lo sgrido. Poi gli chiedo come ha fatto. Tieni, questa l'ho fatta stamattina: te la sei guadagnata."
+epilogue = "Ines ha riavuto il ditale e Michele una sgridata. A te è toccata una minestra, e un bambino che per un po' non ti guarda."
+effects = Array[ExtResource("2_dh28u")]([SubResource("Resource_ijgfq"), SubResource("Resource_1yhox"), SubResource("Resource_755wx"), SubResource("Resource_xwhvo"), SubResource("Resource_hgn43"), SubResource("Resource_enh7k")])
+
+[sub_resource type="Resource" id="Resource_rf53c"]
+script = ExtResource("2_dh28u")
+kind = &"pact"
+key = &"gazza"
+text = "silenzio"
+
+[sub_resource type="Resource" id="Resource_wrpjh"]
+script = ExtResource("2_dh28u")
+kind = &"trust"
+amount = 25.0
+
+[sub_resource type="Resource" id="Resource_aco76"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_ojhgw"]
+script = ExtResource("2_dh28u")
+kind = &"clue"
+key = &"una_frase_intera@poesie"
+
+[sub_resource type="Resource" id="Resource_lpvxj"]
+script = ExtResource("2_dh28u")
+kind = &"mood"
+amount = 15.0
+subject = &"ines"
+
+[sub_resource type="Resource" id="Resource_ug6q2"]
+script = ExtResource("2_dh28u")
+kind = &"later"
+key = &"dopo"
+amount = 1.0
+later = SubResource("Resource_lpvxj")
+
+[sub_resource type="Resource" id="Resource_gjcy8"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = 5.0
+subject = &"ines"
+
+[sub_resource type="Resource" id="Resource_blb8l"]
+script = ExtResource("2_dh28u")
+kind = &"later"
+key = &"dopo"
+amount = 1.0
+later = SubResource("Resource_gjcy8")
+
+[sub_resource type="Resource" id="Resource_nu7da"]
+script = ExtResource("3_qnkkl")
+kind = &"secret"
+key = &"gazza"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_e4b47"]
+script = ExtResource("1_vfngl")
+id = &"patto_con_michele"
+title = "Una frase intera"
+npc = &"michele"
+label = "So della gazza, e della latta. Riporta tu le cose, di notte. Io non ho visto niente."
+when = Array[ExtResource("3_qnkkl")]([SubResource("Resource_nu7da")])
+line = "Mh. Le riporto stanotte. Tutte. Anche la chiave. Mio papà di notte va nella montagna. Io non ho visto niente neanche io."
+epilogue = "Le cose sparite tornano sui davanzali, di notte, una alla volta. In paese nessuno sa come. Michele ti ha detto una frase intera, e non era sulla gazza."
+effects = Array[ExtResource("2_dh28u")]([SubResource("Resource_rf53c"), SubResource("Resource_wrpjh"), SubResource("Resource_aco76"), SubResource("Resource_ojhgw"), SubResource("Resource_ug6q2"), SubResource("Resource_blb8l")])
+
+[sub_resource type="Resource" id="Resource_tes04"]
+script = ExtResource("2_dh28u")
+kind = &"reveal"
+key = &"gazza"
+text = "paese"
+
+[sub_resource type="Resource" id="Resource_vi01p"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_we1qn"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = -15.0
+subject = &"ines"
+
+[sub_resource type="Resource" id="Resource_vqerj"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = -15.0
+subject = &"ernesto"
+
+[sub_resource type="Resource" id="Resource_fqd4x"]
+script = ExtResource("2_dh28u")
+kind = &"regard"
+amount = -10.0
+subject = &"michele"
+
+[sub_resource type="Resource" id="Resource_xwv5v"]
+script = ExtResource("3_qnkkl")
+kind = &"secret"
+key = &"gazza"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_w7s26"]
+script = ExtResource("1_vfngl")
+id = &"lo_sa_la_fontana"
+title = "Lo sa anche la fontana"
+npc = &"rosa"
+label = "Lo sai chi ruba i ditali in paese, Rosa? Una gazza. Quella di Michele."
+when = Array[ExtResource("3_qnkkl")]([SubResource("Resource_xwv5v")])
+line = "Una gazza! Del figlio dell'Ernesto! Oh, tesoro, questa è meglio del caffè. Aspetta che lo sappia il dottore, che per quegli occhiali ha dato la colpa a mezzo paese. Prima di sera lo sa anche la fontana."
+epilogue = "Prima di sera lo sapeva tutto il paese. Le cose sono tornate ai padroni tra le risate. In casa di Ernesto non ha riso nessuno, e si ricordano chi l'ha raccontato."
+effects = Array[ExtResource("2_dh28u")]([SubResource("Resource_tes04"), SubResource("Resource_vi01p"), SubResource("Resource_we1qn"), SubResource("Resource_vqerj"), SubResource("Resource_fqd4x")])
+
+[sub_resource type="Resource" id="Resource_6qafm"]
+script = ExtResource("3_qnkkl")
+kind = &"secret"
+key = &"gazza"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_rknbe"]
+script = ExtResource("4_5f3an")
+id = &"ladro"
+kind = 4
+text = "Scopri chi fa sparire le cose che luccicano"
+hint = "Sta' in piazza e guarda i davanzali. Nino ne sa qualcosa. E sotto il vecchio carretto c'è una latta."
+when = Array[ExtResource("3_qnkkl")]([SubResource("Resource_6qafm")])
+
+[sub_resource type="Resource" id="Resource_t7q4w"]
+script = ExtResource("4_5f3an")
+id = &"decidi"
+kind = 5
+text = "Decidi a chi dirlo"
+hint = "A Ines, che è sua madre. A Michele, che non parla. O a Rosa, cioè a tutto il paese."
+
+[resource]
+script = ExtResource("5_ykha7")
+id = &"cose_sparite"
+title = "Il ditale d'argento"
+giver = &"ines"
+summary = "A Ines è sparito dal davanzale il ditale d'argento di sua madre. E non è la prima cosa piccola e luccicante che sparisce in paese: gli occhiali di riserva del dottore, una chiave."
+min_affection = 6.0
+ask_label = "Hai perso qualcosa, Ines?"
+turn_in_label = "Per il tuo ditale…"
+objectives = Array[ExtResource("4_5f3an")]([SubResource("Resource_rknbe"), SubResource("Resource_t7q4w")])
+reward_text = "Dipende da come la chiudi"
+endings = Array[ExtResource("1_vfngl")]([SubResource("Resource_qewew"), SubResource("Resource_e4b47"), SubResource("Resource_w7s26")])
+lines = {
+"accettata": "Grazie. È piccolo così, con un bordo di fiorellini. In piazza si rammenda e si ascolta: comincia da lì.",
+"offerta": "Il ditale. Quello d'argento, di mia madre. L'avevo sul davanzale, mi giro per il filo e non c'è più. E non è il primo: al dottore sono spariti gli occhiali di riserva, in chiesa una chiave. Cose piccole, che luccicano. Un ladro che prende un ditale e lascia il portafoglio l'hai mai sentito? Guarda un po' in giro, tu che hai tempo. Ernesto dice che l'ho perso io. Ernesto dice tante cose.",
+"promemoria": "Il ditale non è tornato, no. Guarda i davanzali, in piazza. E guarda in alto: io un'idea ce l'ho, ma non la dico, se no ridi.",
+"rifiutata": "Fa niente. Cucirò col dito nudo, come mia nonna."
+}

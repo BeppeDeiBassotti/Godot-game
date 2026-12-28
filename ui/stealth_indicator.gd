@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## Indicatore "visto / nascosto" in alto al centro: quanto gli NPC si stanno
-## accorgendo del giocatore (Awareness in sim/perception/). Compare quando sei
-## accovacciato o quando qualcuno ti nota; resta visibile anche mentre frughi
-## nelle tasche di qualcuno. Creato da codice dal giocatore (player.gd).
+## accorgendo del giocatore (Awareness in sim/perception/). Compare solo quando
+## sei accovacciato (scelta dell'utente, 13/12/2026); resta visibile anche mentre
+## frughi nelle tasche di qualcuno (chi fruga resta accovacciato). Creato da codice dal giocatore (player.gd).
 
 const HIDDEN_COLOR := Color(0.55, 0.75, 0.6)
 const SUSPICIOUS_COLOR := Color(0.95, 0.8, 0.3)
@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 	var level := aw.level if aw != null else 0.0
 	var pockets: bool = _player.get(&"pocket_victim") != null
 	var locked: bool = _player.has_method("controls_locked") and _player.controls_locked()
-	visible = (not locked or pockets) and (_player.is_crouching or level > 0.05)
+	visible = (not locked or pockets) and (_player.is_crouching or pockets)
 	if not visible:
 		return
 	var text := ""
@@ -59,8 +59,7 @@ func _process(_delta: float) -> void:
 		color = SUSPICIOUS_COLOR
 	else:
 		text = "NASCOSTO"
-	var h: Household = WorldState.household_of(_player.current_house)
-	if PerceptionRules.light_at(GameClock.time.hour(), _player.is_indoor, h != null and h.lights_on) < 0.3:
+	if PerceptionRules.light_at(GameClock.time.hour(), _player.is_indoor, WorldState.lamps_on(_player)) < 0.3:
 		text += "  ·  buio"
 	if _player.current_house != &"" and _player.current_house != _player.character_id:
 		text += "  ·  casa d'altri"

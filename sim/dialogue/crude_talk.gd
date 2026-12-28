@@ -9,6 +9,9 @@ extends RefCounted
 ## Sotto questo gusto una parolaccia lo offende, sopra quest'altro lo fa ridere.
 const OFFENDED_BELOW := -0.25
 const AMUSED_FROM := 0.2
+## Un insulto pesante a chi ha fegato e la mano lesta (impulsività da qui in su): ti
+## mena (richiesta dell'utente del 15/12/2026). I bambini mai.
+const SWING_IMPULSIVITY := 55.0
 ## Quanto costa a chi si offende (passa in poche ore), e quanto alla seconda volta.
 const SWEAR_AFFECTION := -3.0
 const SWEAR_AGAIN := -5.0
@@ -26,6 +29,7 @@ const LINES := {
 	&"parolaccia_ride": "Ah! <<Lo dica|Dillo>> più forte, che qui la pensano tutti così.",
 	&"parolaccia_niente": "Eh. Quando ci vuole ci vuole.",
 	&"insulto_pesante_caccia": "Cosa <<ha|hai>> detto? Fuori dai piedi, prima che mi scordi l'educazione.",
+	&"insulto_pesante_mena": "[[<<Lo ripeta|Ripetilo>>, se <<ha|hai>> coraggio! Adesso <<gliele|te le>> do io!|Come <<mi ha|mi hai>> chiamato? <<Venga|Vieni>> qui!|Adesso <<le|ti>> insegno io l'educazione!]]",
 	&"insulto_pesante_ferito": "…Non c'era bisogno. Non c'era proprio bisogno.",
 	&"insulto_pesante_gelo": "Bene. Adesso so con chi ho a che fare. Abbiamo finito.",
 }
@@ -74,6 +78,10 @@ static func heavy_insult(s: DialogueSession, ctx: WorldContext, rng: RandomNumbe
 	s.remember(VERB_CURSED, WEIGHT_CURSED)
 	s.over = true
 	var now := ctx.total_hours()
+	if courage >= Assault.FIGHT_AT and swings(mind):
+		Assault.set_level(rel, Hostility.Level.ATTACKING)
+		ReactionRules.react(mind, Reaction.Kind.ANGER, AgentState.PLAYER_ID, now)
+		return _say(s, &"insulto_pesante_mena", ctx, rng)
 	if courage >= Assault.FIGHT_AT:
 		Hostility.raise(rel, Hostility.Level.WARNING)
 		ReactionRules.react(mind, Reaction.Kind.ANGER, AgentState.PLAYER_ID, now)
@@ -83,6 +91,12 @@ static func heavy_insult(s: DialogueSession, ctx: WorldContext, rng: RandomNumbe
 		return _say(s, &"insulto_pesante_ferito", ctx, rng)
 	ReactionRules.react(mind, Reaction.Kind.ANGER, AgentState.PLAYER_ID, now)
 	return _say(s, &"insulto_pesante_gelo", ctx, rng)
+
+
+## Risponde alle parole con le mani: un adulto con la mano lesta.
+static func swings(mind: NpcMind) -> bool:
+	return mind != null and not Childhood.is_child(mind) and mind.personality != null \
+			and mind.personality.impulsivity >= SWING_IMPULSIVITY
 
 
 static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:

@@ -19,6 +19,9 @@ var ground: DropZone
 var window: Control
 var body_cells: Dictionary = {}  # slot -> ItemCell
 var body_names: Dictionary = {}  # slot -> Label
+## I vestiti addosso (ClothingRules.SLOTS, nello stesso ordine): testa, busto, gambe, piedi.
+var worn_cells: Array[ItemCell] = []
+const WORN_ZONE := &"vestito"
 var health_bar: ProgressBar
 var weight_label: Label
 var weight_bar: ProgressBar
@@ -151,6 +154,16 @@ func _build_body() -> Control:
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		texts.add_child(n)
 		body_names[slot] = n
+	box.add_child(UiStyle.label("VESTITI  ·  TESTA, BUSTO, GAMBE, PIEDI", 10, UiStyle.TEXT_DIM))
+	var clothes := HBoxContainer.new()
+	clothes.add_theme_constant_override("separation", 4)
+	box.add_child(clothes)
+	for i in ClothingRules.SLOTS.size():
+		var cell := ItemCell.new()
+		cell.zone = WORN_ZONE
+		cell.index = i
+		clothes.add_child(cell)
+		worn_cells.append(cell)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(gap)

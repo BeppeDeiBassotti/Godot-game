@@ -69,7 +69,7 @@ ref = &"lattina_alla_fermata"
 place = &"fermata"
 strength = 50.0
 proof = true
-note = "Dietro la panca della fermata una lattina di monete, con un biglietto: \"per Sara, 7 anni\"."
+note = "Dietro la panca della fermata una lattina di monete, con un biglietto: \"per Sofia, 6 anni\"."
 
 [sub_resource type="Resource" id="Resource_ww41b"]
 script = ExtResource("3_sk21a")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pentola"
+display_name = "Pentola di rame"
+description = "Una pentola di rame col coperchio, annerita sotto dal fuoco."
+weight = 1.5
+volume = 22.39
+scene_path = "res://assets/oggetti/pentola.tscn"
+tags = Array[StringName]([&"casalingo", &"cucina"])

@@ -40,6 +40,11 @@ const BANCHI := [
 	[&"scatola_cecchino", Vector2(3.15, 0.9), TABLE_TOP, 0.0],
 	[&"razzo", Vector2(1.9, -0.4), FLOOR, 0.0],
 	[&"razzo", Vector2(1.9, 0.4), FLOOR, 0.0],
+	# le casse e il bidone negli angoli: ingombranti, si spostano tenendo premuto E
+	[&"cassa_munizioni", Vector2(2.9, -2.3), FLOOR, 0.0],
+	[&"cassa_munizioni", Vector2(2.9, -1.65), FLOOR, 0.0],
+	[&"cassa_munizioni", Vector2(2.95, -2.0), FLOOR + 0.575, 0.0],
+	[&"bidone", Vector2(2.9, 2.3), FLOOR, 0.0],
 ]
 
 ## Le lame si appoggiano di piatto (il modello le ha in piedi, lama verso +Y).
@@ -52,15 +57,10 @@ func _ready() -> void:
 	add_child(holder)
 	for slot: Array in BANCHI:
 		_place(holder, slot[0], slot[1], slot[2], slot[3])
-	# la scritta sull'insegna gialla sopra la porta, leggibile da fuori (−X)
-	var sign_label := Label3D.new()
+	# la scritta sulle assi sopra la porta, leggibile da fuori (−X)
+	var sign_label := Scritta.make("ARMERIA", &"pennello", 0.27, Color(1.0, 0.93, 0.76), 1.75)
 	sign_label.name = "Insegna"
-	sign_label.text = "ARMERIA"
-	sign_label.font_size = 64
-	sign_label.pixel_size = 0.006
-	sign_label.outline_size = 0
-	sign_label.modulate = Color(0.1, 0.1, 0.12)
-	sign_label.position = Vector3(-4.135, 2.71, 0.0)
+	sign_label.position = Vector3(-4.07, 2.72, 0.0)
 	sign_label.rotation.y = -PI / 2.0
 	add_child(sign_label)
 	# la lampada appesa al centro (nel modello) fa luce davvero: dentro non ci sono finestre grandi

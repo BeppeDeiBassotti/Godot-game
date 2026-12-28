@@ -10,6 +10,7 @@ extends Node3D
 ## metà strada, gira in piazzetta e all'alba torna su. Non viene rimpiazzato.
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
+const SIGN_SCENE := preload("res://world/cartelli/cartello_divieto.tscn")
 ## Un nuovo zombie non compare più vicino di così al giocatore.
 const SPAWN_AWAY_FROM_PLAYER := 30.0
 ## Lo scorridore parte da questo punto della strada tra la zona e la meta (0 = zona).
@@ -97,40 +98,11 @@ func _ground(p: Vector3) -> Vector3:
 	return hit.position if not hit.is_empty() else Vector3(p.x, global_position.y, p.z)
 
 
-## Un palo con una tavola e la scritta, sulla strada che arriva dal paese.
+## L'avvertimento fatto a mano, sulla strada che arriva dal paese.
 func _build_sign() -> void:
 	var base := _ground(global_position + sign_offset)
-	var root := Node3D.new()
-	root.name = "Cartello"
-	add_child(root)
-	root.global_position = base
-	root.look_at(Vector3(0.0, base.y, 0.0), Vector3.UP)  # verso il paese
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.25, 0.15)
-	var post := MeshInstance3D.new()
-	var post_mesh := BoxMesh.new()
-	post_mesh.size = Vector3(0.12, 2.2, 0.12)
-	post.mesh = post_mesh
-	post.material_override = wood
-	post.position = Vector3(0, 1.1, 0)
-	root.add_child(post)
-	var board := MeshInstance3D.new()
-	var board_mesh := BoxMesh.new()
-	board_mesh.size = Vector3(1.6, 0.7, 0.06)
-	board.mesh = board_mesh
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.55, 0.42, 0.26)
-	board.material_override = paint
-	board.position = Vector3(0, 1.85, -0.08)
-	root.add_child(board)
-	var label := Label3D.new()
-	label.text = "NON PROSEGUIRE\nquelli che c'erano\nnon sono più loro"
-	label.font_size = 40
-	# piccola abbastanza da restare dentro la tavola (1,6 × 0,7 m), con un margine
-	label.pixel_size = 0.003
-	label.modulate = Color(0.6, 0.06, 0.05)
-	label.outline_size = 0
-	label.double_sided = false  # da dietro la tavola è vuota, non scritta a specchio
-	label.position = Vector3(0, 1.85, -0.115)
-	label.rotation.y = PI
-	root.add_child(label)
+	var sign_node: Node3D = SIGN_SCENE.instantiate()
+	sign_node.name = "Cartello"
+	add_child(sign_node)
+	sign_node.global_position = base
+	sign_node.look_at(Vector3(0.0, base.y, 0.0), Vector3.UP, true)  # il davanti (+Z) verso il paese

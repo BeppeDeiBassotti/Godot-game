@@ -25,7 +25,6 @@ const PATH := "res://data/economia/prezzi.tres"
 @export var action_costs: Dictionary = {}
 ## id dell'azione -> chi incassa (&"rosa" per l'osteria). Se manca, i soldi escono
 ## dal paese (la spesa giù a valle).
-# TODO(milestone 0.7): la spesa va alla bottega quando arriva chi la tiene.
 @export var action_payees: Dictionary = {}
 ## id dell'abitante -> {id dell'azione -> euro guadagnati ogni volta che la fa}.
 @export var wages: Dictionary = {}

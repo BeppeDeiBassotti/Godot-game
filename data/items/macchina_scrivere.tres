@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"macchina_scrivere"
+display_name = "Macchina da scrivere"
+description = "Una macchina da scrivere nera, con un verbale a metà nel rullo."
+weight = 6.0
+volume = 35.64
+scene_path = "res://assets/oggetti/macchina_scrivere.tscn"
+tags = Array[StringName]([&"attrezzo"])

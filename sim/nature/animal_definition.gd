@@ -34,6 +34,9 @@ extends Resource
 ## Se vero cerca tartufi dove ce ne sono (il maiale di Ernesto).
 @export var truffle_finder: bool = false
 
+## Si può montare, con la sella (RideRules): il cavallo.
+@export var rideable: bool = false
+
 ## Verso (id di autoload/audio.gd, docs/AUDIO.md). &"" = muto.
 @export var sound: StringName = &""
 

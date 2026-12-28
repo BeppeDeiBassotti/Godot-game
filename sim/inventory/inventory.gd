@@ -3,7 +3,7 @@ extends RefCounted
 ## Inventario unico per tutti: giocatore, NPC e, in futuro, contenitori e negozio.
 ## Ha un limite di peso e di posti. Gli oggetti si spostano SOLO con
 ## Inventory.transfer(), che registra il passaggio nella storia dell'oggetto.
-## TODO(milestone 3): far passare transfer() dalla percezione (furti e prestiti visti da qualcuno).
+## TODO(0.10): far passare transfer() dalla percezione (furti e prestiti visti da qualcuno).
 
 signal changed
 

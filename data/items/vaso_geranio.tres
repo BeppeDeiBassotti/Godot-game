@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"vaso_geranio"
+display_name = "Vaso di gerani"
+description = "Un vasetto di gerani rossi."
+weight = 1.2
+volume = 13.62
+scene_path = "res://assets/oggetti/vaso_geranio.tscn"
+tags = Array[StringName]([&"casalingo"])

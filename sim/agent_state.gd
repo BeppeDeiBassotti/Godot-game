@@ -49,6 +49,8 @@ var satisfaction: float = 70.0
 var mood_bonus: float = 0.0
 ## Quante volte la vescica ha ceduto (NeedRules.hardship): l'HUD se ne accorge da qui.
 var accidents: int = 0
+## Ore da sveglio in cui ci si stanca ancora di meno dopo una buona notte (HouseComfort).
+var rested_hours: float = 0.0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
@@ -65,6 +67,11 @@ var carrying_away := false
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia
+## I vestiti che ha addosso (ClothingRules): un capo per posto del corpo. Non occupano le
+## caselle dell'inventario; si mettono e si tolgono solo con Inventory.transfer().
+var worn: Inventory
+## Vero dopo che il suo guardaroba è nato (ClothingRules.dress_first_time): non si rifà.
+var dressed := false
 
 
 static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots: int = BASE_SLOTS) -> AgentState:
@@ -73,6 +80,7 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 	a.inventory = Inventory.create(p_id, max_weight, max_slots)
 	a.inventory.changed.connect(a._on_inventory_changed)
 	a.hotbar = Hotbar.create(a.inventory)
+	a.worn = Inventory.create(p_id, 20.0, ClothingRules.SLOTS.size())
 	return a
 
 
@@ -140,6 +148,34 @@ func equipped_in(slot: StringName) -> ItemInstance:
 	return _hands.get(slot)
 
 
+## Le braccia ferite permettono di tenere `item` lì (Survival, Wounds.arm_out)? Con un
+## braccio solo c'è una mano sola, la principale, e niente cose a due mani; senza
+## braccia si riesce appena a stringere una benda coi denti.
+func can_hold(item: ItemInstance, slot: StringName) -> bool:
+	if item == null or slot == SLOT_BACK:
+		return true
+	match condition.wounds.working_arms():
+		2:
+			return true
+		1:
+			return slot == SLOT_MAIN and not needs_two_hands(item)
+	return slot == SLOT_MAIN and FirstAid.is_medicine(item.item_id)
+
+
+## Perché non lo può tenere, a parole ("" = può).
+func why_not_hold(item: ItemInstance, slot: StringName) -> String:
+	if can_hold(item, slot):
+		return ""
+	if condition.wounds.working_arms() == 0:
+		return "Non riesci a usare le braccia."
+	return "Ci vogliono due mani, e un braccio non lo usi." if needs_two_hands(item) else "Quel braccio non lo usi: hai una mano sola."
+
+
+static func needs_two_hands(item: ItemInstance) -> bool:
+	var weapon := WeaponData.for_item(item.item_id)
+	return (weapon != null and weapon.two_handed) or (item.definition != null and item.definition.is_bulky())
+
+
 ## In quale slot si trova l'oggetto (&"" = solo nell'inventario).
 func slot_of(item: ItemInstance) -> StringName:
 	if item == null:
@@ -157,6 +193,8 @@ func equip(item: ItemInstance, slot: StringName) -> bool:
 	if not SLOTS.has(slot):
 		return false
 	if item != null and not inventory.has(item):
+		return false
+	if not can_hold(item, slot):
 		return false
 	if item == equipped_in(slot):
 		return true
@@ -193,6 +231,8 @@ func swap_hands() -> bool:
 	var main: ItemInstance = _hands[SLOT_MAIN]
 	var off: ItemInstance = _hands[SLOT_OFF]
 	if main == null and off == null:
+		return false
+	if condition.wounds.working_arms() < 2:
 		return false
 	var index := hotbar.pile_index(main) if hotbar != null and main != null else (hotbar.selected if hotbar != null else -1)
 	if hotbar != null and main != null:
@@ -265,7 +305,8 @@ func to_dict() -> Dictionary:
 			"personality_axis": String(n.personality_axis), "weight": n.weight}
 	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
 		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
-		"accidents": accidents, "money": money, "condition": condition.to_dict()}
+		"accidents": accidents, "rested_hours": rested_hours, "money": money, "condition": condition.to_dict(),
+		"worn": worn.to_dict(), "dressed": dressed}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -292,11 +333,15 @@ func load_dict(d: Dictionary) -> void:
 	satisfaction = float(d.get("satisfaction", satisfaction))
 	mood_bonus = float(d.get("mood_bonus", 0.0))
 	accidents = int(d.get("accidents", 0))
+	rested_hours = float(d.get("rested_hours", 0.0))
 	if d.has("money"):
 		money = int(d["money"])
 		money_changed.emit(money)
 	if d.has("condition"):
 		condition = AgentCondition.from_dict(d["condition"])
+	if d.has("worn"):
+		worn.load_dict(d["worn"])
+	dressed = bool(d.get("dressed", dressed))
 	for slot in SLOTS:
 		equipment_changed.emit(slot, equipped_in(slot))
 

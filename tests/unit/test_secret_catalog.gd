@@ -153,6 +153,28 @@ func test_every_place_clue_has_its_spot_in_the_village() -> void:
 	for thing: StringName in spots:
 		assert_true(wanted.has(thing), "nel paese c'è un posto per %s, che non è un indizio" % thing)
 	assert_true(wanted.size() >= 70, "gli indizi da guardare: %d" % wanted.size())
+	# ognuno è un oggetto vero, con una forma che ClueShapes sa fare e un nome
+	var shapes := RegEx.create_from_string("shape = &\"([a-z_0-9]+)\"\ntitle = \"([^\"]+)\"")
+	var found := shapes.search_all(scene)
+	assert_eq(found.size(), spots.size(), "ogni indizio ha forma e nome")
+	for m in found:
+		assert_true(ClueShapes.SHAPES.has(StringName(m.get_string(1))), "forma sconosciuta: %s" % m.get_string(1))
+
+
+## I modelli degli indizi sono fatti di pezzi chiusi (niente piani a spessore zero, regola
+## dell'utente) e ognuno ha una grandezza da poterlo mirare.
+func test_clue_shapes_are_closed_solids() -> void:
+	for shape in ClueShapes.SHAPES:
+		var model := ClueShapes.build(shape)
+		assert_true(model.get_child_count() > 0, "%s: vuoto" % shape)
+		for child in model.get_children():
+			var mesh := (child as MeshInstance3D).mesh
+			assert_true(mesh is BoxMesh or mesh is CylinderMesh or mesh is SphereMesh or mesh is TorusMesh, "%s: pezzo non chiuso" % shape)
+			if mesh is BoxMesh:
+				assert_true((mesh as BoxMesh).size[(mesh as BoxMesh).size.min_axis_index()] >= 0.002, "%s: scatola troppo sottile" % shape)
+		var box := ClueShapes.bounds(model)
+		assert_true(box.size.length() > 0.05 and box.size.length() < 3.0, "%s: grandezza %s" % [shape, box.size])
+		model.free()
 
 
 func test_ernesto_sells_to_bill_behind_the_mayor() -> void:

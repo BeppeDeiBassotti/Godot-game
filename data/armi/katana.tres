@@ -10,6 +10,7 @@ damage = 45.0
 fire_interval = 0.55
 impulse = 4.0
 head_factor = 2.5
+two_handed = true
 reach = 2.2
 sweep_deg = 40.0
 windup = 0.12

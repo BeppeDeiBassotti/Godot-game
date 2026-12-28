@@ -5,6 +5,8 @@ extends RefCounted
 ## quello che uno aveva in mente per l'altro (SocialIntentions.meet: un grazie, una
 ## sfuriata, una pace, un invito), le voci passate (RumorExchange.exchange) con la
 ## reazione di chi ascolta, e se non c'è altro due parole sul tempo o sull'impegno.
+## Saluto e congedo si fanno una volta al giorno: chi si è già parlato oggi si dice solo le
+## novità, e senza novità due parole ogni tanto (AGAIN_AFTER_HOURS) o niente.
 ## Le battute vanno a RumorBus.lines_spoken: si leggono sopra le teste, e una voce
 ## detta vicino al giocatore la impara anche lui (origliare).
 ## Ogni riga: {"who", "situation", "fallback", "values" (con Challenge.LISTENER), e
@@ -14,6 +16,9 @@ extends RefCounted
 const MAX_LINES := 6
 ## Stima da cui il saluto è da amici anche senza esserlo del tutto.
 const WARM := 30.0
+## Ore di gioco di silenzio prima che due che si sono già salutati oggi, senza niente di
+## nuovo da dirsi, scambino di nuovo due parole.
+const AGAIN_AFTER_HOURS := 3.0
 ## Affidabilità percepita da cui chi ascolta ci crede.
 const BELIEVES := 0.45
 ## Situazioni di frasario (facoltative) con la battuta di ripiego. Tra abitanti ci si dà
@@ -24,6 +29,7 @@ const LINES := {
 	&"tra_saluto": "Oh, {chi}.",
 	&"tra_saluto_amico": "{chi}! Che piacere.",
 	&"tra_saluto_rancore": "{chi}.",
+	&"tra_saluto_teso": "[[{chi}...|Ah, {chi}.|{chi}. Che brutta giornata.]]",
 	&"tra_saluto_coppia": "Eccoti, {chi}. Ti aspettavo.",
 	&"tra_saluto_cotta": "Ah... ciao, {chi}.",
 	&"tra_voce": "Lo sai? Dicono che {voce}.",
@@ -39,14 +45,17 @@ const LINES := {
 	&"tra_corte": "Stasera... ti andrebbe un bicchiere all'osteria? Con me, dico.",
 	&"tra_invito_si": "Volentieri. A stasera.",
 	&"tra_invito_no": "Stasera no. Un'altra volta.",
-	&"tra_impegno": "Scappo, che tra poco ho {impegno}.",
+	&"tra_impegno": "Scappo, che tra poco ho da fare: {impegno}.",
 	&"tra_tempo_nebbia": "Che nebbia oggi. Non si vede il campanile.",
 	&"tra_tempo_sereno": "Bella giornata, almeno quella.",
 	&"tra_tempo_velato": "Cielo coperto. Cambia il tempo.",
 	&"tra_sera": "Si è fatto buio presto, stasera.",
 	&"tra_notte": "Ancora in piedi, a quest'ora?",
 	&"tra_giu": "Lascia stare, oggi non è giornata.",
+	&"tra_allarme": "[[Hai saputo? {quando} {cosa}.|Io non ci dormo: {quando} {cosa}.|{quando} {cosa}. Qui, da noi.]]",
+	&"tra_allarme_risposta": "[[Io la porta la chiudo a chiave.|Non me ne parlare. Col buio non esco più.|E chi se lo scorda.|Speriamo che l'appuntato si dia una mossa.]]",
 	&"tra_congedo": "Ci vediamo.",
+	&"tra_due_parole": "Eh, {chi}. Si va avanti.",
 	&"tra_nome_diverso": "{sentito}? Ma a me ha detto che si chiama {nome}!",
 }
 const SAID := {
@@ -63,8 +72,16 @@ const SAID := {
 ## sentite chi ascolta (Memory con heard_from). `names`: id -> nome.
 static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx: WorldContext, names: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	_add(out, a, b, _greeting(a, b.npc_id), names)
-	_add(out, b, a, _greeting(b, a.npc_id), names)
+	# chi è sotto un umore forte (spaventato, scosso, in lutto, arrabbiato per un fatto)
+	# non fa il saluto allegro né parla del tempo (prova di gioco del 13/12/2026: dopo un
+	# pugno si tornava a scherzare un secondo dopo)
+	var now := ctx.total_hours()
+	var tense := MoodRules.state(a, now) != &"" or MoodRules.state(b, now) != &""
+	var greet := not spoke_today(a, b.npc_id, now)
+	if greet:
+		_add(out, a, b, &"tra_saluto_teso" if tense else _greeting(a, b.npc_id), names)
+		_add(out, b, a, &"tra_saluto_teso" if tense else _greeting(b, a.npc_id), names)
+	var opening := out.size()
 	for row: Dictionary in said:
 		var doer: NpcMind = a if row["who"] == a.npc_id else b
 		var other: NpcMind = b if doer == a else a
@@ -97,11 +114,34 @@ static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx
 		m.heard_from = a.npc_id
 		_add(out, a, b, &"tra_segreto", names, {"voce": MemoryText.describe(m, names)}, m)
 		_add(out, b, a, &"tra_segreto_zitto", names)
-	if out.size() <= 2:
-		_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
-	if out.size() < MAX_LINES:
+	if out.size() == opening:
+		# nelle ore dopo un'emergenza si parla di quello, non del tempo (AlarmAftermath)
+		var after := AlarmAftermath.chatter_values(a, ctx)
+		if not after.is_empty():
+			_add(out, a, b, &"tra_allarme", names, after)
+			_add(out, b, a, &"tra_allarme_risposta", names)
+		elif not greet and now - float(a.spoke_with[b.npc_id]) < AGAIN_AFTER_HOURS:
+			pass  # si sono già detti tutto: stanno vicini in silenzio
+		elif tense:
+			_add(out, a, b, &"tra_giu", names)
+		elif not greet:
+			_add(out, a, b, &"tra_due_parole", names)
+		else:
+			_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
+	if greet and out.size() < MAX_LINES:
 		_add(out, b, a, &"tra_congedo", names)
 	return out.slice(0, MAX_LINES)
+
+
+## Si sono già parlati ad alta voce oggi?
+static func spoke_today(mind: NpcMind, other_id: StringName, now: float) -> bool:
+	return mind.spoke_with.has(other_id) and int(float(mind.spoke_with[other_id]) / 24.0) == int(now / 24.0)
+
+
+## Segna che `a` e `b` si sono appena parlati ad alta voce (dopo un copione non vuoto).
+static func note_spoken(a: NpcMind, b: NpcMind, now: float) -> void:
+	a.spoke_with[b.npc_id] = now
+	b.spoke_with[a.npc_id] = now
 
 
 ## Quanto spesso due complici soli tirano fuori il discorso.
@@ -138,7 +178,7 @@ static func _greeting(mind: NpcMind, other_id: StringName) -> StringName:
 			return &"tra_saluto_cotta"
 		Bonds.Kind.FRIEND:
 			return &"tra_saluto_amico"
-	var regard := mind.regard_for(other_id)
+	var regard := Loathing.shown_regard(mind, other_id)
 	if regard >= WARM:
 		return &"tra_saluto_amico"
 	return &"tra_saluto_rancore" if regard < MindMemory.GRUDGE else &"tra_saluto"
@@ -171,6 +211,12 @@ static func _small_talk(mind: NpcMind, ctx: WorldContext) -> StringName:
 		return &"tra_impegno"
 	if mind.satisfaction < 35.0:
 		return &"tra_giu"
+	# del tempo non si parla con tutti: una persona sì e una no, il resto sono fatti suoi
+	var today := 0
+	for other: StringName in mind.spoke_with:
+		today += int(spoke_today(mind, other, ctx.total_hours()))
+	if today % 2 == 1:
+		return &"tra_due_parole"
 	# del cielo si parla finché si vede: col buio si parla dell'ora
 	var h := fposmod(ctx.hour, 24.0)
 	if h >= WorldTalk.NIGHT_FROM or h < WorldTalk.NIGHT_TO:

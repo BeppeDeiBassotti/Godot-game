@@ -26,7 +26,9 @@ func _open_topics() -> Array[DialogueTopic]:
 
 func test_ernesto_has_a_card() -> void:
 	assert_true(LiveVoice.has_card(&"ernesto"))
-	assert_false(LiveVoice.has_card(&"bill"), "per ora solo Ernesto")
+	assert_false(LiveVoice.card_for(&"ernesto").pilot_only)
+	assert_true(LiveVoice.card_for(&"bill").pilot_only, "la scheda di Bill vale solo con Bill AI acceso")
+	assert_false(LiveVoice.has_card(&"rosa"))
 
 
 func test_prompt_has_character_and_no_secrets() -> void:

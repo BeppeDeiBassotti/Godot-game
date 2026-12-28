@@ -11,6 +11,11 @@ extends Marker3D
 @export var kind: StringName
 ## Il luogo a cui appartiene (&"osteria", &"casa_rosa", &"stalla").
 @export var place_id: StringName
+## Lo sgabello vero (Pickup) su cui ci si siede qui: se l'hanno portato via la postazione
+## non c'è, e chi ci lavorava resta in piedi invece di sedersi sul nulla. &"" = non serve.
+@export var seat_item: StringName
+## Entro quanti metri dalla postazione lo sgabello conta ancora come al suo posto.
+const SEAT_NEAR := 0.6
 
 ## Chi la occupa adesso (null = libera).
 var occupant: Node3D
@@ -26,7 +31,18 @@ func _ready() -> void:
 
 
 func is_free() -> bool:
-	return occupant == null or not is_instance_valid(occupant)
+	return (occupant == null or not is_instance_valid(occupant)) and has_seat()
+
+
+## Vero se non serve uno sgabello, o se è al suo posto.
+func has_seat() -> bool:
+	if seat_item == &"" or not is_inside_tree():
+		return true
+	for node in get_tree().get_nodes_in_group(&"pickup"):
+		if node is Node3D and node.get(&"item_id") == seat_item and not node.call(&"is_held") \
+				and (node as Node3D).global_position.distance_to(global_position) < SEAT_NEAR:
+			return true
+	return false
 
 
 ## La postazione libera di tipo `kind` più vicina a `pos` nel luogo `place` (entro

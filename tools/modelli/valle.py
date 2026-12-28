@@ -76,12 +76,15 @@ RECINTO = (-62.0, 62.0)  # centro dello steccato del pascolo (26 x 20 m)
 # Radure senza alberi: (x, z, raggio). Stalla di Ottavio, piazzale e imbocco della miniera, legnaia nel bosco, cascina.
 # Edifici fuori dal paese da tenere sgombri (x, z, raggio): gli alberi e gli arbusti che ci
 # cadrebbero sopra si tolgono dopo averli sparsi, così il resto del bosco non cambia.
-# L'armeria (genera_armeria.py, messa da genera_paese.py in ARMERIA).
+# L'armeria (genera_armeria.py, messa da genera_paese.py in terreno.ARMERIA, a nord).
 # La baita del margaro con il recinto della capra (genera_paese.py, BAITA).
 # Il riparo di Bill e la fermata della corriera (genera_paese.py, RIPARO e FERMATA):
 # un cespuglio copriva la tettoia (05/12/2026).
-SGOMBRI = [(15.0, 46.0, 7.5), (-49.0, -22.0, 9.0), (-6.0, 38.5, 4.0), (3.6, 36.0, 3.5)]
-RADURE = [(31.0, 1.1, 13.0), (-22.0, -72.0, 9.0), (T.MINE[0], T.MINE[1], 10.0), (-29.7, -26.8, 3.0), (CASCINA[0], CASCINA[1], 13.0), (RECINTO[0], RECINTO[1], 16.0)]
+SGOMBRI = [(T.ARMERIA[0], T.ARMERIA[1], 7.5), (-49.0, -22.0, 9.0), (-6.0, 47.5, 4.0), (3.6, 43.0, 3.5),
+	# le case fuori dalla piazza (genera_paese.py, LAYOUT)
+	(11.8, 33.0, 12.0), (-13.0, 35.5, 12.5), (12.0, -35.5, 11.0), (-12.0, -37.5, 11.0), (-31.0, -19.5, 10.0), (30.5, -21.0, 12.0), (31.5, 18.5, 12.0)]
+RADURE = [(31.0, 1.1, 13.0), (-22.0, -72.0, 9.0), (T.MINE[0], T.MINE[1], 10.0), (-29.7, -26.8, 3.0), (CASCINA[0], CASCINA[1], 13.0), (RECINTO[0], RECINTO[1], 16.0),
+	(T.ARENA[0], T.ARENA[1], T.ARENA_COLLAR * 1.5)]  # la cava dell'arena con il suo bordo
 
 
 def zone_at(x: float, z: float) -> str:
@@ -200,6 +203,18 @@ def _cleared(x: float, z: float) -> bool:
 	return any(math.hypot(x - cx, z - cz) < cr for cx, cz, cr in SGOMBRI)
 
 
+def _wet(x: float, z: float, margin: float = 1.0) -> bool:
+	"""Nell'acqua o sulla ghiaia? Le anse del torrente le scrive tools/modelli/fiume.py."""
+	river = ROOT / "data" / "terreno" / "torrente.json"
+	if not river.exists():
+		return False
+	rows = np.array(json.loads(river.read_text())["righe"])
+	mid, half = (rows[:, 0:2] + rows[:, 2:4]) / 2, np.hypot(rows[:, 0] - rows[:, 2], rows[:, 1] - rows[:, 3]) / 2
+	d = np.hypot(mid[:, 0] - x, mid[:, 1] - z)
+	i = int(np.argmin(d))
+	return bool(d[i] < half[i] + margin)
+
+
 def export(clearings=tuple(RADURE)) -> dict:
 	n = int(T.SIZE / T.CELL)
 	xs = np.linspace(-T.SIZE / 2, T.SIZE / 2, n + 1)
@@ -209,7 +224,7 @@ def export(clearings=tuple(RADURE)) -> dict:
 	trees = place_trees(clearings=clearings)
 	shrubs = place_shrubs(trees)
 	trees = [t for t in trees if not _cleared(t[0], t[2])]
-	shrubs = [t for t in shrubs if not _cleared(t[0], t[2])]
+	shrubs = [t for t in shrubs if not _cleared(t[0], t[2]) and not _wet(t[0], t[2])]
 	data = {
 		"descrizione": "Zone della valle di Pianvecchio. Generato da tools/modelli/valle.py: non modificare a mano.",
 		"size": T.SIZE,

@@ -38,7 +38,11 @@ func _process(_delta: float) -> bool:
 	var now_usec := Time.get_ticks_usec()
 	var spent := (now_usec - _last_usec) / 1000.0
 	_last_usec = now_usec
-	_frame += 1
+	# il salto dell'ora solo a navmesh cotta: prima, i corpi ricompaiono tutti sullo stesso
+	# punto del luogo (uno dentro l'altro) e la fisica li spinge fin sul soffitto
+	var region := get_first_node_in_group(&"navigazione")
+	if _frame != 59 or region == null or bool(region.get(&"baked")):
+		_frame += 1
 	if _frame == 60:
 		root.get_node(^"WorldState").skipping.skip_to_hour(HOUR)
 	if _frame < SETTLE_FRAMES:

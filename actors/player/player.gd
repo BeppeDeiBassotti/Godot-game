@@ -40,6 +40,10 @@ const POCKET_EXTRA_REACH := 1.0
 const AIM_TOLERANCE := 0.45
 const AIM_REACH := 2.8
 const KNOCKED_OUT_EXTRA := 0.5
+## Un mobile da usare (rubinetto, secchio, gabinetto) spesso ha la forma che coincide con
+## quella del modello (il lavandino di pietra): se il raggio prende il modello, il mobile
+## vale lo stesso purché sia entro questi metri dietro il punto colpito.
+const FIXTURE_GRACE := 0.25
 
 ## E premuto su un oggetto: se lo si tiene premuto GrabRules.HOLD_SECONDS lo si afferra,
 ## se lo si lascia prima è un tocco (raccogli). null = E non è premuto su un oggetto.
@@ -79,12 +83,22 @@ func open_pause_menu() -> void:
 	_pause_menu.open()
 
 
+## Solo il riquadro del tempo (T), anche sdraiati sul materasso.
+func open_time_menu() -> void:
+	_pause_menu.open_time()
+
+
 func _ready() -> void:
 	if feel == null:
 		feel = FeelParams.load_default()
 	apply_feel()
 	bends_to_pick_up = false  # il giocatore raccoglie al volo, senza chinarsi
+	pushes_npcs = true  # camminando contro un abitante lo sposta un po'
 	super._ready()
+	# in prima persona il proprio corpo non c'è: la sua ombra era scura e dava fastidio (e con la
+	# torcia in mano si illuminava da sola); le ombre degli altri e degli oggetti restano
+	if model != null:
+		model.visible = false  # niente corpo: né visibile né con l'ombra
 	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.
@@ -143,10 +157,6 @@ func _look_around(delta: float) -> void:
 		var w := node as Workstation
 		if w != null and w.global_position.distance_to(global_position) <= PlayerKnowledge.SEEN_RADIUS:
 			WorldState.player_knowledge.see(PlayerKnowledge.thing_id(w.kind, w.place_id), GameClock.time.total_hours)
-	for node in get_tree().get_nodes_in_group(&"indizi"):
-		var spot := node as ClueSpot
-		if spot != null and spot.in_sight_of(global_position):
-			WorldState.player_knowledge.see(spot.thing, GameClock.time.total_hours)
 	_watch_covert()
 	_announce_clues()
 
@@ -205,6 +215,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		_pause_menu.open()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("time_skip"):
+		# T: solo il riquadro "far passare il tempo". Nel dialogo i comandi sono bloccati
+		# (e lì T apre la risposta scritta), quindi non arriva mai qui.
+		_pause_menu.open_time()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("interact"):
@@ -224,7 +239,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target != null and Character.lock_id_of(target) != &"":
 			use_lock(target)
 		elif agent != null and not is_grabbing():
-			agent.swap_hands()
+			if agent.condition.wounds.working_arms() < 2:
+				UsableFixture._toast(self, "Quel braccio non lo usi: hai una mano sola.")
+			else:
+				agent.swap_hands()
 	elif event.is_action_pressed("knock"):
 		var door := looked_at()
 		if door != null and door.has_method(&"knock"):
@@ -245,6 +263,9 @@ func _relieve() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Il cervello del giocatore: trasforma i tasti in intenzioni per Character.
+	if steed != null:
+		_ride_tick(delta)
+		return
 	_watch_pockets()
 	if controls_locked():
 		move_input = Vector3.ZERO
@@ -274,6 +295,54 @@ func _physics_process(delta: float) -> void:
 	var eye := feel.crouch_eye_height if is_crouching else feel.stand_eye_height
 	head.position.y = move_toward(head.position.y, eye, delta * feel.crouch_transition)
 	_update_camera(delta)
+
+
+## In sella: il giocatore sta sopra il cavallo, che porta lui dove dicono i tasti
+## (Animal._ride); qui restano visuale, camera e luogo in cui si trova. Il mouse guarda
+## in giro; E smonta (_on_interact_pressed).
+func _ride_tick(delta: float) -> void:
+	if not is_instance_valid(steed):
+		dismount(global_position)
+		return
+	move_input = Vector3.ZERO
+	wants_crouch = false
+	wants_sprint = Input.is_action_pressed("sprint") and not controls_locked()
+	global_position = (steed as Animal).seat_position()
+	velocity = Vector3.ZERO
+	_combat.tick(delta)
+	if _combat.is_knocked_out():
+		(steed as Animal).dismount()  # a terra: giù dal cavallo
+		return
+	_look_around(delta)
+	_turn_to_face(delta)
+	update_house(delta)
+	head.position.y = move_toward(head.position.y, feel.stand_eye_height, delta * feel.crouch_transition)
+	_update_camera(delta)
+
+
+func mount(animal: Node3D) -> void:
+	super.mount(animal)
+	interact_ray.add_exception(animal)
+	_press_target = null
+	UsableFixture._toast(self, "In sella. Maiusc galoppa, E smonta.")
+
+
+func dismount(where: Vector3) -> void:
+	if steed != null:
+		interact_ray.remove_exception(steed)
+	super.dismount(where)
+
+
+## Dove vogliono andare i tasti, nello spazio del mondo (ruotati secondo la visuale).
+func ride_input() -> Vector3:
+	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return transform.basis * Vector3(v.x, 0.0, v.y)
+
+
+## Solo "indietro" premuto, senza lati: il cavallo arretra senza girarsi.
+func ride_backwards() -> bool:
+	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return v.y > 0.3 and absf(v.x) < 0.3
 
 
 ## Salto con un po' di tolleranza: si può ancora saltare un attimo dopo il bordo
@@ -333,8 +402,26 @@ func looked_at() -> Node:
 	var hit: Node = interact_ray.get_collider() if interact_ray.is_colliding() else null
 	if hit != null and hit.has_method("interact"):
 		return hit
+	if hit != null:
+		var fixture := _fixture_behind_hit()
+		if fixture != null:
+			return fixture
 	var npc := _npc_in_aim()
 	return npc if npc != null else hit
+
+
+## Il mobile da usare appena dietro quello che il raggio ha preso (il lavandino del
+## rubinetto, il secchio): un secondo raggio che vede solo lo strato degli oggetti.
+func _fixture_behind_hit() -> Node:
+	var from := interact_ray.global_position
+	var first := from.distance_to(interact_ray.get_collision_point())
+	var to := interact_ray.to_global(interact_ray.target_position)
+	var query := PhysicsRayQueryParameters3D.create(from, to, Pickup.ITEM_LAYER, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var node: Node = hit.get("collider")
+	if node == null or not node.is_in_group(&"mobili_uso"):
+		return null
+	return node if from.distance_to(hit["position"]) <= first + FIXTURE_GRACE else null
 
 
 ## L'NPC più vicino alla linea di mira (vedi AIM_TOLERANCE), se non è dietro un muro.
@@ -461,6 +548,9 @@ func _close_pockets() -> void:
 ## E premuto: con qualcosa in mano lo lascia; su un oggetto aspetta di capire se è un
 ## tocco (raccogli) o una presa (afferra); su tutto il resto interagisce subito.
 func _on_interact_pressed() -> void:
+	if steed != null:
+		(steed as Animal).dismount()
+		return
 	if is_grabbing():
 		release_grab()
 		return

@@ -127,12 +127,31 @@ func test_heavy_insult_costs_more_than_a_plain_one_and_is_remembered() -> void:
 
 func test_heavy_insult_the_fierce_throws_you_out() -> void:
 	var ernesto := _mind("ernesto")
-	ernesto.personality.impulsivity = 90.0
+	ernesto.personality.impulsivity = CrudeTalk.SWING_IMPULSIVITY - 1.0
 	ernesto.personality.trust = 10.0
 	var s := _start(ernesto)
 	s.say_text("vaffanculo", ctx, rng)
 	assert_eq(s.last_situation, &"insulto_pesante_caccia")
 	assert_eq(ernesto.hostility_toward(ME), Hostility.Level.WARNING)
+
+
+## Richiesta dell'utente del 15/12/2026: insultato pesante, chi ha fegato e la mano
+## lesta ti mena (Hostility ATTACKING, lo fa NpcFight). I bambini mai.
+func test_heavy_insult_makes_the_hot_headed_swing() -> void:
+	var ernesto := _mind("ernesto")
+	ernesto.personality.impulsivity = 90.0
+	ernesto.personality.trust = 10.0
+	assert_true(CrudeTalk.swings(ernesto))
+	var s := _start(ernesto)
+	s.view = DialogueSession.View.PRESS
+	var insult: Array = PressTalk.options(s).filter(func(o: DialogueOption) -> bool: return o.act == PhraseActs.INSULT)
+	assert_eq(insult.size(), 1, "la riga \"Insulta\" in Cambia registro")
+	s.choose_option(insult[0], ctx, rng)
+	assert_eq(s.last_situation, &"insulto_pesante_mena")
+	assert_eq(ernesto.hostility_toward(ME), Hostility.Level.ATTACKING)
+	var kid := _mind("nino")
+	kid.personality.impulsivity = 100.0
+	assert_false(CrudeTalk.swings(kid), "un bambino non mena")
 
 
 func test_flirt_with_spark_warms_once_a_day() -> void:

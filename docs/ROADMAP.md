@@ -39,7 +39,7 @@ Nessuna PR di codice aperta. Quando ce ne sono più di una, l'ordine si scrive q
 
 **Versione 0.8, codice dei segreti** (scheda 18, sezione 11; parte quando la 0.7 è in `main`): S1 dati e conoscenza (fatta) → S3 indizi nel mondo (fatta) → S4 attività nascoste e pedinamento (fatta) → S5 leve → S6 quando un segreto esce. **S2** (la percentuale di riuscita) può andare in parallelo a S1; **S7** (voci che si deformano) in parallelo da S1 in poi; S8 (segreti dinamici, incastrare qualcuno) solo se avanza tempo. I dati veri dei 45 segreti entrano dopo S1 (formato) e dopo S4 (miniera di notte), con la lista approvata dall'utente.
 
-**Versione 0.10, case e stanze** (scheda 20, sezione 13): H0 scheda e regole pure (fatta: `RoomInfo`, `RoomMap`, `RoomRules`, `Alertness`, `WorldItems`, senza agganci) → H1 piante nuove e `stanze.json` (generatore, dopo il thread del campanile) → H2 agganci delle stanze (**dopo S5–S6** della scheda 18: stessi file) → H3 dialogo "cosa ci fai qui?". In parallelo a H2: H4 agganci dell'allerta, H5 oggetti per terra nel salvataggio. Poi H6 vedere abitanti, oggetti e corpi → H7 assenza notata; H8 armeria e arena a nord e H9 gli altri edifici, in fila sul generatore; H10 chiusura.
+**Versione 0.10, case e stanze** (scheda 20, sezione 13): H0 scheda e regole pure (fatta: `RoomInfo`, `RoomMap`, `RoomRules`, `Alertness`, `WorldItems`, senza agganci) → H1 piante nuove e `stanze.json` (generatore, dopo il thread del campanile) → H2 agganci delle stanze (**dopo S5–S6** della scheda 18: stessi file) → H3 dialogo "cosa ci fai qui?" (fatto, PR #353). In parallelo a H2: H4 agganci dell'allerta, H5 oggetti per terra nel salvataggio. Poi H6 vedere abitanti, oggetti e corpi → H7 assenza notata; H8 armeria e arena a nord e H9 gli altri edifici, in fila sul generatore; H10 chiusura.
 
 Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati non si uniscono a mano: si unisce il generatore e si rigenera (R12).
 
@@ -56,6 +56,7 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 | `tools/segreti/<abitante>.gd` → `data/segreti/*.tres` (dalla S1 della scheda 18) | Un file per abitante: i segreti non passano più da `tools/build_npcs.gd`. Lì restano solo gli impegni nascosti (la miniera di notte), che tocca un thread solo |
 | `sim/dialogue/dialogue_session.gd`, `ui/dialogue_box.gd`, `sim/perception/offense.gd`, `sim/law/justice.gd` | Li toccano S2, S5 e S6 della scheda 18: in fila, non insieme |
 | `actors/npc/perception.gd`, `sim/perception/awareness.gd`, `actors/character/character.gd` | Li toccano H2, H4 e H6 della scheda 20: H2 per primo, gli altri si adattano |
+| `tools/build_quests.gd` → `data/missioni/*.tres` | Le missioni (dal 28/12/2026 sei: i porcini e le cinque sui segreti). Chi ne aggiunge una aggiunge una funzione e rigenera; chi cambia una scena in Ink nominata da una missione (finali, segni) rilancia `test_quest_endings.gd`, che controlla che esistano ancora |
 | `sim/agent_state.gd`, `sim/save/mind_save.gd` | Ogni stato nuovo nasce salvabile con il suo test di andata e ritorno; se cambia la forma del file, `SaveRegistry.FORMAT` sale |
 
 | Lavoro | Aspetta |
@@ -70,7 +71,7 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 ### Rischi da tenere d'occhio
 
 - **Salvataggi vecchi.** Ogni versione che aggiunge stato sa leggere il file precedente. Con la mappa intermedia (0.10) le posizioni salvate cambiano: decidere lì se i salvataggi vecchi si caricano o si dichiarano scaduti.
-- **Prestazioni.** 0,24 ms a tick con 14 menti, tick più lungo 6,7 ms contro una soglia di 8. Da rimisurare con 15 menti, e di nuovo quando gli abitanti percepiscono altri abitanti e oggetti (0.10).
+- **Prestazioni.** 0,15 ms a tick con 16 menti, circa 2 ms al secondo, tick più lungo 2,5–4 ms (misura del 13/12/2026). `costo_dei_tick` è in CI con un limite relativo alla macchina: da rimisurare quando gli abitanti percepiscono altri abitanti e oggetti (0.10).
 - **Prove fragili.** `test_village_social.gd` dipende dal seme casuale: se un'azione nuova lo fa fallire, prima si guarda se il difetto è vero.
 - **Tanto testo.** Con la 0.9 le voci crescono molto: la tabella di copertura e il giro del giocatore devono trovare da soli battute mancanti e ripetizioni, non lo sguardo di chi rilegge.
 - **LLM locale.** Dipende dal PC dell'utente: per questo la prova di fattibilità viene prima del lavoro vero.
@@ -109,7 +110,7 @@ Lo ZIP o il promemoria di aggiornare la cartella si danno **quando l'utente chie
 
 ### Numeri delle schede
 
-1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. **24** scritta (un'intelligenza seria: stato del momento, priorità, movimento, memoria lunga, scene recitate; primo passo A1 fatto). **25** scritta (reattività: il primo riflesso, vedersi tra abitanti, curiosità, il modo di fare del giocatore, gesti, il mondo; primo passo R1 fatto). Prossimo libero: **26**.
+1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. **24** scritta (un'intelligenza seria: stato del momento, priorità, movimento, memoria lunga, scene recitate; primo passo A1 fatto). **25** scritta (reattività: il primo riflesso, vedersi tra abitanti, curiosità, il modo di fare del giocatore, gesti, il mondo; primo passo R1 fatto). **26** scritta (l'allarme di paese: ognuno sa quello che sa, decide la sua parte, grida, qualcuno avverte sempre l'appuntato; primo passo G1 fatto). Prossimo libero: **27**.
 
 ## 5. Cosa resta delle prime schede
 

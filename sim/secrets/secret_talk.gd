@@ -143,7 +143,7 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 			continue
 		s.secret_book.fire(secret.id, OFFERED)
 		s.secret_offer = secret
-		return _say(s, &"segreto_offre", ctx, rng, {"soldi": Money.text(price(secret))})
+		return _say(s, &"segreto_offre", secret, ctx, rng, {"soldi": Money.text(price(secret))})
 	return ""
 
 
@@ -155,12 +155,12 @@ static func answer_offer(s: DialogueSession, yes: bool, ctx: WorldContext, rng: 
 	if secret == null:
 		return ""
 	if not yes:
-		return _say(s, &"segreto_offerta_no", ctx, rng)
+		return _say(s, &"segreto_offerta_no", secret, ctx, rng)
 	var amount := price(secret)
 	if not Money.pay(s.mind.agent, ctx.player, amount):
-		return _say(s, &"ricatto_niente", ctx, rng)
+		return _say(s, &"ricatto_niente", secret, ctx, rng)
 	s.secret_book.pacts[pact_key(secret, s.mind.npc_id)] = {"kind": PACT_SILENCE, "hour": ctx.total_hours(), "paid": amount}
-	return _say(s, &"segreto_offerta_si", ctx, rng, {"soldi": Money.text(amount)})
+	return _say(s, &"segreto_offerta_si", secret, ctx, rng, {"soldi": Money.text(amount)})
 
 
 ## Un segreto per riga: chi lo sa vede il titolo vero, chi sospetta quello vago.
@@ -281,28 +281,28 @@ static func confront(s: DialogueSession, secret: Secret, ctx: WorldContext, rng:
 	var rel := s.mind.relationship_with(AgentState.PLAYER_ID)
 	if s.pressed.has(_tried(secret)):
 		s.over = true
-		return _say(s, &"segreto_nega_basta", ctx, rng)
+		return _say(s, &"segreto_nega_basta", secret, ctx, rng)
 	s.pressed.append(_tried(secret))
 	if not SecretAftermath.denies_forever(s.secret_book, secret) and Persuasion.passes(confront_chance(s, secret), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
 		s.knowledge.find_clue(Clue.confessed_id(secret.id), ctx.total_hours(), SecretRules.HOW_TOLD)
 		rel.add_suspicion(CONFRONT_SUSPICION)
 		ReactionRules.react(s.mind, Reaction.Kind.ALARM, AgentState.PLAYER_ID, ctx.total_hours())
-		return _say(s, &"segreto_ammette", ctx, rng)
+		return _say(s, &"segreto_ammette", secret, ctx, rng)
 	rel.add_suspicion(DENIED_SUSPICION)
 	s.lied()
-	return _say(s, &"segreto_nega", ctx, rng)
+	return _say(s, &"segreto_nega", secret, ctx, rng)
 
 
 ## Promettere il silenzio: un patto, e fiducia in proporzione a quanto rischia.
 static func promise(s: DialogueSession, secret: Secret, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var key := pact_key(secret, s.mind.npc_id)
 	if s.secret_book.pacts.has(key):
-		return _say(s, &"segreto_gia_promesso", ctx, rng)
+		return _say(s, &"segreto_gia_promesso", secret, ctx, rng)
 	s.secret_book.pacts[key] = {"kind": PACT_SILENCE, "hour": ctx.total_hours()}
 	s.knowledge.find_clue(Clue.confessed_id(secret.id), ctx.total_hours(), SecretRules.HOW_TOLD)
 	s.mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(secret.stake * SILENCE_AFFECTION, secret.stake * SILENCE_TRUST)
 	ReactionRules.react(s.mind, Reaction.Kind.TRUST_UP, AgentState.PLAYER_ID, ctx.total_hours())
-	return _say(s, &"segreto_grato", ctx, rng)
+	return _say(s, &"segreto_grato", secret, ctx, rng)
 
 
 ## Ricattare. Il fatto resta comunque (e lo racconterà, se ha con chi); se aveva la
@@ -331,21 +331,21 @@ static func blackmail(s: DialogueSession, secret: Secret, ctx: WorldContext, rng
 			amount = mini(amount, payer.money)
 		ReactionRules.react(mind, Reaction.Kind.ALARM, AgentState.PLAYER_ID, now)
 		if amount <= 0 or (payer != null and not Money.pay(payer, ctx.player, amount)):
-			return _say(s, &"ricatto_niente", ctx, rng)
+			return _say(s, &"ricatto_niente", secret, ctx, rng)
 		if payer == null and ctx.player != null:
 			Money.pay(null, ctx.player, amount)
 		s.over = true
-		return _say(s, &"ricatto_paga", ctx, rng, {"soldi": Money.text(amount)})
+		return _say(s, &"ricatto_paga", secret, ctx, rng, {"soldi": Money.text(amount)})
 	s.over = true
 	ReactionRules.react(mind, Reaction.Kind.ANGER, AgentState.PLAYER_ID, now)
 	if courage >= Assault.FIGHT_AT and secret.kind == Secret.Kind.DARK and not Childhood.is_child(mind):
 		Hostility.raise(rel, Hostility.Level.HOSTILE)
-		return _say(s, &"ricatto_mani", ctx, rng)
+		return _say(s, &"ricatto_mani", secret, ctx, rng)
 	if courage >= Assault.FIGHT_AT:
 		Hostility.raise(rel, Hostility.Level.WARNING)
-		return _say(s, &"ricatto_sfida", ctx, rng)
+		return _say(s, &"ricatto_sfida", secret, ctx, rng)
 	Hostility.raise(rel, Hostility.Level.WARNING)
-	return _say(s, &"ricatto_rifiuta", ctx, rng)
+	return _say(s, &"ricatto_rifiuta", secret, ctx, rng)
 
 
 ## Probabilità (0..1) che l'appuntato prenda la denuncia: sicura con la prova.
@@ -362,7 +362,7 @@ static func denounce(s: DialogueSession, secret: Secret, ctx: WorldContext, rng:
 	s.pressed.append(_tried(secret))
 	var proof := level(s, secret) >= SecretRules.Level.PROOF
 	if not proof and not Persuasion.passes(denounce_chance(s, secret), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
-		return _say(s, &"denuncia_parole", ctx, rng)
+		return _say(s, &"denuncia_parole", secret, ctx, rng)
 	var now := ctx.total_hours()
 	var m := secret.fact_memory(now)
 	m.source = Memory.Source.HEARD
@@ -375,7 +375,7 @@ static func denounce(s: DialogueSession, secret: Secret, ctx: WorldContext, rng:
 		s.mind.memory.add(m)
 	told_around(s.secret_book, s.knowledge.secrets_catalog(), m, now)
 	s.secret_book.fire(secret.id, DENOUNCED)
-	return _say(s, &"denuncia_presa", ctx, rng)
+	return _say(s, &"denuncia_presa", secret, ctx, rng)
 
 
 ## Quello che il giocatore sa per certo diventa una cosa che può raccontare
@@ -425,7 +425,9 @@ static func _lever(act: StringName, secret: Secret, label: String) -> DialogueOp
 	return o
 
 
-static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, values: Dictionary = {}) -> String:
+## La battuta: prima quella scritta per quel segreto ("segreto_ammette:gemello"), se no
+## quella sua per tutti i segreti, se no il ripiego.
+static func _say(s: DialogueSession, situation: StringName, secret: Secret, ctx: WorldContext, rng: RandomNumberGenerator, values: Dictionary = {}) -> String:
 	var v := {Challenge.LISTENER: Challenge.LISTENER_PLAYER}
 	v.merge(values)
-	return s.say_or(situation, ctx, rng, LINES[situation], v)
+	return s.say_or(situation, ctx, rng, LINES[situation], v, secret.id if secret != null else &"")

@@ -202,9 +202,11 @@ func test_threat_scares_the_meek_and_ends_the_talk() -> void:
 	assert_eq(livio.hostility_toward(ME), Hostility.Level.FLEEING)
 	var told := false
 	for m in s.pending_facts:
-		told = told or m.verb == PressTalk.VERB_THREAT
+		told = told or m.verb == PressTalk.VERB_INTIMIDATED  # a mani vuote: una prepotenza
 	assert_true(told, "e lo racconterà")
-	assert_true(MemoryText.VERBS.has(PressTalk.VERB_THREAT) and MindMemory.JUDGED.has(PressTalk.VERB_THREAT))
+	for verb: StringName in [PressTalk.VERB_THREAT, PressTalk.VERB_INTIMIDATED]:
+		assert_true(MemoryText.VERBS.has(verb) and MindMemory.JUDGED.has(verb), String(verb))
+	assert_eq(Offense.GRADES[PressTalk.VERB_INTIMIDATED], Offense.Grade.NUISANCE, "non è violenza")
 
 
 func test_threat_is_a_challenge_for_the_fierce() -> void:
@@ -323,6 +325,25 @@ func test_change_of_register_is_a_menu() -> void:
 	assert_false(acts.has(PhraseActs.CALM), "non c'è niente da calmare")
 	Hostility.raise(giulia.relationship_with(ME), Hostility.Level.WARNING)
 	assert_true(PressTalk.options(s).any(func(o: DialogueOption) -> bool: return o.act == PhraseActs.CALM))
+
+
+## "Ti ammazzo" dalla riga di Cambia registro è una minaccia vera anche a mani vuote
+## (richiesta dell'utente del 15/12/2026); "Parla, o finisce male" no.
+func test_a_death_threat_is_a_real_threat_even_empty_handed() -> void:
+	var gigi := _mind("gigi")
+	var s := _start(gigi)
+	s.view = DialogueSession.View.PRESS
+	var all := s.options()
+	Persuasion.annotate(all, s, ctx)
+	var rows: Array = all.filter(func(o: DialogueOption) -> bool: return o.act == PhraseActs.DEATH_THREAT)
+	assert_eq(rows.size(), 1)
+	assert_true(String(rows[0].label).contains("ammazzo"))
+	assert_true(rows[0].chance > 0, "con la percentuale di intimidire")
+	s.choose_option(rows[0], ctx, rng)
+	assert_true(s.over)
+	var verbs := s.pending_facts.map(func(m: Memory) -> StringName: return m.verb)
+	assert_true(verbs.has(PressTalk.VERB_THREAT), "minaccia vera: %s" % [verbs])
+	assert_false(verbs.has(PressTalk.VERB_INTIMIDATED))
 
 
 func test_register_rows_follow_the_same_rules() -> void:

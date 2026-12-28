@@ -20,6 +20,7 @@ func test_nobody_walks_towards_gunfire_or_for_a_glance() -> void:
 	assert_eq(Investigate.role(&"sparo", Reflex.Grade.STARTLE, 8.0, 90.0, 90.0, false, 0), Investigate.Role.NONE)
 	assert_eq(Investigate.role(&"caduta", Reflex.Grade.TURN, 2.0, 90.0, 90.0, false, 0), Investigate.Role.NONE, "una mela caduta si guarda e basta")
 	assert_eq(Investigate.role(&"scasso", Reflex.Grade.GLANCE, 8.0, 90.0, 90.0, false, 0), Investigate.Role.NONE)
+	assert_eq(Investigate.role(&"porta", Reflex.Grade.TURN, 3.0, 90.0, 90.0, false, 0), Investigate.Role.NONE, "una porta di notte si guarda, non si va a piantarsi sulla soglia")
 
 
 func test_lines_exist() -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 ## terrorizzato, o chi cammina di fretta verso un impegno o un bisogno che non aspetta,
 ## la finestra del dialogo non la apre nemmeno: tira dritto e dice una battuta fuori
 ## dalla finestra (la scritta sopra la testa). Se il terrore arriva mentre parla, taglia
-## e se ne va (breaks_off).
+## e se ne va (interruption, chiesta da Npc.breaks_off).
 ## Qui si decide solo se e quale battuta; la dice il corpo (Npc.say_line). Le varianti
 ## per abitante andranno nei frasari con le stesse situazioni; qui c'è il ripiego.
 ## Chi tace per un fatto grave (Offense.shuns) o per ostilità lo decide prima il corpo:
@@ -38,7 +38,9 @@ const TERROR_SITUATIONS := {
 ## {"situation": situazione del frasario, "values": segnaposto, "why": &"terrore"|&"fretta"}.
 ## `moving` = il corpo sta camminando (chi è fermo al suo posto un paio di battute le
 ## concede: lì vale Hurry, che taglia corto dopo poche righe).
-static func check(mind: NpcMind, now: float, moving: bool) -> Dictionary:
+## `at_counter`: è al banco della sua bottega (CounterTalk.at_counter): lì il lavoro è
+## servire i clienti, quindi il turno non gli mette fretta (regola dell'utente, 14/12/2026).
+static func check(mind: NpcMind, now: float, moving: bool, at_counter := false) -> Dictionary:
 	if mind == null:
 		return {}
 	var urgent := _urgent(mind)
@@ -47,7 +49,8 @@ static func check(mind: NpcMind, now: float, moving: bool) -> Dictionary:
 	if Terror.is_terrified(mind, now):
 		var situation: StringName = TERROR_SITUATIONS.get(Terror.cause_of(mind), &"tira_dritto_terrore")
 		return {"situation": situation, "values": {}, "why": &"terrore"}
-	if moving:
+	# chi ti deve chiedere conto di un torto (ExplainTalk) si ferma anche se ha fretta
+	if moving and not at_counter and ExplainTalk.pending(mind, AgentState.PLAYER_ID) == null:
 		var hurry := Hurry.reason(mind, now)
 		if not hurry.is_empty():
 			return {"situation": &"tira_dritto_fretta", "values": {"motivo": hurry["motivo"]}, "why": &"fretta"}
@@ -71,10 +74,6 @@ static func interruption(mind: NpcMind, now: float) -> StringName:
 	if urgent != &"":
 		return urgent
 	return &"scappa_dal_dialogo" if Terror.is_terrified(mind, now) else &""
-
-
-static func breaks_off(mind: NpcMind, now: float) -> bool:
-	return interruption(mind, now) != &""
 
 
 ## Le cose che vengono prima di tutto, anche della paura: una vita da salvare, un morto

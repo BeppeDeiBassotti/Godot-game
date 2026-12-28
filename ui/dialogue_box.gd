@@ -19,8 +19,11 @@ const PHRASE_MODEL: PhraseModel = preload("res://data/dialogue/modello_frasi.tre
 ## La casualità delle parole storpiate (non tocca quella della simulazione).
 var _rng := RandomNumberGenerator.new()
 var type_speed: float = 90.0
-## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
-const MAX_DISTANCE := 4.0
+## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo (CallOut).
+const MAX_DISTANCE := CallOut.TALK_DISTANCE
+## Quella di questo dialogo: più lunga se l'ha aperto l'abitante chiamando il giocatore
+## (dialogo forzato: le scale, l'appuntato, un allarme).
+var _keep_distance := MAX_DISTANCE
 ## Ogni quanti secondi guarda se l'abitante deve tagliare e andarsene (Npc.breaks_off).
 const BREAK_CHECK_SECONDS := 0.5
 var _check_left := 0.0
@@ -51,6 +54,11 @@ var _understood := ""
 var _ai: DialogueAiVoice
 ## Si sta aspettando la risposta di Claude: niente scelte, niente tasti.
 var _waiting_ai := false
+## La battuta a schermo l'ha scritta Claude: si vede in azzurro (richiesta dell'utente,
+## 12/12/2026), quelle scritte dal gioco restano del colore di sempre.
+var _ai_line := false
+const LINE_COLOR := Color(0.96, 0.95, 0.9)
+const AI_LINE_COLOR := Color(0.55, 0.76, 1.0)
 const HINT_AI := "T: scrivi quello che vuoi dire (risponde Claude con la voce di %s)"
 const HINT_AI_KEY := "T: incolla qui la chiave API di Claude e premi Invio, per far parlare %s con Claude"
 ## Grandezza del testo delle risposte e quanto ci mettono a comparire.
@@ -78,13 +86,17 @@ const CHANCE_MARGIN := 12.0
 ## Crea la finestra la prima volta che serve: non va messa a mano nelle scene.
 ## `at_door`: l'NPC è venuto ad aprire perché il giocatore ha bussato (VisitRules).
 ## `threshold`: l'ha fermato mentre saliva verso casa sua (ThresholdTalk).
-static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold := false) -> void:
+## `trespass`: l'ha trovato in una stanza o nel cortile di casa sua (TrespassTalk.in_room() / in_yard()).
+static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold := false, trespass := {}) -> void:
 	var tree := p_npc.get_tree()
 	var box := tree.get_first_node_in_group(&"dialogue_box") as DialogueBox
 	if box == null:
 		box = (load(SCENE_PATH) as PackedScene).instantiate() as DialogueBox
 		tree.current_scene.add_child(box)
-	box.start(p_npc, p_player as Node3D, at_door, threshold)
+	box.start(p_npc, p_player as Node3D, at_door, threshold, trespass)
+
+
+var _shown_labels: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -106,11 +118,36 @@ func _ready() -> void:
 	add_child(_ai)
 
 
+## Una riga di dialogo nel registro della partita (GameLog, categoria DIALOGO).
+func _log(npc_id: StringName, text: String) -> void:
+	GameLog.add(EventLog.Kind.DIALOGO, text, [npc_id, AgentState.PLAYER_ID] as Array[StringName])
+
+
+## La riga scelta dal giocatore, com'era scritta, con argomento e percentuale se ci sono.
+func _log_choice(index: int) -> void:
+	var o: DialogueOption = _choices[index]
+	var label := _shown_labels[index] if index < _shown_labels.size() else o.label
+	var extra: PackedStringArray = [DialogueOption.Kind.find_key(o.kind)]
+	if o.topic != null:
+		extra.append("argomento " + String(o.topic.id))
+	if o.person != &"":
+		extra.append("su " + String(o.person))
+	if o.chance >= 0:
+		extra.append("riuscita %d%%" % o.chance)
+	_log(session.mind.npc_id, "tu: «%s» (%s)" % [label, ", ".join(extra)])
+
+
 func is_open() -> bool:
 	return session != null or scene_view != null
 
 
-func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false) -> void:
+## Sta parlando proprio con questo abitante?
+static func talking_with(p_npc: Node3D) -> bool:
+	var box := p_npc.get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	return box != null and box.is_open() and box.npc == p_npc
+
+
+func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false, trespass := {}) -> void:
 	if is_open() or p_npc == null or p_player == null:
 		return
 	npc = p_npc
@@ -121,18 +158,30 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	var mind: NpcMind = npc.mind
 	# chi è terrorizzato o cammina di fretta non si ferma: battuta sopra la testa (TalkGate)
 	if not at_door and npc.has_method(&"brushes_off") and npc.call(&"brushes_off"):
+		_log(mind.npc_id, "%s non si ferma a parlare e tira dritto (umore: %s)" % [mind.display_name, MoodRules.word(mind, GameClock.time.total_hours)])
 		npc = null
 		player = null
 		return
-	if not at_door and not threshold and _start_scene(mind):
+	# l'appuntato che contesta un fatto (LawTalk) non lascia il posto a una scena scritta
+	var hearing: bool = WorldState.law.hearing.get("officer", &"") == mind.npc_id
+	if not at_door and not threshold and trespass.is_empty() and not hearing and _start_scene(mind):
 		return
-	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
+	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
+	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold, trespass)
 	session.at_door = at_door
+	if at_door and npc.has_method(&"door_opening"):
+		npc.door_opening(session)  # apre uno di famiglia: dice dov'è il padrone (DoorTalk)
+	_keep_distance = CallOut.keep_distance(threshold or hearing or CallOut.pending(session))
 	session.reader = ModelReader.new(PHRASE_MODEL)
+	if not at_door and not threshold and trespass.is_empty() and not hearing:
+		session.scene_row = WorldState.scene_works.ready(mind, TalkScene.ON_ROW, WorldState.npc_places.get(mind.npc_id, &""))
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
 	_heard_shown = 0
+	_log(mind.npc_id, "parli con %s%s · umore %s · stima per te %.0f" % [mind.display_name,
+		" (alla porta)" if at_door else (" (sulla soglia)" if threshold else (" (fuori posto)" if not trespass.is_empty() else "")),
+		MoodRules.word(mind, GameClock.time.total_hours), mind.regard_for(AgentState.PLAYER_ID)])
 	_report_facts()
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
@@ -143,32 +192,49 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_show_line()
 
 
-## Se c'è una scena scritta pronta per il saluto (WorldScenes.ready), parte quella al posto
-## della conversazione di sempre. Vero se è partita.
+## Se c'è una scena scritta pronta quando gli si parla (WorldScenes.greeting), parte quella
+## al posto della conversazione di sempre. Vero se è partita.
 func _start_scene(mind: NpcMind) -> bool:
 	var here: StringName = WorldState.npc_places.get(mind.npc_id, &"")
-	var waiting := WorldState.scene_works.ready(mind, TalkScene.ON_GREETING, here)
+	var waiting := WorldState.scene_works.greeting(mind, here)
 	if waiting == null:
 		return false
-	scene_view = DialogueSceneView.new(self, WorldState.scene_works.begin(waiting, mind, here), mind, here)
-	if player.has_method("lock_controls"):
-		player.lock_controls(&"dialogo", true)
-	npc.begin_conversation(player)
-	name_label.text = Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
-	root.visible = true
-	_prepare_babble(mind)
-	scene_view.show_next()
+	_play_scene(waiting, mind, here)
 	return true
 
 
-func close() -> void:
+## Fa partire la scena `waiting` nella finestra: dal saluto o da una riga del menu.
+func _play_scene(waiting: TalkScene, mind: NpcMind, here: StringName) -> void:
+	scene_view = DialogueSceneView.new(self, WorldState.scene_works.begin(waiting, mind, here), mind, here)
+	_log(mind.npc_id, "parli con %s: parte la scena scritta «%s» (%s)" % [mind.display_name, waiting.title, waiting.id])
+	if player.has_method("lock_controls"):
+		player.lock_controls(&"dialogo", true)
+	npc.begin_conversation(player)
+	for other in get_tree().get_nodes_in_group(&"npc"):
+		if other != npc and other.get(&"mind") != null and waiting.with.has(other.mind.npc_id):
+			other.begin_conversation(player)
+			scene_view.others.append(other)
+	_keep_distance = CallOut.keep_distance(false)
+	name_label.text = Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
+	root.visible = true
+	_answer_edit.visible = false
+	_prepare_babble(mind)
+	scene_view.show_next()
+
+
+## `by_player`: è il giocatore che chiude o si allontana (a metà di una scena scritta conta
+## come andarsene). Falso = è l'abitante che taglia corto.
+func close(by_player := true) -> void:
 	if not is_open():
 		return
 	if scene_view != null:
 		var view := scene_view
 		scene_view = null
-		view.finish()
+		view.finish(by_player)
+	if is_instance_valid(npc) and npc.get(&"mind") != null:
+		_log((npc.mind as NpcMind).npc_id, "fine del dialogo con %s" % (npc.mind as NpcMind).display_name)
 	session = null
+	WorldState.quest_works.check()  # una denuncia o una scena appena finita può chiudere una missione
 	_waiting_ai = false
 	_answer_edit.release_focus()
 	_answer_edit.visible = false
@@ -181,6 +247,20 @@ func close() -> void:
 		if player.has_method("lock_controls"):
 			player.lock_controls(&"dialogo", false)
 	npc = null
+
+
+## Esc su un dialogo forzato ancora senza risposta: il giocatore tira dritto e passa
+## all'azione (CallOut.walked_off). Non è un incidente: ha le sue conseguenze, e
+## l'abitante glielo grida dietro.
+func _walk_off() -> void:
+	if session == null or not CallOut.pending(session) or not is_instance_valid(npc):
+		return
+	var situation := CallOut.walked_off(session, WorldState.make_context())
+	if situation == &"":
+		return
+	_log(session.mind.npc_id, "te ne vai senza rispondere a %s (%s)" % [session.mind.display_name, situation])
+	if npc.has_method(&"say_line"):
+		npc.say_line(LineGrammar.finish(npc.line_for(situation, CallOut.fallback(situation)), {}))
 
 
 func choose(index: int) -> void:
@@ -198,11 +278,24 @@ func choose(index: int) -> void:
 	if _garbled():
 		index = SubstanceTalk.misfire(index, _choices.size(), _rng)  # strafatto: parte un'altra riga
 	var asked_entry := session.entry_answer
+	_log_choice(index)
+	if _choices[index].kind == DialogueOption.Kind.SCENE:
+		var scene := session.scene_row
+		var who := session.mind
+		session = null
+		_play_scene(scene, who, WorldState.npc_places.get(who.npc_id, &""))
+		return
+	session.last_situation = &""  # così nel registro si vede la situazione di questa risposta, se c'è
+	var row_label := _shown_labels[index] if index < _shown_labels.size() else _choices[index].label
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
 		npc.door_answered(session.entry_answer == VisitRules.Answer.LET_IN)
-	if spoke:
+	if spoke and DialogueAiVoice.pilots(session.mind) and _ai.speaks_for(session.mind) and _ai.has_key() and session.npc_line.strip_edges() != "":
+		# guidato per intero dal modello (Bill AI): anche la risposta a una riga dei menu
+		# la dice lui con parole sue; cosa è successo l'ha già deciso il gioco
+		await _voice_with_ai(row_label, true)
+	elif spoke:
 		_show_line()
 	else:
 		_show_choices()  # si è solo passati a un altro elenco
@@ -225,6 +318,7 @@ func _on_answer_written(text: String) -> void:
 	var asked_entry := session.entry_answer
 	if _garbled():
 		text = SubstanceTalk.garble(text, _rng, SubstanceTalk.TYPED_WORD_CHANCE)
+	session.last_situation = &""
 	if not session.say_text(text, WorldState.make_context(), WorldState.rng):
 		return
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
@@ -234,6 +328,7 @@ func _on_answer_written(text: String) -> void:
 	_understood = ""
 	if claim != null:
 		_understood = "Ha capito: %s" % claim.summary(session.names) if not claim.is_empty() else "Non ha capito la frase"
+	_log(session.mind.npc_id, "tu scrivi: «%s»%s" % [text, " · " + _understood.to_lower() if _understood != "" else ""])
 	_report_facts()
 	if ai and _ai.has_key():
 		await _voice_with_ai(text)
@@ -243,7 +338,7 @@ func _on_answer_written(text: String) -> void:
 
 ## La simulazione ha già deciso la risposta (session.npc_line): Claude la ridice con la
 ## voce del personaggio. Se non arriva, resta la battuta scritta.
-func _voice_with_ai(text: String) -> void:
+func _voice_with_ai(text: String, menu_row := false) -> void:
 	var s := session
 	var scripted := s.npc_line
 	_waiting_ai = true
@@ -252,14 +347,18 @@ func _voice_with_ai(text: String) -> void:
 	line_label.text = "«…»"
 	line_label.visible_characters = -1
 	hint_label.text = "%s ci pensa…" % s.mind.first_name()
-	var said := await _ai.reply(s, WorldState.make_context(), text, scripted)
+	var said := await _ai.reply(s, WorldState.make_context(), text, scripted, menu_row)
 	_waiting_ai = false
 	if session != s:
 		return  # il dialogo si è chiuso nel frattempo
+	_ai_line = said != ""
 	if said != "":
 		_pages = PackedStringArray([said])
+		_log(s.mind.npc_id, "%s (voce di Claude): «%s» · il gioco aveva deciso: «%s» [%s]" % [s.mind.display_name, said, scripted, s.last_situation])
 	else:
 		_pages = DialogueSession.beat_pages(s.npc_beats, s.npc_line)
+		_log(s.mind.npc_id, "%s: «%s» [%s] (Claude non ha risposto%s)" % [s.mind.display_name, scripted, s.last_situation,
+			": " + _ai.last_error if _ai.last_error != "" else ""])
 		if _ai.last_error != "":
 			_understood = "Claude: %s, risponde il gioco" % _ai.last_error
 	_page = 0
@@ -271,7 +370,7 @@ func _process(delta: float) -> void:
 	if not is_open():
 		return
 	if not is_instance_valid(npc) or not is_instance_valid(player) \
-			or npc.global_position.distance_to(player.global_position) > MAX_DISTANCE:
+			or npc.global_position.distance_to(player.global_position) > _keep_distance:
 		close()
 		return
 	_check_left -= delta
@@ -279,7 +378,7 @@ func _process(delta: float) -> void:
 		_check_left = BREAK_CHECK_SECONDS
 		# il terrore arriva a dialogo aperto (uno sparo, un morto): taglia e se ne va
 		if npc.has_method(&"breaks_off") and npc.call(&"breaks_off"):
-			close()
+			close(false)
 			return
 	if player.has_method("face_point"):
 		player.face_point(npc.head_position())
@@ -302,6 +401,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		_walk_off()
 		close()
 		return
 	if _waiting_ai:
@@ -354,6 +454,9 @@ func _input(event: InputEvent) -> void:
 ## posto ma trasparenti, e compaiono alla fine: così la finestra non cambia
 ## altezza mentre si legge e la battuta non salta verso l'alto.
 func _show_line() -> void:
+	_log(session.mind.npc_id, "%s: «%s»%s" % [session.mind.display_name, " / ".join(DialogueSession.beat_pages(session.npc_beats, session.npc_line)),
+		" [%s]" % session.last_situation if session.last_situation != &"" else ""])
+	_ai_line = false
 	_pages = DialogueSession.beat_pages(session.npc_beats, session.npc_line)
 	_page = 0
 	_typing = true  # le risposte restano nascoste finché non tocca a loro
@@ -372,6 +475,7 @@ func _next_page() -> void:
 
 
 func _type_page() -> void:
+	line_label.add_theme_color_override(&"font_color", AI_LINE_COLOR if _ai_line else LINE_COLOR)
 	line_label.text = "«%s»" % _pages[_page]
 	line_label.visible_characters = 0
 	_typing = true
@@ -423,6 +527,11 @@ func _show_choices() -> void:
 	if session.over or labels.is_empty():
 		labels = ["(Fine)"]
 		session.over = true
+	_shown_labels = labels
+	var offered: PackedStringArray = []
+	for i in labels.size():
+		offered.append("%d. %s" % [i + 1, labels[i]])
+	_log(session.mind.npc_id, "righe offerte: " + " | ".join(offered))
 	for i in labels.size():
 		var b := Button.new()
 		b.text = "%d.  %s" % [i + 1, labels[i]]
@@ -486,7 +595,8 @@ func _field_hint() -> String:
 
 
 func _update_hint() -> void:
-	var hint := "1–%d o clic: rispondi · Esc: chiudi" % choices_box.get_child_count()
+	var hint := "1–%d o clic: rispondi · %s" % [choices_box.get_child_count(),
+		"Esc: tiri dritto (ha le sue conseguenze)" if CallOut.pending(session) else "Esc: chiudi"]
 	if _answer_edit.visible:
 		hint = "T: rispondi con parole tue · " + hint
 	if _understood != "":
@@ -541,7 +651,7 @@ func _report_facts() -> void:
 	var place: StringName = WorldState.npc_places.get(session.mind.npc_id, &"")
 	for fact in session.take_facts():
 		fact.place = place
-		# TODO(milestone 3): testimoni = chi è vicino e sente (percezione), non solo l'NPC.
+		# TODO(0.10): testimoni = chi è vicino e sente (percezione, scheda 20), non solo l'NPC.
 		var witnesses: Array[StringName] = [session.mind.npc_id]
 		RumorBus.report(fact, witnesses)
 

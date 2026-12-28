@@ -27,7 +27,12 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	lines.append("  sta facendo: %s%s · ruolo: %s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place), RoleRules.describe(mind)])
 	var why := reasons(mind, 3)
 	if why != "":
-		lines.append("  perché: " + why)
+		# mentre soccorre qualcuno il corpo non segue la scelta di tutti i giorni (Npc._think):
+		# i punteggi sono quelli che riprenderà dopo, non il motivo di quello che fa ora
+		lines.append(("  dopo, riprenderà: " if mind.rescuing != &"" else "  perché: ") + why)
+	var flavor := DayFlavor.describe(mind)
+	if flavor != "":
+		lines.append("  oggi: " + flavor)
 	var agenda := mind.agenda_lines()
 	if not agenda.is_empty():
 		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))
@@ -46,11 +51,17 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var bonds := Bonds.lines(mind, names)
 	if not bonds.is_empty():
 		lines.append("  legami: " + ", ".join(bonds))
+	var loathed := Loathing.lines(mind, names)
+	if not loathed.is_empty():
+		lines.append("  detesta: " + ", ".join(loathed))
 	var would_say := WorldTalk.describe(mind, ctx) if ctx != null else ""
 	if would_say != "":
 		lines.append("  direbbe: " + would_say)
 	if mind.life_goal != "":
 		lines.append("  scopo di vita: " + mind.life_goal)
+	if mind.pilot != null:
+		lines.append("  guida: %s%s" % ["Claude Haiku" if mind.pilot.active else "la mente di sempre (Bill AI non attivo)",
+			" · " + mind.pilot.last_why if mind.pilot.active and mind.pilot.last_why != "" else ""])
 	var character := CharacterTraits.describe(mind.personality)
 	if character != "":
 		lines.append("  carattere: " + character)
@@ -75,6 +86,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var status := MoodRules.describe(mind, _now() if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
 	if status != "":
 		lines.append("  umore forte: " + status)
+	if ctx != null and ctx.alarms != null and ctx.alarms.on_guard(mind.npc_id, ctx.total_hours()):
+		lines.append("  in guardia dopo l'emergenza (ancora %.0f h): porta a chiave, nervi tesi" % ctx.alarms.guard_left(mind.npc_id, ctx.total_hours()))
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():
 		lines.append("    %s %s %3.0f" % [bar(n.value), String(n.id), n.value])
@@ -114,6 +127,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
+	if not cond.wounds.is_empty():
+		lines.append("  ferite: %s%s" % [cond.wounds.describe(),
+			" · striscia a terra" if not cond.wounds.can_stand() else (" · zoppica" if cond.wounds.limps() else "")])
 	if ctx != null:
 		lines.append("  " + Persuasion.debug_line(mind, ctx).to_lower())
 	var drugs := SubstanceRules.describe(cond, cond.last_update())

@@ -87,7 +87,7 @@ const KEYS := [
 		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],
 		["Clic sinistro tenuto", "con un'arma bianca: caricare un colpo più forte (costa più fiato), parte quando si lascia"],
 		["1 – 6", "scegliere un posto della barra rapida: in mano il suo oggetto, a mani vuote se il posto è vuoto (di nuovo sullo stesso oggetto: mani vuote)"],
-		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"],
+		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["L", "accendere o spegnere la candela che guardi, o la luce in mano (candela e fiaccola vogliono una fiamma)"], ["G", "posare a terra l'oggetto in mano"],
 		["E tenuto premuto", "afferrare un oggetto e portarlo davanti a te; le cose ingombranti (sedie, casse, damigiane) si possono solo spostare così. E di nuovo o G per lasciarlo, clic sinistro per lanciarlo"]]],
 	["Case e persone", [
 		["F", "su una serratura: chiudere o aprire a chiave, scassinare, forzare; altrove: scambiare mano destra e sinistra"], ["B", "bussare a una porta"],
@@ -99,7 +99,7 @@ const KEYS := [
 		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
-		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["M", "missioni: cosa ti hanno chiesto e a che punto sei"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
+		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["M", "missioni: cosa ti hanno chiesto e a che punto sei"], ["T", "far passare il tempo (fino a un'ora scelta) e velocità del gioco; anche a letto"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
 		["F3", "modalità debug (compatta, completa, nascosta)"], ["F2", "sfera onnisciente di debug: fai domande sul gioco (serve una chiave API di Anthropic, vedi docs/SFERA_ONNISCIENTE.md)"], ["F4", "finestra \"Cosa succede\" a sinistra: eventi, tutto, nascosta (Maiusc+F4: un abitante alla volta)"], ["F8", "segna un problema: foto, dove sei e una frase tua nel registro della partita"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, voci che si deformano sì/no, far passare il tempo, velocità del gioco, salva, carica, ricomincia, esci; a letto: dormire fino a un'ora) o chiudere una finestra"],
 		["E su un contenitore aperto", "richiuderlo (anche le tasche di qualcuno)"]]],
 ]
