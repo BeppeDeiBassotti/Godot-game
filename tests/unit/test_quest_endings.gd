@@ -211,6 +211,44 @@ func test_not_offered_when_the_scene_already_settled_it() -> void:
 	assert_true(_rows(_talk(&"chiara"), DialogueOption.Kind.QUEST_ASK).is_empty(), "se la lettera l'ha già avuta non te lo chiede")
 
 
+## Nessuna missione viene proposta quando un suo finale automatico vale già: si
+## chiuderebbe appena usciti dal dialogo, con il premio, senza aver fatto niente.
+func test_never_offered_with_an_automatic_ending_already_open() -> void:
+	var tried := 0
+	for id in WITH_ENDINGS:
+		var def: QuestDefinition = ctx.quest_defs[id]
+		for e in def.endings:
+			if e.npc != &"":
+				continue
+			ctx.quests = QuestLog.new()
+			if def.after != &"":
+				ctx.quests.start(def.after, 0.0)
+				ctx.quests.finish(def.after, 0.0)
+			ctx.secrets = SecretBook.new()
+			ctx.scenes = SceneBook.new()
+			_mind(def.giver).relationship_with(P).affection = 40.0
+			var before := _rows(_talk(def.giver), DialogueOption.Kind.QUEST_ASK)
+			assert_true(before.size() == 1 and before[0].quest.id == id, "%s: prima viene proposta" % id)
+			for g in e.when:
+				match g.kind:
+					SceneGate.ENDING:
+						var parts := String(g.key).split(":")
+						ctx.scenes.played[StringName(parts[0])] = {"ending": StringName(parts[1]), "day": 2, "path": []}
+					SceneGate.DENOUNCED:
+						ctx.secrets.fire(StringName(g.key), SecretTalk.DENOUNCED)
+					SceneGate.FLAG:
+						ctx.scenes.flags.append(StringName(g.key))
+			var values := QuestFacts.collect(_mind(def.giver), ctx, knowledge, player)
+			assert_true(e.is_open(values), "%s/%s: il test sa far valere il finale" % [id, e.id])
+			for o in _rows(_talk(def.giver), DialogueOption.Kind.QUEST_ASK):
+				assert_true(o.quest.id != id, "%s: non va proposta se «%s» vale già" % [id, e.id])
+			tried += 1
+	assert_true(tried >= 9, "provati tutti i finali automatici (%d)" % tried)
+	ctx.quests = QuestLog.new()
+	ctx.secrets = SecretBook.new()
+	ctx.scenes = SceneBook.new()
+
+
 func test_ending_rows_need_knowledge_and_the_right_person() -> void:
 	_mind(&"gigi").relationship_with(P).affection = 30.0
 	var s := _talk(&"gigi")

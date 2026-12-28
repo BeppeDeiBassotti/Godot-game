@@ -48,6 +48,10 @@ static func can_offer(def: QuestDefinition, mind: NpcMind, book: QuestLog, knowl
 		return false
 	if not SceneGate.all_hold(def.offer_when, values):
 		return false
+	# Se un finale che si chiude da solo vale già (la scena è già finita così, la denuncia
+	# è già fatta), la cosa è già successa: accettando si verrebbe pagati per niente.
+	if auto_ending(def, values) != null:
+		return false
 	return mind.affection_for(AgentState.PLAYER_ID) >= def.min_affection
 
 
