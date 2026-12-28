@@ -113,3 +113,18 @@ func test_wind_bends_the_top_not_the_foot() -> void:
 					assert_true(cs[i].a < 0.01, species + ": il piede del tronco si muove")
 				top = maxf(top, cs[i].a)
 			assert_true(top > 0.7, species + ": la cima deve muoversi")
+
+
+## L'erba del prato: bassa, col piede sotto terra, e molto più leggera da lontano.
+func test_meadow_grass_is_low_and_lighter_from_afar() -> void:
+	var pairs := {
+		"tappeto": [GrassShapes.carpet(1), GrassShapes.carpet(1, true)],
+		"ciuffo": [GrassShapes.fan(1, 0.25), GrassShapes.fan(1, 0.25, true)],
+	}
+	for what: String in pairs:
+		var near: ArrayMesh = pairs[what][0]
+		var far: ArrayMesh = pairs[what][1]
+		assert_true(near.get_aabb().end.y < 0.27, what + ": alla caviglia, non più su")
+		assert_true(near.get_aabb().position.y < 0.0, what + ": il piede sta sotto terra")
+		assert_true(NatureShapes.tris(far) * 3 < NatureShapes.tris(near), what + ": da lontano meno di un terzo delle facce")
+		assert_true(absf(near.get_aabb().size.x - far.get_aabb().size.x) < 0.25, what + ": da lontano largo uguale")
