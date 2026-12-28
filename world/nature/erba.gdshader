@@ -1,16 +1,26 @@
 shader_type spatial;
-// Erba e fiori: colore nei vertici, un filo di vento che muove solo le punte.
-uniform float wind = 0.028;
+render_mode world_vertex_coords;
+// Erba e fiori: colore nei vertici. Il vento (lo stesso degli alberi) piega le punte, il piede
+// resta fermo.
+#include "res://world/nature/vento.gdshaderinc"
+
+// Di quanto si piega la punta in una raffica piena, in parti dell'altezza.
+uniform float piega = 0.55;
 varying float shade;
+
 void vertex() {
-	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float k = clamp(VERTEX.y * 3.0, 0.0, 1.0);
-	shade = clamp(VERTEX.y * 4.0, 0.0, 1.0);
-	k *= k;
-	float ph = wp.x * 0.35 + wp.z * 0.27;
-	VERTEX.x += (sin(TIME * 1.3 + ph) + 0.5 * sin(TIME * 2.9 + ph * 2.3)) * wind * k;
-	VERTEX.z += cos(TIME * 1.1 + ph * 1.3) * wind * 0.6 * k;
+	float h = max(VERTEX.y - MODEL_MATRIX[3].y, 0.0);
+	shade = clamp(h * 4.0, 0.0, 1.0);
+	float k = smoothstep(0.0, 0.3, h);
+	vec2 p = VERTEX.xz;
+	float g = raffica(p, TIME);
+	float f = TIME * 5.0 + p.x * 4.0 + p.y * 3.0;
+	vec2 off = DIREZIONE_VENTO * (g - 0.15 + 0.12 * sin(f)) + vec2(-DIREZIONE_VENTO.y, DIREZIONE_VENTO.x) * 0.1 * cos(f * 0.8);
+	off *= piega * k * min(h, 0.5);
+	VERTEX.xz += off;
+	VERTEX.y -= dot(off, off) / max(h * 2.0, 0.05);
 }
+
 void fragment() {
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 0.9;
