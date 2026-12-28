@@ -96,7 +96,7 @@ B1 il figlio del sindaco, B2 la lattina, B3 la toma. Sa chi gli vende (E1b) e ch
 - **Lo chiude**: il suo vero nome, il padre (se ne parla lui sì, se ne parli tu no), chi gli dà la roba (senza fiducia), la caserma.
 - **Chiede al giocatore**: "Capo, hai un euro?" · "Tu ce l'hai un papà, capo?" · "Vuoi una caramella? Di quelle per grandi."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. ✅ ~~La madre Marisa morta nel 2012.~~ Approvato il 12/12/2026.
 2. ✅ ~~Il cassetto del 2016 era la cassa del Comune.~~ Approvato il 12/12/2026.
@@ -116,3 +116,18 @@ B1 il figlio del sindaco, B2 la lattina, B3 la toma. Sa chi gli vende (E1b) e ch
 | gifts | amati `soldi`, cibo, `matita_colorata`, `coperta`; odiati `foto_del_padre` |
 | food | bere `birra` |
 | apre / chiude | apre `euro`, `cibo`, `sofia`, `corriera`, `carte` · chiude `vero_nome`, `padre`, `fornitore`, `caserma` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | lunatico, inquieto, stralunato |
+| Paure | freddo, divise |
+| Nel panico | si nasconde in casa |
+| Regali amati | Rotolo di banconote, Barattolo di monete, Scodella di minestra, Pagnotta, Salame, Toma |
+| Regali che lo offendono | Ritratto del presidente |
+| Desiderio piccolo | un euro |
+| Desiderio di quest'anno | riempire la lattina prima di un certo compleanno |
+| Scopo di vita | Arrivare a domani. E dopodomani, se avanza qualcosa |

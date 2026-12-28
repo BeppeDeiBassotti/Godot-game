@@ -88,7 +88,7 @@ Et1 il diploma, Et2 la bara, Et3 le carte segnate. Sa R2 (Rosa è malata). Sa de
 - **Lo chiude**: l'università, il cugino, Pavia, le carte del giovedì.
 - **Chiede al giocatore**: "Come si sente? No, dico davvero, come si sente?" · "Ha mangiato funghi? Quali?" · "Lei ha mai visto un morto?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Di Vigevano, figlio di un farmacista; il cugino con lo stesso nome.
 2. A Pianvecchio dal 2006.
@@ -107,3 +107,18 @@ Et1 il diploma, Et2 la bara, Et3 le carte segnate. Sa R2 (Rosa è malata). Sa de
 | gifts | amati `termometro`, `libro_medicina`, `sciarpa`; odiati `fiori`, cose sporche |
 | food | piatto `riso_in_brodo`, bere `camomilla`, un dito di `vino` |
 | apre / chiude | apre `sintomi`, `funghi`, `professore`, `dama` · chiude `universita`, `cugino`, `pavia`, `carte` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | ansioso, orgoglioso, ipocondriaco, vanitoso |
+| Paure | sangue, morti, armi, divise |
+| Nel panico | scappa, ma il terrore gli dura meno della metà e torna a curare |
+| Regali amati | Stetoscopio, Tabella per la vista, Maglia con sciarpa verde, Maglia con sciarpa viola |
+| Regali che lo offendono | Gentiana acaulis - genziana, Rhododendron ferrugineum - rododendro rosso, Leontopodium alpinum - stella alpina, Vaso di gerani, Vaso di lavanda, Carne cruda |
+| Desiderio piccolo | una giornata senza sintomi |
+| Desiderio di quest'anno | invitare a cena la maestra |
+| Scopo di vita | Che almeno una volta, prima di andare in pensione, qualcuno lo chiami "professore" |

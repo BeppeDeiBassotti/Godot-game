@@ -86,7 +86,7 @@ Mi1 la gazza, Mi2 le poesie, Mi3 il disegno. Più N3 (si è preso la colpa di Ni
 - **Lo chiude**: qualunque domanda sulla notte, sul padre, sul bosco.
 - **Chiede al giocatore** (💡, una volta sola, con stima alta): "Tu di notte dormi?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Ha smesso di parlare con i grandi a quattro anni.
 2. Non mangia carne; i sassi sul ceppo per il padre.
@@ -105,3 +105,18 @@ Mi1 la gazza, Mi2 le poesie, Mi3 il disegno. Più N3 (si è preso la colpa di Ni
 | gifts | amati `cosa_luccicante`, `libro_poesie`, `penna`; odiati `dolci`, `torcia` |
 | food | piatto `pane_burro_zucchero`, bere `latte`; non mangia `carne` |
 | apre / chiude | apre `uccelli`, `scacchi`, `silenzio` · chiude `notte`, `padre`, `bosco` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | taciturno, riservato, stralunato, leale, brillante |
+| Paure | urla, folla, campana |
+| Nel panico | sparisce nel bosco (non se ci sono zombie) |
+| Regali amati | Specchio, Penna rossa, Libro, Libro vecchio |
+| Regali che lo offendono | Torcia elettrica, Vaso di caramelle |
+| Desiderio piccolo | che la gazza torni ogni giorno |
+| Desiderio di quest'anno | un libro che sta nella vetrina della Pina |
+| Scopo di vita | Nessuno lo sa |

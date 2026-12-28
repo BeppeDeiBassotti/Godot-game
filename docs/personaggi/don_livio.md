@@ -49,7 +49,7 @@ Vuole **salvare qualcuno** (Bill, prima di tutti) per pareggiare i conti con que
 
 - **Piccolo**: che Bill mangi il minestrone tutto, stasera.
 - **Medio**: aggiustare il tetto della chiesa; 💡 smettere col laboratorio dopo l'ultimo pagamento (se lo dice da dieci anni).
-- **Grande**: ⚠️ nel gioco è "Ritrovare la fede, o almeno andarsene in pace con il paese", ma L2 dice che **non ci ha mai creduto**. 💡 Proposta: **"Salvare Bill, e che la mamma muoia credendo di avere un figlio prete"**.
+- **Grande**: ✅ corretto il 28/12/2026 (senza nominare Bill, perché lo scopo si legge nel taccuino). Prima nel gioco era "Ritrovare la fede, o almeno andarsene in pace con il paese", ma L2 dice che **non ci ha mai creduto**. 💡 Proposta: **"Salvare Bill, e che la mamma muoia credendo di avere un figlio prete"**.
 
 ## Paure
 
@@ -98,7 +98,7 @@ L1 la ricetta, L2 il gemello, L3 le lettere alla Pina. Sa B1 e B2 (Bill), sospet
 - **Lo chiude**: la fede, l'Argentina, la sacrestia di notte, il latino.
 - **Chiede al giocatore**: "Lei crede in qualcosa, figliolo?" · "Ha visto Bill oggi? Ha mangiato?" · "Lei sa giocare a scacchi?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. La madre Adele, 93 anni, a Biella; le lettere della domenica firmate "il tuo Livio".
 2. Lo scopo di vita nuovo (quello di oggi contraddice L2).
@@ -118,3 +118,18 @@ L1 la ricetta, L2 il gemello, L3 le lettere alla Pina. Sa B1 e B2 (Bill), sospet
 | gifts | amati `libro_scienza`, `scacchiera`, `te`; odiati `rosario`, `santino` |
 | food | piatto `minestra`, bere `te`, `vino_messa` |
 | apre / chiude | apre `bill`, `scacchi`, `scienza`, `madre` · chiude `fede`, `argentina`, `sacrestia_notte`, `latino` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | gentile, ansioso, ambiguo, brillante |
+| Paure | campana, fuoco, divise |
+| Nel panico | si rifugia in chiesa e prega |
+| Regali amati | Libro, Scacchiera |
+| Regali che lo offendono | Fotografia del seminario |
+| Desiderio piccolo | che Bill, stasera, mangi qualcosa di caldo |
+| Desiderio di quest'anno | rifare il tetto della chiesa |
+| Scopo di vita | Salvare un ragazzo che si sta perdendo, e che la mamma sia fiera di lui fino all'ultimo |

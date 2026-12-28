@@ -88,7 +88,7 @@ C1 i reperti, C2 la punizione, C3 Bergamo. Indaga sulla miniera (sezione 1). Sa 
 - **Lo chiude**: Treviglio, i reperti, la cella vuota, il naso.
 - **Chiede al giocatore**: "Favorisca i documenti." · "Lei ha visto chi parla con Bill?" · "Lei è stato al mare? Racconti, racconti."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Il padre con la pizzeria "Napoli Bella" a Treviglio.
 2. Cinque anni felici a Napoli (2019–2024) prima della punizione; arrivato a Pianvecchio nella primavera 2025.
@@ -107,3 +107,18 @@ C1 i reperti, C2 la punizione, C3 Bergamo. Indaga sulla miniera (sezione 1). Sa 
 | gifts | amati `sciarpa`, `caffe`, `conchiglia`, `farina`; odiati cibo bergamasco (si commuove) |
 | food | piatto `pizza`, `ragu`, bere `caffe_ristretto`, `limoncello` |
 | apre / chiude | apre `mare`, `cucina`, `napoli`, `torti_subiti` · chiude `treviglio`, `reperti`, `cella`, `naso` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | orgoglioso, ansioso, idealista, vanitoso |
+| Paure | freddo, bosco di notte, zombie |
+| Nel panico | trema, ma resta al suo dovere |
+| Regali amati | Pomodoro, Maglia con sciarpa verde, Maglia con sciarpa viola |
+| Regali che lo offendono | niente |
+| Desiderio piccolo | una giornata di sole, senza un filo di vento |
+| Desiderio di quest'anno | scoprire da dove arriva la roba che gira in paese |
+| Scopo di vita | Farsi trasferire al mare, e diventare maresciallo davvero prima che sua madre venga a trovarlo |

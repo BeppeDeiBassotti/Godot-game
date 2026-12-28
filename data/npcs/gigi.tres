@@ -649,15 +649,22 @@ impulsivity = 55.0
 morality = 40.0
 courage = 25.0
 gratitude = 55.0
-traits = Array[StringName]([&"caloroso", &"calcolatore"])
+traits = Array[StringName]([&"caloroso", &"calcolatore", &"codardo"])
 values = {
 &"comunita": 60.0,
-&"famiglia": 45.0,
+&"famiglia": 80.0,
 &"soldi": 55.0,
 &"verita": 30.0
 }
-likes = Array[StringName]([&"osteria", &"carte", &"vino"])
+likes = Array[StringName]([&"osteria", &"carte", &"vecchi_tempi"])
 dislikes = Array[StringName]([&"bosco", &"libri"])
+fears = Array[StringName]([&"armi", &"divise"])
+panic_style = &"si_nasconde"
+gifts_loved = Array[StringName]([&"mazzo_carte"])
+gifts_hated = Array[StringName]([&"statuina_omino", &"statuina_capra"])
+wish_small = "vincere a carte un giovedì, almeno uno"
+wish_medium = "che la cassa torni al primo colpo, per un mese di fila"
+wish_items = Array[StringName]([&"mazzo_carte"])
 
 [sub_resource type="Resource" id="Resource_xoral"]
 script = ExtResource("12_y875s")

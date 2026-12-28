@@ -623,6 +623,13 @@ values = {
 }
 likes = Array[StringName]([&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata", &"carte", &"vecchi_tempi"])
 dislikes = Array[StringName]([&"caserma", &"municipio", &"bestie"])
+fears = Array[StringName]([&"freddo", &"divise"])
+panic_style = &"si_nasconde"
+gifts_loved = Array[StringName]([&"rotolo_banconote", &"barattolo_monete", &"minestra", &"pane", &"salame", &"formaggio"])
+gifts_hated = Array[StringName]([&"ritratto"])
+wish_small = "un euro"
+wish_medium = "riempire la lattina prima di un certo compleanno"
+wish_items = Array[StringName]([&"barattolo_monete", &"rotolo_banconote"])
 
 [sub_resource type="Resource" id="Resource_c4gjf"]
 script = ExtResource("12_jshb0")

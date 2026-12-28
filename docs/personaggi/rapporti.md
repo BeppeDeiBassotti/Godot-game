@@ -1,6 +1,6 @@
 # Rapporti, ricordi del paese e regole nuove
 
-> Parte della bibbia dei personaggi (`docs/personaggi/README.md`). **Bozza da approvare**, 09/12/2026. 💡 = proposta nuova.
+> Parte della bibbia dei personaggi (`docs/personaggi/README.md`). **Approvata** il 28/12/2026. 💡 = proposta nuova.
 
 ## 1. Cosa pensa ognuno degli altri
 
@@ -94,43 +94,48 @@ Fatti del passato che **più persone ricordano, ognuno a modo suo**. Sono la mat
 | Inverno scorso | **Aldo a letto due mesi** | Aldo (la schiena), Bill (i giorni senza roba e la domenica alla fermata), Ernesto (la prima vendita), Don Livio (il peso che non torna) |
 | Ogni notte | **La campana suona da sola** | Tutti la sentono, nessuno sa chi è. 💡 Una volta l'anno è Don Livio (il compleanno del gemello): le altre notti resta un mistero. |
 
-## 3. Tratti nuovi proposti 💡
+## 3. Tratti nuovi (nel gioco dal 28/12/2026)
 
-Da aggiungere a `CharacterTraits.TRAITS`, ognuno con un effetto preciso (regola della scheda 10: chi non ha il tratto non cambia).
+Stanno in `CharacterTraits.TRAITS`, ognuno con un effetto preciso (regola della scheda 10: chi non ha il tratto non cambia).
 
-| Tratto | Cosa fa | Chi lo avrebbe |
+| Tratto | Cosa fa | Chi ce l'ha |
 | --- | --- | --- |
-| `rancoroso` | i torti decadono la metà più piano; scusarsi gli serve meno | Pina, Ottavio (solo verso Tóni) |
-| `superstizioso` | la campana, il Lungo, i segni pesano come spaventi; evita posti "di malaugurio" | Ernesto, Tóni |
-| `vanitoso` | i complimenti scaldano di più, il ridicolo ferisce di più | Aldo, Ettore, Rosa, Cuccurullo |
-| `ipocondriaco` | malattie, sangue e morti lo spaventano il doppio; parla dei suoi sintomi | Ettore |
-| `codardo` | davanti a un conflitto vero se ne va invece di rispondere | Gigi |
-| `testardo` | il carattere cambia la metà più piano; non si fa convincere (percentuale più bassa per chi prova a convincerlo) | Ernesto, Aldo, Tóni |
-| `ingenuo` | crede a tutte le voci e le ripete uguali | Nino |
-| `geloso` (c'è già) | da dare anche a Ines | Ernesto, Ines |
+| `superstizioso` | morti e zombie gli mettono addosso una paura che dura di più | Ernesto, Tóni |
+| `vanitoso` | i complimenti scaldano di più, le prese in giro e gli insulti feriscono di più | Aldo, Ettore, Rosa, Cuccurullo |
+| `ipocondriaco` | si lava più spesso, i morti lo spaventano di più | Ettore |
+| `codardo` | la paura gli dura di più, davanti alle minacce cede prima | Gigi |
+| `testardo` | tiene il punto quando chiede conto di qualcosa, perdona più piano | Ernesto, Aldo, Tóni |
+| `ingenuo` | crede quasi a tutto quello che gli raccontano | Nino |
+| `geloso` (c'era già) | dato anche a Ines | Ernesto, Ines |
 
-Tratti da correggere nei dati (⚠️): `impulsivo` (Nino) e `curioso` (Chiara) **non esistono** in `CharacterTraits.TRAITS`, quindi oggi non fanno niente. `pettegolo` alla Pina va contro la regola "Rosa racconta, la Pina tace".
+Al posto di `rancoroso` c'è il valore `rancore`, uno per persona (Pina, Ernesto e Aldo i più alti).
 
-## 4. Come si vive il panico 💡
+Corretti: `impulsivo` (Nino) e `curioso` (Chiara) non esistevano e non facevano niente; `pettegolo` alla Pina è diventato `riservato` ("Rosa racconta, la Pina tace"). A Giulia **non** si è dato `orgoglioso`: la rendeva incapace di chiedere aiuto o scusa.
 
-La regola dell'utente (09/12): **un abitante terrorizzato o di fretta non apre il dialogo**: tira dritto e dice qualcosa al volo. Oggi `Terror` fa fare a tutti la stessa cosa (corre a casa e si chiude dentro). Le schede propongono uno stile per persona:
+**Chi si detesta** (PR #340, in `docs/sistemi/rapporti.md`): apertamente Ottavio e Tóni, Bill e Aldo, Ernesto verso Aldo; di nascosto Don Livio e Aldo, Rosa verso Chiara, Pina verso Gigi.
 
-| Stile | Cosa fa il corpo | Chi |
+## 4. Come si vive il panico (nel gioco dal 28/12/2026)
+
+La regola dell'utente (09/12): **un abitante terrorizzato o di fretta non apre il dialogo**: tira dritto e dice qualcosa al volo. Prima il terrore faceva fare a tutti la stessa cosa. Ora ognuno ha il suo modo (`Panic`):
+
+| Stile | Cosa fa | Chi |
 | --- | --- | --- |
-| `scappa` | corre via dal pericolo, verso casa o un genitore | Nino, Giulia (poi torna per vergogna) |
-| `si_chiude` | corre a casa e chiude a chiave (oggi è per tutti) | Pina (con Nino), Tóni (con le bestie), Ines (dopo aver preso Michele) |
-| `si_nasconde` | si infila in un posto suo (cantina, sacco a pelo) | Gigi, Bill |
-| `sparisce` | va nel bosco, non a casa | Michele |
-| `urla` / `raduna` | chiama gli altri e li fa entrare da lui | Rosa (osteria), Ines |
-| `prega` / `balbetta` | apre la chiesa e lascia entrare chi bussa | Don Livio |
-| `protegge` | porta al sicuro i bambini vicini | Chiara |
-| `fa_muro` | si mette davanti a casa o alle bestie con quello che ha in mano | Ernesto, Ottavio |
-| `si_paralizza` | resta fermo a guardare, non sente niente | Ottavio davanti al fuoco |
+| `scappa` | corre in casa | Nino, Giulia |
+| `si_chiude` | corre in casa e chiude a chiave | Pina, Tóni |
+| `si_nasconde` | si rintana in casa e non fa rumore | Gigi, Bill |
+| `sparisce` | va nel bosco, non a casa (con gli zombie in giro no) | Michele |
+| `urla` | chiama gli altri, poi in casa | Ines |
+| `raduna` | chiama tutti all'osteria, se è aperta; chi la sente può seguirla | Rosa |
+| `prega` | si rifugia in chiesa | Don Livio |
+| `protegge` | prende con sé i bambini vicini senza un genitore accanto | Chiara |
+| `fa_muro` | si pianta in casa a fare la guardia, vicino alla porta | Ernesto, Ottavio |
 | `ordina_e_scappa` | dà ordini a tutti e poi si chiude per primo | Aldo |
-| `affronta_tremando` | va verso il pericolo (è il suo dovere) | Cuccurullo |
-| `panico_poi_soccorre` | scappa, poi torna se c'è un ferito | Ettore |
+| `affronta_tremando` | resta al suo dovere | Cuccurullo |
+| `panico_poi_soccorre` | scappa, ma il terrore gli dura meno della metà | Ettore |
 
-E le **paure personali** cambiano **quanto** ha paura: chi teme il fuoco va nel panico per un incendio che un altro guarda con curiosità; chi teme le divise si irrigidisce quando arriva l'appuntato. Elenco delle paure di ognuno nella tabella "Per la simulazione" di ogni scheda.
+Ancora da fare: Ottavio che si paralizza davanti al fuoco, Tóni con le bestie, Ines che prima cerca Michele, i fucili.
+
+Le **paure personali** (`Fears`) cambiano **quanto** uno ha paura: chi teme una cosa resta terrorizzato più a lungo, si scuote quando la vede o la sente (una fiaccola accesa per Ottavio, una bicicletta per Giulia, la campana di notte per Ernesto), ed evita di andarci nel tempo libero.
 
 ## 5. Bestie con un nome 💡
 

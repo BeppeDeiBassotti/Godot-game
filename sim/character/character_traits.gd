@@ -26,6 +26,12 @@ const TRAITS := {
 	&"caotico": "mente per divertirsi, anche quando non ha niente da nascondere",
 	&"inquieto": "non tiene fermi gli occhi",
 	&"lunatico": "vende secondo l'umore: su di giri fa lo sconto, giù di corda alza il prezzo",
+	&"superstizioso": "morti e zombie gli mettono addosso una paura che dura di più",
+	&"vanitoso": "un complimento lo conquista, una presa in giro non la manda giù",
+	&"ipocondriaco": "si lava più spesso degli altri e i morti lo spaventano di più",
+	&"codardo": "la paura gli dura di più e davanti alle minacce cede prima",
+	&"testardo": "tiene il punto quando chiede conto di qualcosa, e i torti gli passano piano",
+	&"ingenuo": "crede quasi a tutto quello che gli raccontano",
 	&"geloso": "se un altro fa il filo alla moglie (o al marito) se ne accorge subito, tiene il muso e va a dirglielo in faccia",
 }
 
@@ -33,7 +39,7 @@ const TRAITS := {
 const CHAOTIC := &"caotico"
 
 ## Tratti che cambiano la grinta di chi chiede conto di qualcosa (vedi grit()).
-const GRIT := {&"burbero": 10.0, &"orgoglioso": 5.0, &"gentile": -10.0, &"ansioso": -5.0}
+const GRIT := {&"burbero": 10.0, &"orgoglioso": 5.0, &"testardo": 5.0, &"codardo": -8.0, &"gentile": -10.0, &"ansioso": -5.0}
 
 ## I valori conosciuti: id -> cosa pesa (0..100, 50 = indifferente).
 const VALUES := {
@@ -57,6 +63,8 @@ const VALUE_OF_VERB := {
 ## Verbi che pesano di più a un idealista.
 const IDEALIST_VERBS: Array[StringName] = [&"lied_about", &"broke_promise", &"badmouthed"]
 const IDEALIST := 1.25
+## Quanto pesano di più a un vanitoso i complimenti e le prese in giro.
+const VANITY := {&"complimented": 1.4, &"mocked": 1.3, &"insulted": 1.2}
 ## Un valore al massimo (100) moltiplica il peso del verbo per questo; a 0 per il reciproco.
 const VALUE_SPAN := 0.3
 ## Sotto questa socievolezza, senza tratti scritti, conta come riservato (le schede vecchie).
@@ -106,9 +114,31 @@ static func forgiveness_factor(p: Personality) -> float:
 	var f := 1.0
 	if p.has_trait(&"orgoglioso"):
 		f *= 0.75
+	if p.has_trait(&"testardo"):
+		f *= 0.85
 	if p.has_trait(&"gentile"):
 		f *= 1.2
 	return f
+
+
+## Quanto gli dura di più il terrore nato da `cause` (Terror.CAUSE_*), per i suoi tratti.
+static func dread_factor(p: Personality, cause: StringName) -> float:
+	if p == null:
+		return 1.0
+	var f := 1.15 if p.has_trait(&"codardo") else 1.0
+	if p.has_trait(&"superstizioso") and cause in [Terror.CAUSE_CORPSE, Terror.CAUSE_ZOMBIE]:
+		f *= 1.2
+	if p.has_trait(&"ipocondriaco") and cause == Terror.CAUSE_CORPSE:
+		f *= 1.2
+	return f
+
+
+## Fegato in meno davanti a una minaccia (Persuasion.threat_courage): il codardo, e chi
+## non regge chi alza la voce (Fears).
+static func threat_weakness(p: Personality) -> float:
+	if p == null:
+		return 0.0
+	return (12.0 if p.has_trait(&"codardo") else 0.0) + (10.0 if p.fears.has(&"urla") else 0.0)
 
 
 ## Moltiplica l'affetto guadagnato con le chiacchiere (PlayerTalk.gain_affection()).
@@ -133,9 +163,12 @@ static func gossip_factor(p: Personality) -> float:
 	return 1.0
 
 
-## Quanto meno crede a una voce raccontata dal giocatore (0..1 da togliere).
+## Quanto meno crede a una voce raccontata dal giocatore (0..1 da togliere; negativo =
+## ci crede di più).
 static func doubt(p: Personality) -> float:
-	return 0.15 if p != null and p.has_trait(&"brillante") else 0.0
+	if p == null:
+		return 0.0
+	return (0.15 if p.has_trait(&"brillante") else 0.0) - (0.2 if p.has_trait(&"ingenuo") else 0.0)
 
 
 ## Tratti che cambiano il gusto per le parolacce (swearing_taste).
@@ -244,6 +277,9 @@ static func weight_factor(p: Personality, verb: StringName, on_friend: bool = fa
 		f *= _value_scale(p.value_of(value))
 	if p.has_trait(&"idealista") and IDEALIST_VERBS.has(verb):
 		f *= IDEALIST
+	if p.has_trait(&"vanitoso") and VANITY.has(verb):
+		f *= float(VANITY[verb])
+	f *= Fears.wrong_factor(p, verb)
 	if on_friend and p.has_trait(&"leale"):
 		f *= MindMemory.VICTIM
 	return f
@@ -259,6 +295,8 @@ static func action_factor(p: Personality, a: NpcAction) -> float:
 	f += TASTE * p.taste(tags)
 	if a.animation in [&"pregare", &"celebrare"] or a.id == &"messa":
 		f *= _action_scale(p.value_of(&"fede"))
+	if a.satisfies.has(&"igiene") and p.has_trait(&"ipocondriaco"):
+		f *= 1.25
 	if a.satisfies.has(&"scopo"):
 		f *= _action_scale(p.value_of(&"lavoro"))
 	if a.satisfies.has(&"socialita"):

@@ -86,7 +86,7 @@ O1 la quarta Ginevra, O2 le lettere di Tóni, O3 il fuoco. Ha visto gli scatolon
 - **Lo chiude**: il fuoco, il padre, la Svizzera (la sua copertura per gli otto anni), Tóni.
 - **Chiede al giocatore**: "Ti scrive qualcuno?" · "Ginevra dice che sei a posto. Sei a posto?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. In carcere ha imparato a leggere e scrivere lettere per gli altri: da lì la posta.
 2. ✅ ~~Il cane si chiama Postino.~~ Si chiama **Otto** (deciso il 12/12/2026).
@@ -105,3 +105,18 @@ O1 la quarta Ginevra, O2 le lettere di Tóni, O3 il fuoco. Ha visto gli scatolon
 | gifts | amati `sale`, `collare`, `trinciato`, `mela`; odiati `fiammiferi`, `accendino`, `libro` |
 | food | piatto `pane_nero_formaggio`, bere `acqua`, `vino_rosso` |
 | apre / chiude | apre `bestie`, `ginevra`, `ernesto`, `posta` · chiude `fuoco`, `padre`, `svizzera`, `toni` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | taciturno, stralunato, generoso, leale |
+| Paure | fuoco, divise |
+| Nel panico | fa la guardia in casa, vicino alla porta |
+| Regali amati | Collare, Mela, Campanaccio |
+| Regali che lo offendono | Scatola di fiammiferi, Accendino, Fiaccola, Libro |
+| Desiderio piccolo | che Ginevra mangi |
+| Desiderio di quest'anno | che Ernesto lo inviti a casa sua, una volta |
+| Scopo di vita | Portare la posta finché le gambe reggono, e non restare mai senza la voce di Ginevra |

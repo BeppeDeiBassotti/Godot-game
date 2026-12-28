@@ -91,7 +91,7 @@ A1 il giro, A2 il comune cancellato, A3 il Cavaliere, più B1 (Bill è suo figli
 - **Lo chiude**: la Provincia, la Panda, la fermata, il figlio, la moglie.
 - **Chiede al giocatore**: "Lei è residente? Ha fatto la dichiarazione di residenza?" · "Ha il patentino per i funghi?" · "Lei viene dalla città: come si vive, in un Comune vero?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. ✅ ~~La moglie Marisa, maestra, morta nel 2012.~~ Approvato il 12/12/2026.
 2. ✅ ~~Il cassetto del 2016 era la cassa del Comune.~~ Approvato il 12/12/2026.
@@ -110,3 +110,18 @@ A1 il giro, A2 il comune cancellato, A3 il Cavaliere, più B1 (Bill è suo figli
 | gifts | amati `stilografica`, `timbro`, `vino_etichetta`; odiati `foto_famiglia`, animali |
 | food | piatto `bollito`, bere `vino`, `caffe` |
 | apre / chiude | apre `cavaliere`, `permessi`, `vino`, `scacchi`, `ordinanze` · chiude `provincia`, `panda`, `fermata`, `figlio`, `moglie` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | orgoglioso, calcolatore, vanitoso, testardo |
+| Paure | divise |
+| Nel panico | dà ordini a tutti e si chiude per primo |
+| Regali amati | Timbro del comune, Penna rossa, Calamaio, Diploma di cittadino onorario |
+| Regali che lo offendono | Ritratto del presidente, Campanaccio, Collare |
+| Desiderio piccolo | un'ordinanza che tutti rispettino |
+| Desiderio di quest'anno | una targa d'ottone nuova sulla facciata del municipio |
+| Scopo di vita | Che nessuno scopra mai che Pianvecchio non esiste più sulle carte |

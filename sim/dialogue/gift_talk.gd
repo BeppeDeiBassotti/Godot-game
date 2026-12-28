@@ -35,11 +35,21 @@ const GIVE_BACK_WEIGHT := 10.0
 const COUNT_KEY := &"regali_n"
 const WEAPON_TAGS: Array[StringName] = [&"arma_bianca", &"arma_da_fuoco", &"esplosivo", &"munizioni"]
 
+## Un oggetto che ama, scritto nella sua scheda (Personality.gifts_loved): scalda più di
+## uno solo dei suoi gusti. Quello che desidera proprio adesso (wish_items) di più ancora.
+const TREASURED_POINTS := 5.0
+const WISHED_POINTS := 5.0
+const WISHED_MOOD := 8.0
+## Affetto perso per un regalo che lo offende (Personality.gifts_hated).
+const HATED_AFFECTION := -3.0
+
 const LINES := {
 	&"regalo_adora": "[[Questo?|Ma davvero?]] Per me? {oggetto}… <<Lei|Tu>> sì che <<ha|hai>> capito tutto. Grazie, davvero.",
 	&"regalo_grazie": "[[Oh, grazie.|Gentile.|Be', grazie davvero.]] {oggetto} mi fa comodo.",
 	&"regalo_tiepido": "[[Ah. Grazie, eh.|Uhm. Grazie, il pensiero è quello che conta.]] Non so bene cosa farmene, di {oggetto}, ma grazie.",
 	&"regalo_no": "No, grazie: {oggetto} <<se lo tenga|tienilo>>. Non fa per me.",
+	&"regalo_sogno": "{oggetto}! Era proprio quello che… Ma come <<ha|hai>> fatto a saperlo?",
+	&"regalo_odia": "{oggetto}? A me? No. <<Se lo riprenda|Riprenditelo>>, e non ne parliamo più.",
 	&"regalo_suo": "Ma questo è mio! {oggetto}… Lo cercavo. Grazie di avermelo riportato.",
 }
 
@@ -85,23 +95,36 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 ## Quanto gli piace ricevere `def` adesso (senza il calo dei regali ripetuti).
 ## Negativo = lo rifiuta.
 static func liking(mind: NpcMind, def: ItemDefinition) -> float:
+	if hates(mind, def.id):
+		return -1.0
+	var treasured := mind.personality.gifts_loved.has(def.id)
+	var wished := mind.personality.wish_items.has(def.id)
 	var tags: Array[StringName] = def.tags.duplicate()
 	tags.append(def.id)
 	var topic := Interests.topic_of_item(def.id)
 	if topic != &"":
 		tags.append(topic)
 	var taste := mind.personality.taste(tags)
-	if taste < 0:
+	if taste < 0 and not treasured and not wished:
 		return -1.0
 	var weapon := false
 	for t in WEAPON_TAGS:
 		weapon = weapon or def.has_tag(t)
-	if weapon and (Childhood.is_child(mind) or mind.personality.morality >= 60.0):
+	if weapon and (Childhood.is_child(mind) or (mind.personality.morality >= 60.0 and not treasured)):
 		return -1.0
 	var points := minf(Appraisal.want(mind, def), 2.0) * NEED_POINTS + sqrt(float(Prices.base(def))) * PRICE_POINTS
-	if taste > 0:
+	if taste > 0 or treasured or wished:
 		points += LIKED_POINTS
+	if treasured:
+		points += TREASURED_POINTS
+	if wished:
+		points += WISHED_POINTS
 	return points
+
+
+## Un regalo così lo offende (è scritto nella sua scheda).
+static func hates(mind: NpcMind, item_id: StringName) -> bool:
+	return mind.personality.gifts_hated.has(item_id)
 
 
 ## Il giocatore gli regala `item`. Restituisce la sua battuta.
@@ -117,6 +140,11 @@ static func give(s: DialogueSession, item: ItemInstance, ctx: WorldContext, rng:
 		s.remember(&"gave_back", GIVE_BACK_WEIGHT, item.item_id)
 		return s.say_or(&"regalo_suo", ctx, rng, LINES[&"regalo_suo"], values)
 	var points := liking(mind, item.definition)
+	if points < 0.0 and hates(mind, item.item_id):
+		s.soured = true
+		mind.relationship_with(AgentState.PLAYER_ID).adjust(HATED_AFFECTION, 0.0)
+		ReactionRules.react(mind, Reaction.Kind.ANGER, AgentState.PLAYER_ID, now)
+		return s.say_or(&"regalo_odia", ctx, rng, LINES[&"regalo_odia"], values)
 	if points < 0.0:
 		ReactionRules.react(mind, Reaction.Kind.PUZZLED, AgentState.PLAYER_ID, now)
 		return s.say_or(&"regalo_no", ctx, rng, LINES[&"regalo_no"], values)
@@ -134,7 +162,11 @@ static func give(s: DialogueSession, item: ItemInstance, ctx: WorldContext, rng:
 		item.owner_id = mind.npc_id
 	PlayerTalk.gain_affection(mind, minf(points, MAX_AFFECTION), now, &"regalo")
 	s.remember(&"gave", clampf(points * MEMORY_PER_POINT, MEMORY_MIN, MEMORY_CAP), item.item_id)
-	var loved := mind.personality.taste([item.item_id, Interests.topic_of_item(item.item_id)]) > 0 or points >= LIKED_POINTS
+	if given < 1.0 and mind.personality.wish_items.has(item.item_id):
+		mind.agent.add_mood(WISHED_MOOD)
+		ReactionRules.react(mind, Reaction.Kind.LIKE, AgentState.PLAYER_ID, now)
+		return s.say_or(&"regalo_sogno", ctx, rng, LINES[&"regalo_sogno"], values)
+	var loved := mind.personality.gifts_loved.has(item.item_id) or mind.personality.taste([item.item_id, Interests.topic_of_item(item.item_id)]) > 0 or points >= LIKED_POINTS
 	if loved:
 		mind.agent.add_mood(4.0)
 		ReactionRules.react(mind, Reaction.Kind.LIKE, AgentState.PLAYER_ID, now)

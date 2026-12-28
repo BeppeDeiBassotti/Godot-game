@@ -91,14 +91,14 @@ I1 l'amante che non c'è, I2 già sposata, I3 Nonna Cesira. **Come li difende**:
 - **La chiude**: Genova, gli anni in città, dove va Michele di notte, perché ha sposato un uomo così vecchio.
 - **Chiede al giocatore**: "Lei è sposato?" · "Ha visto mio marito con qualcuno?" · "Mangia? Ha mangiato? No che non ha mangiato."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. ✅ Nata in paese, a Genova dai 18 ai 21 anni, tornata nel 2014; I2 diventa "a vent'anni" (deciso il 12/12/2026). 💡 Restano da approvare i genitori Piero e Franca Bertola e la casa chiusa in fondo alla via.
 2. Il primo marito si chiama Davide e la picchiava.
 3. Tratti `ansioso` e `geloso`; valore `sicurezza` 85.
 4. Parole genovesi nella voce.
 
-⚠️ **Dati del gioco da correggere** (con le altre correzioni, dopo l'approvazione): `tools/segreti/ines.gd` (I2 "A ventidue anni…", copertura "Sono venuta su da Genova per lavorare, non avevo nessuno") e `tools/argomenti/ines.gd` ("A ventidue anni mi sono sposata") vanno portati a "nata qui, a vent'anni, tornata a casa".
+✅ **Dati del gioco corretti** (PR #264): `tools/segreti/ines.gd` (I2 "A ventidue anni…", copertura "Sono venuta su da Genova per lavorare, non avevo nessuno") e `tools/argomenti/ines.gd` ("A ventidue anni mi sono sposata") vanno portati a "nata qui, a vent'anni, tornata a casa".
 
 ## Per la simulazione
 
@@ -111,3 +111,18 @@ I1 l'amante che non c'è, I2 già sposata, I3 Nonna Cesira. **Come li difende**:
 | gifts | amati `basilico`, `spezie`, `rivista_cucina`; odiati oggetti da Genova |
 | food | piatto `focaccia`, bere `caffe` |
 | apre / chiude | apre `cucina`, `mare`, `michele_bello` · chiude `genova`, `passato`, `michele_notte`, `eta_ernesto` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | caloroso, leale, ansioso, geloso |
+| Paure | buio, urla |
+| Nel panico | urla e chiama gli altri, poi in casa |
+| Regali amati | Ricettario, Vaso di lavanda |
+| Regali che lo offendono | Coltello, Randello |
+| Desiderio piccolo | qualcosa di profumato da tenere sul davanzale |
+| Desiderio di quest'anno | vincere il premio di una rivista di cucina |
+| Scopo di vita | Tenere insieme la famiglia, e che Michele un giorno parli |

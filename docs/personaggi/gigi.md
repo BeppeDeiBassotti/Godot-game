@@ -107,7 +107,7 @@ G1 il padre di Nino, G2 l'incasso, G3 il Grande Luigini. **Come li difende**: co
 - **Lo chiude**: Nino, la Pina, il "fratello malato", la cassa del venerdì.
 - **Chiede al giocatore**: "La sai quella del margaro e del carabiniere?" · "Tu giochi a carte? Il giovedì manca uno."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Il padre prestigiatore di piazza.
 2. La sera del 2016 con la Pina.
@@ -127,3 +127,18 @@ G1 il padre di Nino, G2 l'incasso, G3 il Grande Luigini. **Come li difende**: co
 | food | piatto `tomini`, bere `acqua_tonica`; 💡 `alcol` = ex vizio |
 | 💡 vizio | `alcol` pulito da 9 anni; tentazione dall'umore e dal banco; ricaduta veloce; discesa a 5 gradini dal `vino` alla `grappa`; leva: Nino |
 | apre / chiude | apre `barzellette`, `carte`, `vino`, `magia` · chiude `nino`, `pina`, `fratello`, `cassa` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | caloroso, calcolatore, codardo |
+| Paure | armi, divise |
+| Nel panico | si nasconde in casa |
+| Regali amati | Mazzo di carte |
+| Regali che lo offendono | Omino di legno, Capretta di legno |
+| Desiderio piccolo | vincere a carte un giovedì, almeno uno |
+| Desiderio di quest'anno | che la cassa torni al primo colpo, per un mese di fila |
+| Scopo di vita | Arrivare alla pensione senza che Rosa scopra niente |

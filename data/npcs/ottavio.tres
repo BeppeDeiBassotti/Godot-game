@@ -882,7 +882,7 @@ impulsivity = 60.0
 morality = 55.0
 courage = 80.0
 gratitude = 60.0
-traits = Array[StringName]([&"taciturno", &"stralunato", &"generoso"])
+traits = Array[StringName]([&"taciturno", &"stralunato", &"generoso", &"leale"])
 values = {
 &"comunita": 30.0,
 &"lavoro": 70.0,
@@ -891,6 +891,13 @@ values = {
 }
 likes = Array[StringName]([&"prato_capre", &"stalla", &"mungere", &"bestie", &"bocce"])
 dislikes = Array[StringName]([&"piazzetta", &"libri"])
+fears = Array[StringName]([&"fuoco", &"divise"])
+panic_style = &"fa_muro"
+gifts_loved = Array[StringName]([&"collare", &"mela", &"campanaccio"])
+gifts_hated = Array[StringName]([&"fiammiferi", &"accendino", &"fiaccola", &"libro"])
+wish_small = "che Ginevra mangi"
+wish_medium = "che Ernesto lo inviti a casa sua, una volta"
+wish_items = Array[StringName]([&"mela", &"carota"])
 
 [sub_resource type="Resource" id="Resource_shgpl"]
 script = ExtResource("13_48mq1")

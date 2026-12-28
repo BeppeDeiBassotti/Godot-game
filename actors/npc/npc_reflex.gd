@@ -32,6 +32,8 @@ var _held := 0.0
 ## Si copre la testa (sparo, scoppio) invece di sobbalzare; indica quello che guarda.
 var _cover := false
 var _pointing := false
+## La sua paura che questo stimolo ha toccato (Fears.on_noise; &"" = nessuna): lo dice.
+var _fear := &""
 ## Quando ha sentito l'ultima volta ogni tipo di stimolo (secondi, vedi _seconds()).
 var _heard := {}
 
@@ -65,6 +67,7 @@ func notice(kind: StringName, pos: Vector3, radius: float) -> void:
 	# una cosa più debole non scaccia quella che sta guardando o sta per guardare
 	if (_left > 0.0 and g < _grade) or (not _pending.is_empty() and g < int(_pending["grade"])):
 		return
+	_fear = Fears.on_noise(mind, kind, GameClock.time.total_hours)
 	_pending = {"grade": g, "kind": kind, "point": pos, "left": Reflex.delay(g, PerceptionRules.attention(p), _rng)}
 
 
@@ -103,6 +106,12 @@ func tick(delta: float) -> void:
 
 func _bark(kind: StringName, p: Personality) -> void:
 	if _npc.conversation_partner != null or not _npc.voice.can_speak():
+		return
+	if _fear != &"":
+		var afraid := Fears.situation(_fear)
+		_fear = &""
+		_npc.say_line(_npc.line_for(afraid, Fears.LINES.get(afraid, "")))
+		_npc.voice.hush(1.0)
 		return
 	var now := _seconds()
 	var since := now - float(_last_bark[kind]) if _last_bark.has(kind) else -1.0

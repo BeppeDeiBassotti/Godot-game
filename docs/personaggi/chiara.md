@@ -5,7 +5,7 @@
 - **33 anni** (nata nel 1993), 💡 di Asti. **La maestra**: insegna a Michele e Nino la mattina, nell'aula del municipio.
 - Casa della maestra, in fondo alla piazza, piccola e piena di libri.
 - Bella, ordinata, cardigan colorati, una matita rossa sempre in mano (per correggere), occhiali da lettura sulla testa. Sorride a tutti. Single.
-- Tratti nel gioco: calorosa, curiosa (⚠️ `curioso` non esiste tra i tratti del gioco: proposta qui sotto).
+- Tratti nel gioco: calorosa, ambigua, idealista (dal 28/12/2026; prima aveva `curioso`, che non faceva niente).
 
 ## Il nodo
 
@@ -88,7 +88,7 @@ Ch1 il trasferimento, Ch2 Fiamma Dolomiti, Ch3 i soldi della scuola. Sa Mi2 (le 
 - **La chiude**: la posta (si agita), i soldi, i libri rosa, le notti in piazza.
 - **Chiede al giocatore**: "Lei legge?" · "Che libro si porterebbe su un'isola deserta?" · "C'è posta per me? No, scusi, Lei non è il postino."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Di Asti, figlia di una professoressa severa; a Pianvecchio dal 2022.
 2. Sostituire `curioso` con `ambiguo`, aggiungere `idealista`; impulsività 65, moralità 55.
@@ -107,3 +107,18 @@ Ch1 il trasferimento, Ch2 Fiamma Dolomiti, Ch3 i soldi della scuola. Sa Mi2 (le 
 | gifts | amati `libro_poesie`, `matita_rossa`, `cioccolata`; odiati `gratta_e_vinci`, `vino`, `romanzo_rosa` |
 | food | piatto `bonet`, bere `te`, `cioccolata`; non beve vino |
 | apre / chiude | apre `libri`, `poesia`, `scuola`, `michele`, `funghi` · chiude `posta`, `soldi`, `romanzi_rosa`, `notte` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | caloroso, ambiguo, idealista |
+| Paure | buio |
+| Nel panico | porta con sé i bambini vicini |
+| Regali amati | Libro, Libro vecchio, Penna rossa, Gesso |
+| Regali che lo offendono | Rotolo di banconote |
+| Desiderio piccolo | una lettera che aspetta da mesi, e intanto qualcosa da leggere |
+| Desiderio di quest'anno | rimettere a posto la scuola, aula per aula |
+| Scopo di vita | Andarsene in città, a insegnare in una scuola vera. O forse no |

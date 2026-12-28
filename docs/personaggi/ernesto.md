@@ -106,7 +106,7 @@ E1 il laboratorio, E1b la roba a Bill, E2 la grappa, E3 non sa leggere (`docs/st
 - **Lo chiude**: domande su dove va di notte, su Michele nel bosco, sulla differenza d'età con l'Ines, sui libri.
 - **Chiede al giocatore**: "Lei sa spaccare la legna?" · "Lei di chi è figlio?" · "Ha visto mia moglie parlare con qualcuno?" (la gelosia).
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Carlo Gallo, fratello di Tóni, morto nella frana del 1971 accanto a Ernesto.
 2. Tratti `testardo` e `superstizioso`; valori `onore` 90, `liberta` 70.
@@ -126,3 +126,18 @@ E1 il laboratorio, E1b la roba a Bill, E2 la grappa, E3 non sa leggere (`docs/st
 | gifts | amati `tabacco`, `coltello`; graditi `legna`, `grappa`; odiati `libro`, `soldi` |
 | food | piatto `polenta`, bere `grappa`; non beve `caffe` |
 | apre / chiude | apre `legna`, `funghi`, `vecchi_tempi`, `ottavio` · chiude `notte`, `michele`, `eta_ines`, `libri` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | burbero, leale, orgoglioso, riservato, geloso, superstizioso, testardo |
+| Paure | fuoco, campana, divise |
+| Nel panico | fa la guardia in casa, vicino alla porta |
+| Regali amati | Pipa, Coltello, Legna |
+| Regali che lo offendono | Libro, Libro vecchio, Guida ai funghi, Rotolo di banconote |
+| Desiderio piccolo | vincere una mano a carte al dottore |
+| Desiderio di quest'anno | finire la legna prima della neve |
+| Scopo di vita | Arrivare in fondo lasciando qualcosa all'Ines e al bambino |

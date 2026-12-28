@@ -89,7 +89,7 @@ R1 la posta, R2 la malattia, R3 gli agnolotti. In più tiene la lettera di Chiar
 - **La chiude**: la salute ("Io? Sto come un fiore."), i mercoledì, gli agnolotti, la posta in ritardo.
 - **Chiede al giocatore**: "Di dov'è, tesoro? E cosa ci fa quassù?" · "Hai sentito cos'ha fatto…?" · "Sei sposato? No? Peccato, peccato."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. ✅ ~~Rosa e Gigi hanno cercato un figlio per anni, senza averlo.~~ Approvato il 12/12/2026.
 2. Il sogno di Rimini del 1986; la cartolina di Varazze.
@@ -108,3 +108,18 @@ R1 la posta, R2 la malattia, R3 gli agnolotti. In più tiene la lettera di Chiar
 | gifts | amati `cartolina_mare`, `conchiglia`, `moscato`; odiati `libro_ricette`, `funghi` |
 | food | piatto `spezzatino`, bere `caffe`, `moscato` |
 | apre / chiude | apre `notizie`, `cucina`, `mare` · chiude `salute`, `mercoledi`, `agnolotti`, `posta` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | caloroso, pettegolo, calcolatore, orgoglioso, vanitoso |
+| Paure | bosco di notte, zombie |
+| Nel panico | chiama tutti all'osteria, se è aperta |
+| Regali amati | Fogli di giornale, Vaso di gerani |
+| Regali che lo offendono | Ricettario |
+| Desiderio piccolo | sapere le novità prima degli altri |
+| Desiderio di quest'anno | un'annata buona all'osteria, di quelle che si mette via qualcosa |
+| Scopo di vita | Vendere l'osteria e andarsene al mare prima di diventare vecchia |

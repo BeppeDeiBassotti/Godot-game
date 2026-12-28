@@ -90,7 +90,7 @@ Gi1 la promozione, Gi2 il giallo, Gi3 viale Monza. Ha la foto del fumo (sezione 
 - **La chiude**: il lavoro "da remoto", Milano (in positivo: le manca e lo nega), le biciclette, l'avvocato.
 - **Chiede al giocatore**: "Tu cosa ci fai qui, cioè, veramente?" · "Da cosa scappi?" (💡 la domanda che fa a tutti, ed è la sua) · "Posso farti una foto?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Il nonno Angelo Moretti, nella squadra di Ernesto, sceso a Milano nel 1986: spiega il freddo tra Ernesto e Giulia.
 2. Le estati da bambina in paese.
@@ -109,3 +109,18 @@ Gi1 la promozione, Gi2 il giallo, Gi3 viale Monza. Ha la foto del fumo (sezione 
 | gifts | amati `rullino`, `sigarette`, `libro_giallo`, `caffe`; odiati oggetti con biciclette, `santino` |
 | food | bere `caffe_americano`, `spritz` |
 | apre / chiude | apre `fotografia`, `storie_del_paese`, `intelligenza` · chiude `lavoro`, `biciclette`, `avvocato`, `milano` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | brillante, inquieto, idealista |
+| Paure | biciclette, divise |
+| Nel panico | scappa in casa |
+| Regali amati | Macchina fotografica, Libro, Fogli di giornale |
+| Regali che lo offendono | Bicicletta, Breviario |
+| Desiderio piccolo | scrivere un capitolo al giorno |
+| Desiderio di quest'anno | una buona notizia da lontano |
+| Scopo di vita | Finire il libro che sta scrivendo, e ricominciare da qui |

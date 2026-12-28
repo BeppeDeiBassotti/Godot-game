@@ -5576,6 +5576,70 @@
 			{
 				"testo": "{soldi}. Erano per stasera, capo. Allora stasera niente. Stasera sarà lunga."
 			}
+		],
+		"desiderio_piccolo": [
+			{
+				"testo": "Un euro, capo. Uno. Poi se ne avanza un altro, un altro. Ma comincio da uno, non sono avido."
+			},
+			{
+				"testo": "Capo, la verità? Un euro. Tondo tondo. Fa anche un bel rumore."
+			}
+		],
+		"desiderio_medio": [
+			{
+				"testo": "Riempire la lattina, capo. Prima di un compleanno. Non il mio. Il mio non me lo ricordo."
+			},
+			{
+				"testo": "C'è una lattina. Deve essere piena per un certo giorno. Non chiedere quale lattina, capo. E neanche quale giorno."
+			}
+		],
+		"desiderio_no": [
+			{
+				"testo": "Eh eh. Capo, se comincio a volere non finisco più."
+			},
+			{
+				"testo": "Boh, capo. Una giornata corta. Corta corta."
+			}
+		],
+		"confida_paura": [
+			{
+				"testo": "Il freddo, capo. Non quello di fuori. Cioè, anche. Ma quello che ti sveglia alle quattro e ti chiede chi sei."
+			},
+			{
+				"testo": "Il freddo che non passa con le coperte. E la divisa, capo. Anche se in cella c'è il termosifone. È un dilemma, eh."
+			}
+		],
+		"confida_paura_no": [
+			{
+				"testo": "Io? Capo, è la paura che ha paura di Bill. Eh eh. Eh."
+			},
+			{
+				"testo": "Delle domande, capo. Costano un euro."
+			}
+		],
+		"regalo_sogno": [
+			{
+				"testo": "Per me? Senza fare niente? Capo... questi vanno nel posto giusto. Quasi tutti. Giuro. Quasi."
+			},
+			{
+				"testo": "Suonano, capo! Senti! Questa è musica. Uno per me e gli altri... gli altri lo so io."
+			}
+		],
+		"regalo_odia": [
+			{
+				"testo": "Toglimi quella faccia davanti. Toglila. Se la tengo la strappo, capo, e poi mi dispiace."
+			},
+			{
+				"testo": "No. Quello no. Tutto, da te, prendo tutto. Quello no."
+			}
+		],
+		"panico_inizio": [
+			{
+				"testo": "Capo, Bill non c'è! Bill non c'è mai stato!"
+			},
+			{
+				"testo": "Via via via! Sotto la tettoia! Giù la testa!"
+			}
 		]
 	}
 }

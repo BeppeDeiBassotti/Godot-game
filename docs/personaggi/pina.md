@@ -23,7 +23,7 @@ Vuole **avere tutto sotto controllo**: i conti, le voci, il figlio. Le serve **l
 
 ## Carattere
 
-- **Tratti** (nel gioco): pettegola, calcolatrice, calorosa. 💡 ⚠️ `pettegolo` va contro la regola dei doppioni ("Rosa racconta, la Pina conta e tace"): proposta di **togliere `pettegolo`** e mettere **`riservato`** (per i fatti suoi) e **`rancoroso`** (per i debiti). Le chiacchiere al banco restano, ma sono sugli acquisti ("La Rosa ha preso tre etti di burro") e non sui segreti.
+- **Tratti** (nel gioco dal 28/12/2026): riservata, calcolatrice, calorosa. ✅ Prima era `pettegolo`: `pettegolo` va contro la regola dei doppioni ("Rosa racconta, la Pina conta e tace"): proposta di **togliere `pettegolo`** e mettere **`riservato`** (per i fatti suoi) e **`rancoroso`** (per i debiti). Le chiacchiere al banco restano, ma sono sugli acquisti ("La Rosa ha preso tre etti di burro") e non sui segreti.
 - **Assi**: socievolezza 85, fiducia 45, curiosità 80, impulsività 55, moralità 50. 💡 Impulsività da abbassare a **30**: non fa niente d'istinto.
 - **Valori**: soldi 75, famiglia 85, comunità 55, lavoro 70, verità 35. 💡 Aggiungere **sicurezza 90**.
 - **Come cambia**: con i soldi. Un debito pagato in tempo la scioglie più di dieci complimenti.
@@ -88,7 +88,7 @@ P1 il quaderno doppio, P2 Bruno non torna, P3 la vincita. Sa G1 (Gigi), R3 (agno
 - **La chiude**: Bruno, la corriera, i soldi suoi, Gigi.
 - **Chiede al giocatore**: "E poi? Cos'altro?" · "Lei paga adesso o segno?" · "Ha figli, Lei? No? Meglio, meglio."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. **Togliere `pettegolo`**, mettere `riservato` e `rancoroso`; impulsività 30; sicurezza 90.
 2. Il padre giocatore che spiega il quaderno doppio.
@@ -107,3 +107,18 @@ P1 il quaderno doppio, P2 Bruno non torna, P3 la vincita. Sa G1 (Gigi), R3 (agno
 | gifts | amati `quaderno`, `matita`, debito pagato; odiati `soldi`, `fiori`, `lotteria` |
 | food | piatto `risotto_toma`, bere `te`; non beve alcol |
 | apre / chiude | apre `acquisti`, `nino_scuola`, `conti` · chiude `bruno`, `corriera`, `soldi_suoi`, `gigi` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | riservato, calcolatore, caloroso |
+| Paure | ladri |
+| Nel panico | si chiude in casa a chiave |
+| Regali amati | Quaderno, Penna rossa |
+| Regali che lo offendono | Rotolo di banconote, Gentiana acaulis - genziana, Rhododendron ferrugineum - rododendro rosso, Leontopodium alpinum - stella alpina, Vaso di gerani, Vaso di lavanda |
+| Desiderio piccolo | che tutti paghino entro sabato |
+| Desiderio di quest'anno | mandare Nino alla scuola media in città |
+| Scopo di vita | Far studiare Nino in città, e che nessuno gli dica niente prima di lei |

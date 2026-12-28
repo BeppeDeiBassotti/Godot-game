@@ -868,7 +868,7 @@ morality = 70.0
 courage = 85.0
 grudge = 90.0
 gratitude = 40.0
-traits = Array[StringName]([&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"])
+traits = Array[StringName]([&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso", &"superstizioso", &"testardo"])
 values = {
 &"comunita": 35.0,
 &"famiglia": 60.0,
@@ -877,6 +877,13 @@ values = {
 }
 likes = Array[StringName]([&"intagliare", &"bosco", &"zappare", &"carte", &"funghi", &"vecchi_tempi"])
 dislikes = Array[StringName]([&"miniera", &"fotografare", &"libri"])
+fears = Array[StringName]([&"fuoco", &"campana", &"divise"])
+panic_style = &"fa_muro"
+gifts_loved = Array[StringName]([&"pipa", &"coltello", &"legna"])
+gifts_hated = Array[StringName]([&"libro", &"libro_vecchio", &"guida_funghi", &"rotolo_banconote"])
+wish_small = "vincere una mano a carte al dottore"
+wish_medium = "finire la legna prima della neve"
+wish_items = Array[StringName]([&"mazzo_carte"])
 
 [sub_resource type="Resource" id="Resource_dfc73"]
 script = ExtResource("11_mf3sp")

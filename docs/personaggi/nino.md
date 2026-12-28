@@ -5,7 +5,7 @@
 - **9 anni** (nato nel 2017). Figlio della **Pina**. Il padre vero è **Gigi** (G1); lui non lo sa. Va a scuola da **Chiara** con Michele.
 - Casa sopra il negozio. Scuola la mattina, poi la piazza, il negozio, il cane di Ottavio.
 - Tondo, ginocchia sbucciate, berretto rosso, sempre qualcosa in bocca. Corre dappertutto.
-- Tratti nel gioco: pettegolo, caloroso, impulsivo (⚠️ `impulsivo` non esiste tra i tratti del gioco: oggi non fa niente; proposta qui sotto).
+- Tratti nel gioco: pettegolo, caloroso, ingenuo (dal 28/12/2026; prima aveva `impulsivo`, che non faceva niente).
 
 ## Il nodo
 
@@ -84,7 +84,7 @@ N1 il papà carabiniere, N2 la spia di Rosa, N3 la statua. I segreti dei bambini
 - **Lo chiude**: niente lo chiude; lo fa piangere chiedergli di Bruno.
 - **Chiede al giocatore**: "Perché sei qui?" · "Tu ce l'hai il papà?" · "Mi dai una caramella? Ti dico una cosa."
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Sostituire il tratto `impulsivo` (che non esiste) con `ingenuo` o toglierlo.
 2. Il mese passato alla fermata ad aspettare Bruno.
@@ -101,3 +101,18 @@ N1 il papà carabiniere, N2 la spia di Rosa, N3 la statua. I segreti dei bambini
 | gifts | amati `caramelle`, `fischietto`, `berretto`; odiati `libro` |
 | food | piatto `pane_nutella`, bere `aranciata` |
 | apre / chiude | apre tutto · chiude `bruno` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | pettegolo, caloroso, ingenuo |
+| Paure | buio, urla |
+| Nel panico | scappa in casa |
+| Regali amati | Vaso di caramelle, Berretto da appuntato nero |
+| Regali che lo offendono | Libro, Libro vecchio |
+| Desiderio piccolo | una caramella |
+| Desiderio di quest'anno | un berretto da carabiniere, ma vero |
+| Scopo di vita | Sapere chi è il suo papà |

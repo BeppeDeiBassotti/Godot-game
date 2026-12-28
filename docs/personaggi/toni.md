@@ -100,7 +100,7 @@ T1 la canapaia, T2 la toma per il Lungo, T3 il larice. Vede le luci della minier
 - **Lo chiude**: la moglie, la Francia, il larice, il Comune, le fotografie.
 - **Chiede al giocatore**: "Tu le sai mungere, le bestie?" · "L'hai visto anche tu, il Lungo?" · "C'è posta per me, giù?"
 
-## Proposte da approvare
+## Proposte (approvate il 28/12/2026)
 
 1. Il fratello Carlo morto nella frana del 1971 con Ernesto accanto.
 2. La moglie si chiamava Margherita (la Ghita), dalla Savoia.
@@ -120,3 +120,18 @@ T1 la canapaia, T2 la toma per il Lungo, T3 il larice. Vede le luci della minier
 | gifts | amati `tabacco`, `campanaccio`, `sale`, `pipa`; odiati `macchina_foto`, `fiori_montagna` |
 | food | piatto `toma`, `polenta_concia`, bere `vino_rosso`, `grappa` |
 | apre / chiude | apre `bestie`, `bianchina`, `toma`, `tempo` · chiude `moglie`, `francia`, `larice`, `comune`, `foto` |
+
+## Nel gioco di oggi (28/12/2026)
+
+La tabella qui sopra è il progetto completo; questi sono i valori veri nei dati (`tools/build_npcs.gd` e `tools/caratteri/indole.gd`). Dove non concordano, nel gioco vale questa.
+
+| Cosa | Valore |
+| --- | --- |
+| Tratti | taciturno, burbero, leale, superstizioso, testardo |
+| Paure | bosco di notte, divise |
+| Nel panico | si chiude in casa a chiave |
+| Regali amati | Campanaccio, Pipa, Collare |
+| Regali che lo offendono | Macchina fotografica, Gentiana acaulis - genziana, Rhododendron ferrugineum - rododendro rosso, Leontopodium alpinum - stella alpina |
+| Desiderio piccolo | un campanaccio nuovo per la Bianchina |
+| Desiderio di quest'anno | ricevere una lettera, una qualunque |
+| Scopo di vita | Finire i suoi giorni lassù con Bianchina, senza che il comune mandi mai nessuno a contargli le capre |

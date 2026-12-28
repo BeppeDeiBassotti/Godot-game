@@ -1,18 +1,20 @@
 # La bibbia dei personaggi di Pianvecchio
 
-> **Stato: BOZZA da approvare** (09/12/2026, thread "Rivedere a fondo i personaggi").
+> **Stato: APPROVATA** dall'utente il 28/12/2026 (bozza del 09/12, thread "Rivedere a fondo i personaggi").
+> **Già nel gioco** (PR #242): tratti corretti, paure, modo di andare nel panico, desideri, regali graditi e odiati. Ogni scheda finisce con "Nel gioco di oggi".
+> **Per ora no** (decisione dell'utente del 22/12): i ricordi di partenza degli abitanti.
 > Richiesta dell'utente: *"Per migliorare i dialoghi bisogna migliorare i personaggi. Partiremo da una revisione dei personaggi, del loro carattere e della loro personalità, che va dettagliata molto tra preferenze, hobby, desideri, ecc."*
 
 Questa cartella è la **fonte unica di chi sono gli abitanti**: passato, carattere, gusti, abitudini, desideri, paure, come ricordano, come stanno con gli altri. È la base del grande lavoro sui dialoghi (che dipenderà molto dalla memoria) e delle regole sullo **stato emotivo unico** (un abitante terrorizzato o di fretta non apre nemmeno il dialogo: tira dritto e dice qualcosa al volo).
 
-Non cambia nessun codice. I segreti restano in `docs/storia/segreti.md` (fonte unica della storia, già approvata): qui si rimanda a loro per sigla (E1, R2…) e si spiega **come il carattere li porta e li difende**.
+I segreti restano in `docs/storia/segreti.md` (fonte unica della storia, già approvata): qui si rimanda a loro per sigla (E1, R2…) e si spiega **come il carattere li porta e li difende**.
 
 ## Come si legge
 
 - Testo normale = **già deciso** (dall'utente, o già nel gioco).
-- 💡 = **proposta nuova** di questa revisione. Va approvata, cambiata o scartata. Finché non è approvata non entra nei dati.
-- ⚠️ = **incoerenza** trovata nei dati di oggi (descrizioni, gusti, scopi di vita rimasti indietro rispetto alla storia approvata).
-- Ogni scheda finisce con **"Per la simulazione"**: i valori pronti da mettere nei dati quando l'utente dà il via.
+- 💡 = **proposta** nata in questa revisione e approvata in blocco il 28/12/2026. Non vuol dire che sia già nel gioco: quello che c'è davvero sta in "Nel gioco di oggi", in fondo a ogni scheda.
+- ⚠️ = **nota** su un dato vecchio che si è deciso di tenere. ✅ = deciso o corretto.
+- **"Per la simulazione"** è il progetto completo dei valori; **"Nel gioco di oggi"** sono quelli veri.
 
 ## Gli abitanti
 
@@ -52,7 +54,7 @@ Le relazioni tra tutti, in una tabella sola, sono in [rapporti.md](rapporti.md).
 11. **Come parla**: la voce che c'è già, più le aggiunte.
 12. **Segreti**: rimando a `docs/storia/segreti.md` e come li difende.
 13. **Spunti per i dialoghi**: cosa lo apre, cosa lo chiude, cosa chiede al giocatore.
-14. **Proposte da approvare** e **Per la simulazione**.
+14. **Proposte**, **Per la simulazione** e **Nel gioco di oggi**.
 
 ## Lo stato emotivo unico (dalla conversazione con l'utente del 09/12)
 
@@ -61,9 +63,11 @@ L'utente ha confermato due principi che queste schede preparano:
 1. **Uno stato emotivo solo comanda tutto.** Se un abitante è terrorizzato, il dialogo, l'andatura, le animazioni e le scelte leggono quel valore. **Un abitante terrorizzato, o di fretta, non apre il dialogo**: tira dritto e dice qualcosa fuori dalla finestra di dialogo (una battuta sopra la testa). Oggi esistono già `Terror` (spari, morti, zombie: corre a casa e si chiude dentro) e `Hurry` (chi ha fretta si scoccia), ma ognuno nel suo angolo. Per questo ogni scheda dice **come quel personaggio vive ogni stato** (chi urla, chi scappa, chi prega, chi balbetta, chi si paralizza, chi diventa cattivo) e **cosa gli fa paura in particolare** (le cause del terrore non sono uguali per tutti: Giulia va nel panico per una bicicletta, Ettore per il sangue, Tóni per le luci del Lungo).
 2. **Tanta memoria, con peso e decadimento.** Pochi ricordi grandi che durano (un morto, uno sparo, un furto) e cambiano davvero il comportamento: evita il posto, evita te, ne parla. Ogni scheda dice **cosa quel personaggio ricorda per sempre e cosa lascia andare**, e i **ricordi di partenza**: cose successe prima che il giocatore arrivi, che l'abitante sa già e di cui parla (la frana del '79, il matrimonio di Ernesto, l'inverno in cui Aldo è stato a letto…). Sono la materia prima dei dialoghi che dipendono dalla memoria.
 
-## Cosa la simulazione dovrà leggere (campi nuovi proposti) 💡
+## Cosa la simulazione legge, e cosa manca
 
-Oggi il carattere nel gioco è: cinque assi (socievolezza, fiducia, curiosità, impulsività, moralità), tratti, valori, gusti (`likes` / `dislikes`), argomenti preferiti, hobby scelti dal carattere, scopo di vita. Le schede usano già questi, e propongono di aggiungere:
+Oggi il carattere nel gioco è: cinque assi (socievolezza, fiducia, curiosità, impulsività, moralità), tratti, valori, gusti (`likes` / `dislikes`), argomenti preferiti, hobby scelti dal carattere, scopo di vita. Le schede usano già questi, e hanno proposto di aggiungere i campi qui sotto.
+
+**A che punto siamo (28/12/2026).** Nel gioco: paure (`Fears`), modo di andare nel panico (`Panic`), desideri piccolo e medio (`WishTalk`; il grande è lo scopo di vita), regali (`GiftTalk`), rancore e gratitudine (`MindMemory`, PR #256), battute al volo per terrore, fretta, rabbia (PR #258). Rimandati dall'utente: ricordi di partenza. Da fare: `non_dimentica`, cibo e bere preferiti, argomenti che aprono e chiudono, tic, valori nuovi, armi di Ernesto, Tóni e Don Livio. La ricaduta di Gigi la fa il thread "Far ricadere Gigi nell'alcol".
 
 | Campo nuovo | Cosa contiene | Chi lo usa |
 | --- | --- | --- |
@@ -79,7 +83,7 @@ Oggi il carattere nel gioco è: cinque assi (socievolezza, fiducia, curiosità, 
 | **Tic** (`quirks`) | gesti e abitudini visibili (Gigi asciuga sempre lo stesso bicchiere, Ettore si misura la febbre) | animazioni e attività brevi (dopo, con la grafica) |
 | **Valori nuovi** | `onore` (la faccia davanti al paese), `liberta` (che nessuno gli dica cosa fare), `sicurezza` (non rischiare) | `CharacterTraits.VALUES`: pesano su ricatti, ordinanze, rischi |
 
-I tratti che si propongono sono quasi tutti tra quelli che esistono già (`CharacterTraits.TRAITS`). Tratti nuovi proposti: `rancoroso`, `superstizioso`, `vanitoso`, `ipocondriaco`, `ingenuo`, `codardo`, `testardo`. Ognuno ha l'effetto scritto in [rapporti.md](rapporti.md), sezione 3. Lì ci sono anche **i ricordi del paese** (sezione 2): i fatti del passato che più persone ricordano ognuna a modo suo, la materia prima dei dialoghi sulla memoria.
+I tratti che si propongono sono quasi tutti tra quelli che esistono già (`CharacterTraits.TRAITS`). Tratti nuovi, nel gioco dal 28/12: `superstizioso`, `vanitoso`, `ipocondriaco`, `ingenuo`, `codardo`, `testardo`. `rancoroso` non serve più: c'è il valore `rancore`, uno per persona. Ognuno ha l'effetto scritto in [rapporti.md](rapporti.md), sezione 3. Lì ci sono anche **i ricordi del paese** (sezione 2): i fatti del passato che più persone ricordano ognuna a modo suo, la materia prima dei dialoghi sulla memoria.
 
 ## Doppioni: come si distinguono
 
