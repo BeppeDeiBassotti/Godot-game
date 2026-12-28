@@ -37,6 +37,8 @@ func check(mind: NpcMind) -> void:
 		spouse = null
 	if int(mind.vice.get("day", 0)) != ctx.day:
 		_new_day(mind, spouse, ctx)
+	if Relapse.survived(mind, ctx.day):
+		_log("%s è stato soccorso in tempo: prova a smettere" % mind.first_name(), [mind.npc_id])
 	if spouse != null and Relapse.should_take_back(mind, spouse, ctx.day):
 		Relapse.take_back(mind)
 		_home(mind)
@@ -70,6 +72,8 @@ func check(mind: NpcMind) -> void:
 	elif Relapse.nasty_joke(mind, listeners, ctx.day, now):
 		_say(mind.npc_id, &"ricaduta_battuta")
 		_report_drinking(mind, adults, place)
+	if Relapse.should_collapse(mind, now) and Relapse.collapse(mind, now):
+		_log("%s crolla a terra: ha bevuto troppo, senza soccorso muore" % mind.first_name(), [mind.npc_id])
 	if spouse != null and Relapse.should_throw_out(mind, spouse):
 		mind.vice["home"] = String(mind.home_place)
 		Relapse.throw_out(mind)

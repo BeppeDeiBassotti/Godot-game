@@ -54,6 +54,13 @@ const CAUGHT_AFFECTION := -8.0
 const CAUGHT_TRUST := -15.0
 ## Giorni senza bere dopo i quali è di nuovo pulito, e dopo i quali la moglie lo riprende.
 const CLEAN_AFTER := 7
+## Giorni di grappa sul fondo (fuori di casa) dopo i quali il corpo cede: crolla a terra
+## moribondo, e senza soccorso muore (AgentCondition.collapse, CombatRules.DYING_HOURS).
+const DEADLY_DAYS := 4
+## Causa di morte di chi muore così (DeathRegistry).
+const CAUSE_DRINK := &"alcol"
+## Umore di chi è stato ripreso per i capelli.
+const SURVIVED_MOOD := -10.0
 const BACK_AFTER := 3
 ## Chi sta provando a smettere ci ricasca quando l'umore scende fin qui (e la voglia c'è).
 const BREAK_MOOD := -10.0
@@ -242,6 +249,8 @@ static func on_drink(mind: NpcMind, item_id: StringName, by: StringName, day: in
 	if int(st["last_day"]) != day:
 		st["last_day"] = day
 		st["drink_days"] = int(st["drink_days"]) + 1
+		if stage(mind) == Stage.BOTTOM:
+			st["bottom_days"] = int(st.get("bottom_days", 0)) + 1
 	var cond := mind.agent.condition
 	var effect := StringName(info(mind.npc_id)["effect"])
 	var extra := float(Dependence.PER_DOSE.get(effect, 0.0)) * DOSE_EXTRA
@@ -302,6 +311,8 @@ static func _reset(st: Dictionary) -> void:
 	st["known"] = []
 	st["fired"] = []
 	st["till"] = 0
+	st["bottom_days"] = 0
+	st["collapsed"] = false
 
 
 ## `who` lo sa (l'ha visto, gliel'hanno detto).
@@ -369,6 +380,37 @@ static func take_back(mind: NpcMind) -> void:
 	if stage(mind) != Stage.CLEAN:
 		st["stage"] = Stage.VISIBLE
 	st["drink_days"] = 0
+
+
+## Sul fondo da DEADLY_DAYS giorni di bevute, e ha bevuto anche adesso: il corpo cede.
+static func should_collapse(mind: NpcMind, now: float) -> bool:
+	if stage(mind) != Stage.BOTTOM or not wants_drink(mind) or int(mind.vice.get("bottom_days", 0)) < DEADLY_DAYS:
+		return false
+	var cond := mind.agent.condition
+	return not cond.is_dying() and not cond.is_dead() and SubstanceRules.signs(cond, now) >= SubstanceRules.Sign.TIPSY
+
+
+## Crolla a terra moribondo: chi lo trova in tempo lo può soccorrere, se no muore di
+## CAUSE_DRINK. False se non è successo.
+static func collapse(mind: NpcMind, now: float) -> bool:
+	if not mind.agent.condition.collapse(now, CAUSE_DRINK):
+		return false
+	var st := state(mind)
+	st["collapsed"] = true
+	st["bottom_days"] = 0
+	return true
+
+
+## L'hanno soccorso in tempo dopo il crollo: da oggi prova a smettere (non è un
+## giuramento: se resta a terra di morale ci può ricascare). True una volta sola.
+static func survived(mind: NpcMind, day: int) -> bool:
+	var cond := mind.agent.condition
+	if not bool(mind.vice.get("collapsed", false)) or cond.is_dying() or cond.is_dead():
+		return false
+	mind.vice["collapsed"] = false
+	quit(mind, day)
+	mind.agent.add_mood(SURVIVED_MOOD)
+	return true
 
 
 ## Il bambino lo vede bere (una volta sola): ai primi gradini smette per davvero

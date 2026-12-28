@@ -44,11 +44,49 @@ func _physics_process(_delta: float) -> bool:
 	_blurts()
 	_nino_sees()
 	_thrown_out_and_back()
+	_collapses_and_is_saved()
+	_collapses_and_dies()
 	for p in _problems:
 		print("PROBLEMA: ", p)
 	print("Ricaduta di Gigi: %d passi provati, %s" % [_checked, "ok" if _problems.is_empty() else "%d problemi" % _problems.size()])
 	quit(0 if _problems.is_empty() else 1)
 	return true
+
+
+## Sul fondo da troppi giorni, con la grappa in corpo.
+func _to_the_brink(gigi: NpcMind) -> void:
+	var st := Relapse.state(gigi)
+	st["stage"] = Relapse.Stage.BOTTOM
+	st["out"] = true
+	st["quit_day"] = 0
+	st["bottom_days"] = Relapse.DEADLY_DAYS
+	_tipsy(gigi)
+
+
+## Sul fondo il corpo cede: a terra moribondo; soccorso in tempo, prova a smettere.
+func _collapses_and_is_saved() -> void:
+	var gigi := _mind(&"gigi")
+	_to_the_brink(gigi)
+	_check(gigi)
+	_expect(gigi.agent.condition.is_dying(), "sul fondo da %d giorni Gigi doveva crollare a terra" % Relapse.DEADLY_DAYS)
+	_expect(_world.rescue(&"gigi", P), "il giocatore doveva poterlo soccorrere")
+	_check(gigi)
+	_expect(not gigi.agent.condition.is_dying() and Relapse.is_quitting(gigi), "soccorso in tempo doveva provare a smettere")
+
+
+## Nessuno lo soccorre: muore di alcol, dalla porta unica della morte.
+func _collapses_and_dies() -> void:
+	var gigi := _mind(&"gigi")
+	gigi.agent.condition.knocked_out_until = -1.0
+	_to_the_brink(gigi)
+	_check(gigi)
+	_expect(gigi.agent.condition.is_dying(), "doveva crollare di nuovo")
+	_clock.time.total_hours += CombatRules.DYING_HOURS + 0.2
+	gigi.agent.condition.update(_clock.time.total_hours)
+	_world.combat._check_in = 0.0
+	_world.combat.watch_the_fallen(1.0)
+	_expect(_world.deaths.is_dead(&"gigi"), "senza soccorso Gigi doveva morire")
+	_expect(_world.deaths.is_dead(&"gigi") and gigi.agent.condition.cause_of_death == Relapse.CAUSE_DRINK, "la causa doveva essere l'alcol, è %s" % gigi.agent.condition.cause_of_death)
 
 
 func _mind(id: StringName) -> NpcMind:
