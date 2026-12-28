@@ -1104,6 +1104,21 @@ def main() -> None:
 	dx, dz = rot_y(fth, FERMATA_POSTA[0], FERMATA_POSTA[2])
 	px, pz = FERMATA[0] + dx, FERMATA[1] + dz
 	sc.station("fermata_posta_1", "posta", px, ground(px, pz), pz, fth, "fermata")
+	# la panchina sotto il tettuccio della fermata (genera_paesaggio.py: da x 0,6 a 2,4, z −0,4
+	# nel modello): due posti, guardando la strada. Ci si siede Bill il pomeriggio e la notte
+	for j, bx in enumerate((1.05, 1.95)):
+		dx, dz = rot_y(fth, bx, -0.4)
+		sc.seat(f"Fermata_{j + 1}", FERMATA[0] + dx, ground(FERMATA[0] + dx, FERMATA[1] + dz), FERMATA[1] + dz, fth + math.pi, "fermata")
+	# lo sgabello da mungitura di Tóni al pascolo, con il secchio: si munge seduti (postazione
+	# "mungere" del luogo alpeggio). Roba sua, che si può prendere come tutto il resto
+	sx, sz = ALPEGGIO[0] + 1.2, ALPEGGIO[1] + 0.8
+	for kind, ox in (("sgabello", 0.0), ("secchio", 0.45)):
+		sc.node(
+			f'[node name="{kind}_alpeggio" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]\n'
+			f"transform = {tr(sx + ox, max(ground(sx + ox, sz), 0.0) + 0.02 - _fondo_oggetto(kind, False), sz, 0.0)}\n"
+			f'owner_id = &"toni"'
+		)
+	sc.station("alpeggio_mungere_1", "mungere", sx, ground(sx, sz), sz, 0.0, "alpeggio")
 	# il sacco a pelo (genera_paesaggio.riparo): ci si sdraia con la testa sul cuscino, verso il fondo
 	dx, dz = rot_y(RIPARO[2], -0.7, -0.05)
 	sc.station("riparo_letto_1", "letto", RIPARO[0] + dx, ground(RIPARO[0] + dx, RIPARO[1] + dz) + 0.05, RIPARO[1] + dz, RIPARO[2] + math.pi, "riparo_bill")

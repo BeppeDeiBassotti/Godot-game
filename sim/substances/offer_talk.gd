@@ -96,6 +96,8 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 		mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(CHILD_SUSPICION)
 		s.over = true
 		return s.say_or(&"offerta_bambino", ctx, rng, LINES[&"offerta_bambino"])
+	if Relapse.guards(mind, item.item_id):
+		return RelapseTalk.offered(s, o, ctx, rng)  # chi aveva smesso: decide la ricaduta
 	if appeal(mind, item.item_id) + rng.randf_range(-JITTER, JITTER) >= ACCEPT_AT:
 		Inventory.transfer(item, s.player_inventory, mind.agent.inventory, mind.npc_id, now)
 		Inventory.consume(item, mind.agent.inventory, mind.npc_id, now)
@@ -118,4 +120,6 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 ## Il giorno di gioco per la mente (dall'ultimo aggiornamento della sua condizione, che
 ## avviene a ogni tick): options() non riceve il contesto.
 static func _day(s: DialogueSession) -> int:
+	if s.quest_ctx != null:
+		return s.quest_ctx.day  # nel gioco vero la condizione di chi non ha preso niente non si aggiorna
 	return int(floor(maxf(s.mind.agent.condition.last_update(), 0.0) / 24.0)) + 1

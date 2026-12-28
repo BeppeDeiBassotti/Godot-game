@@ -85,6 +85,8 @@ L'utente ha detto sì a tutte e tre (02/12/2026).
 
 Ancora da fare: la mira che trema in astinenza da alcol; il medico che aiuta a smettere (con le cure della 0.7); il tossico che parte con la dipendenza alta (nel suo `.tres`, campo da aggiungere a `NpcDefinition` o un dono iniziale).
 
+**La ricaduta di chi aveva smesso** (28/12/2026, `Relapse`): Gigi, pulito dal 2017, che il giocatore può far ricadere nel vino e nella grappa. Regole e gradini in `docs/sistemi/vita_quotidiana.md`, "La ricaduta".
+
 ## 5. Pezzi
 
 | Sigla | Cosa | Chi | Stato |

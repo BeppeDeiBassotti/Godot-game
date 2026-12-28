@@ -23,8 +23,10 @@ var brain: AnimalBrain
 var _rng := RandomNumberGenerator.new()
 var _think_left := 0.0
 var _model: Node3D
-## Le animazioni vere, se il modello ne ha (vedi AnimalAnim); null per quelli generati.
+## Le animazioni dello scheletro (vedi AnimalAnim); null se il modello non ne ha.
 var _anim: AnimalAnim
+## Il corpo che cade, quando è morto (null = vivo).
+var ragdoll: AnimalRagdoll
 var _step := 0.0
 var _owner_node: Node3D
 ## Dove il padrone era l'ultima volta fuori da una casa privata (lì lo aspetta).
@@ -72,7 +74,7 @@ func _ready() -> void:
 	if scene != null:
 		_model = scene.instantiate()
 		add_child(_model)
-		_anim = AnimalAnim.from_model(_model)
+		_anim = AnimalAnim.from_model(_model, definition.walk_speed)
 	_label = FloatingLabel.make()
 	_label.position.y = definition.body_size.y + 0.4
 	_label.visible = false
@@ -108,6 +110,11 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if brain.mode == AnimalBrain.Mode.DEAD:
+		# il corpo sta dove è finito il fantoccio, così chi lo cerca lo trova lì
+		if ragdoll != null:
+			var at := ragdoll.torso_position()
+			global_position = Vector3(at.x, global_position.y, at.z)
+			return
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 		move_and_slide()
@@ -269,23 +276,25 @@ func _find_owner() -> Node3D:
 	return null
 
 
-## Bob e beccheggio quando cammina; sdraiato quando dorme.
+## Il passo dello scheletro; accucciato quando dorme (chi non ha un suo passo) e muso a
+## terra quando raspa. Senza scheletro, solo dondolio.
 func _animate(delta: float) -> void:
 	if _model == null:
 		return
 	var v := Vector2(velocity.x, velocity.z).length()
 	if _anim != null:
 		_anim.update(v, definition.walk_speed, brain.mode == AnimalBrain.Mode.SLEEP)
-		if _anim.walks():
-			return  # cammina con le sue zampe: niente dondolio finto
+		if _anim.native_walk:
+			return
 	_step += delta * v * 6.0
-	var bob := absf(sin(_step)) * minf(v, 3.0) * 0.02
+	var bob := 0.0 if _anim != null else absf(sin(_step)) * minf(v, 3.0) * 0.02
 	if brain.mode == AnimalBrain.Mode.SLEEP:
 		bob = -definition.body_size.y * 0.2  # accucciato
 	if _dig_left > 0.0:
 		_model.rotation.x = deg_to_rad(-15.0) + sin(_step + _dig_left * 20.0) * 0.08
 	else:
-		_model.rotation.x = lerpf(_model.rotation.x, sin(_step * 2.0) * minf(v, 3.0) * 0.03, 0.3)
+		var pitch := 0.0 if _anim != null else sin(_step * 2.0) * minf(v, 3.0) * 0.03
+		_model.rotation.x = lerpf(_model.rotation.x, pitch, 0.3)
 	_model.position.y = lerpf(_model.position.y, bob, 0.3)
 
 
@@ -293,7 +302,7 @@ func _animate(delta: float) -> void:
 ## `damage` è il danno base dell'arma: le bestie non hanno zone, la salute sta nel
 ## loro AnimalDefinition (`health`). Ferire o uccidere una bestia con un padrone è un
 ## fatto per il paese (WorldState.report_animal_hit → AnimalHarm).
-func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName, attacker_id: StringName = &"") -> void:
+func take_hit(damage: float, point: Vector3, dir: Vector3, _item_id: StringName, attacker_id: StringName = &"") -> void:
 	if brain == null or brain.mode == AnimalBrain.Mode.DEAD:
 		return
 	var attacker := _character_with_id(attacker_id)
@@ -303,7 +312,7 @@ func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName
 	var killed := brain.hurt(damage, NatureWorld.now())
 	WorldState.report_animal_hit(attacker_id, animal_id, owner_id(), killed, global_position, definition.pet_name if definition.pet_name != "" else definition.display_name)
 	if killed:
-		_die()
+		_die(point, dir)
 
 
 ## Di chi è la bestia (&"" se è selvatica).
@@ -335,15 +344,29 @@ func _hit_attacker() -> void:
 	brain.target = global_position + global_basis.z * 15.0
 
 
-func _die() -> void:
+## Cade come un fantoccio, spinto dalla parte del colpo (`point`, `dir`).
+func _fall(point: Vector3, dir: Vector3) -> void:
+	if _model == null:
+		return
+	_model.position = Vector3.ZERO
+	_model.rotation = Vector3.ZERO
+	var doll := AnimalRagdoll.new()
+	doll.name = &"Fantoccio"
+	add_child(doll)
+	var push := dir.normalized()
+	if doll.build(_model, velocity * 0.5 + push * 0.8, point, push * 2.0 + Vector3.UP * 0.5):
+		ragdoll = doll
+		velocity = Vector3.ZERO
+	else:
+		doll.queue_free()
+
+
+func _die(point: Vector3, dir: Vector3) -> void:
 	dismount()
 	died.emit(self)
 	collision_layer = 0
-	if _anim != null and _anim.can_die():
-		_anim.die()
-	elif _model != null:
-		var t := create_tween()
-		t.tween_property(_model, "rotation:z", deg_to_rad(90.0), 0.5)
+	_label.visible = false
+	_fall(point, dir)
 	for item_id: Variant in definition.loot:
 		var def := ItemDefinition.find(StringName(item_id))
 		if def == null:
@@ -435,7 +458,7 @@ func _ride(delta: float) -> void:
 		# il muso va dove si cammina; indietro invece guarda ancora avanti
 		var heading := -flat if backwards else flat
 		rotation.y = lerp_angle(rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-6.0 * delta))
-	if _anim != null and _anim.walks():
+	if _anim != null:
 		_anim.update_ridden(flat.length())
 
 

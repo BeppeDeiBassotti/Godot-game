@@ -141,6 +141,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var drugs := SubstanceRules.describe(cond, cond.last_update())
 	if drugs != "":
 		lines.append("  sostanze: " + drugs)
+	if Relapse.is_recovering(mind.npc_id):
+		lines.append("  ricaduta: " + Relapse.describe(mind))
 
 
 ## Una riga per gli altri NPC.
