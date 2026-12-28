@@ -34,7 +34,9 @@ var knocked_out_by: StringName = &""
 var dying_since: float = -1.0
 ## Chi l'ha ridotto così, o chi l'ha ucciso (&"" = nessuno, o non si sa).
 var dying_by: StringName = &""
-## Di cosa sta morendo chi è crollato da solo (collapse); vuoto = di ferite.
+## Di cosa sta morendo chi è crollato da solo (collapse); vuoto = di ferite. La azzera
+## chi fa cominciare un morire per ferite (_bleed, take_damage) e il soccorso, non _die:
+## così vale ancora se un salto di tempo lo rimette moribondo (TimeSkip.keep_alive).
 var dying_cause: StringName = &""
 var killed_by: StringName = &""
 ## Fiato (0..BlockRules.STAMINA_MAX): parare, colpire e correre lo consumano, e torna in
@@ -162,6 +164,7 @@ func _bleed(hours: float, now: float) -> void:
 		knocked_out_until = -1.0
 		dying_since = now
 		dying_by = wounds.by
+		dying_cause = &""  # da qui muore di ferite, anche se prima era crollato d'altro
 
 
 ## Crolla da solo e resta a terra moribondo di `cause` (il bere di chi ha toccato il
@@ -240,6 +243,7 @@ func take_damage(amount: float, now: float, attacker_id: StringName, knockout_ho
 		knocked_out_until = -1.0
 		dying_since = now
 		dying_by = attacker_id
+		dying_cause = &""
 		return CombatRules.Outcome.DYING
 	knocked_out_until = now + knockout_hours
 	knocked_out_by = attacker_id
@@ -277,7 +281,6 @@ func _die(cause: StringName, killer: StringName) -> void:
 	killed_by = killer
 	health = 0.0
 	dying_since = -1.0
-	dying_cause = &""
 
 
 ## A terra: svenuto per i colpi, moribondo o morto. Chi è a terra non vede, non

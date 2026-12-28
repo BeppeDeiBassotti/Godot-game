@@ -292,6 +292,31 @@ func test_collapse_survives_a_save() -> void:
 	assert_eq(back.cause_of_death, Relapse.CAUSE_DRINK)
 
 
+func test_cured_by_the_doctor_then_stabbed_he_dies_of_wounds() -> void:
+	var c := AgentCondition.new()
+	c.update(10.0)
+	assert_true(c.collapse(10.0, Relapse.CAUSE_DRINK))
+	Medicine.treat(c, 10.5)
+	assert_false(c.is_dying())
+	assert_eq(c.take_damage(500.0, 11.0, &"ernesto", 1.0, true), CombatRules.Outcome.DYING)
+	c.update(11.0 + CombatRules.DYING_HOURS + 0.1)
+	assert_true(c.is_dead())
+	assert_eq(c.cause_of_death, CombatRules.CAUSE_WOUNDS, "dopo la cura non muore più d'alcol")
+
+
+func test_kept_alive_through_a_time_skip_he_still_dies_of_drink() -> void:
+	var c := AgentCondition.new()
+	c.update(10.0)
+	assert_true(c.collapse(10.0, Relapse.CAUSE_DRINK))
+	var before := {"dead": false, "health": c.health, "dying_since": c.dying_since}
+	c.update(10.0 + 8.0)  # il salto di tempo lo farebbe morire
+	assert_true(c.is_dead())
+	TimeSkip.keep_alive(c, before, 8.0)
+	assert_true(c.is_dying(), "il salto lo lascia moribondo")
+	c.update(18.0 + CombatRules.DYING_HOURS + 0.1)
+	assert_eq(c.cause_of_death, Relapse.CAUSE_DRINK)
+
+
 func test_nino_stops_him_early_and_breaks_him_late() -> void:
 	var early := _fallen(Relapse.Stage.TALKS)
 	assert_eq(Relapse.child_saw(early, ctx.day), Relapse.CHILD_QUITS)
