@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Animali
+- **Tutte le bestie nello stesso stile** (PR #NUM): cinghiale, lepre, gatto, cane e capre sono rifatti con le forme di mucca, maiale, pecora e cavallo, al posto delle scatole.
+- **Hanno uno scheletro e camminano con le zampe** (PR #NUM): anche il maiale e la pecora, che prima scivolavano.
+- **Quando muoiono cadono come un fantoccio** (PR #NUM), spinte dalla parte del colpo e sul terreno com'è, come gli abitanti.
+
 ### Vita degli abitanti
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.

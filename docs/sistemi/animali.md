@@ -12,17 +12,28 @@ fermo, dorme, scappa, segue il padrone, carica, morto. Il corpo è `Animal` (`ac
 gli fa paura (il personaggio più vicino, se si avvicina **accovacciato** lo spaventa da metà distanza:
 `AnimalBrain.threat_crouching`, `CROUCH_FLEE`) e segue `brain.target`.
 
-### Modelli
+### Modelli, scheletro e fantoccio
 
-Scelta dell'utente (07/12/2026): mucca, maiale (quello di Ernesto), pecora e cavallo usano i modelli **CC0 di
-Quaternius** (Farm Animals Pack); gli altri restano generati da codice. Gli FBX li scarica
-`tools/modelli/importa_cc0.py` (a commit fisso da un mirror su GitHub) in `assets/modelli/animali/cc0/`, crediti in
-`docs/CREDITI_MODELLI.md`. Nella lista `ANIMALI` una riga con `cc0={"file": ..., "scala": ...}` fa scrivere a
-`genera_natura.py` la scena `assets/modelli/animali/<id>.tscn` che gira il modello verso −Z e lo porta alla misura.
-Le animazioni vere le guida `AnimalAnim` (`actors/animal/animal_anim.gd`): fermo, passo lento, passo, corsa dalla
-velocità, fermo rallentato quando dorme, caduta alla morte (mucca e cavallo); pecora e maiale hanno solo "fermo" e
-camminano con il dondolio di `Animal._animate()` come gli animali generati. Tre pecore e un cavallo pascolano con
-mucche e capre (`world/natura.tscn`).
+Uno stile solo (richiesta dell'utente, 28/12/2026): sagome organiche a facce piane e poche tinte, quello dei modelli
+**CC0 di Quaternius** (Farm Animals Pack) scelti il 07/12/2026 per mucca, maiale, pecora e cavallo. Cinghiale, lepre,
+gatto, cane e le due capre li genera `tools/modelli/bestie.py` nello stesso stile, con la pelle e lo scheletro (si
+rigenerano con `python3 tools/modelli/genera_natura.py`). Gli FBX li scarica `tools/modelli/importa_cc0.py` (crediti
+in `docs/CREDITI_MODELLI.md`); una riga di `ANIMALI` con `cc0={"file": ..., "scala": ...}` fa scrivere la scena
+`<id>.tscn` che li gira verso −Z e li porta alla misura.
+
+Tutte le bestie hanno ossa con gli stessi nomi (`Body`, `Neck`, `Head`, `Tail1`, `FrontUpLeg.R`, `FrontLowLeg.R`,
+`BackUpLeg.L`…; `.R` sta a +X). Da qui:
+
+- **Passi** (`AnimalGait`, `actors/animal/animal_gait.gd`): le animazioni che il modello non ha (fermo, passo, corsa)
+  si costruiscono al caricamento ruotando le ossa delle zampe. Mucca e cavallo tengono le loro. `AnimalAnim` sceglie
+  quale suonare dalla velocità.
+- **Fantoccio** (`AnimalRagdoll`, `actors/animal/animal_ragdoll.gd`): da morta la bestia cade con un pezzo rigido per
+  tronco, collo, testa, coda e mezze zampe (stesso livello fisico del fantoccio degli abitanti), spinta dalla parte del
+  colpo e rovesciata su un fianco. Il nodo `Animal` segue il tronco. Le ossa restano attaccate anche se un giunto si
+  stacca, così il modello non si allunga mai.
+
+Un animale nuovo: una riga in `ANIMALI` e la sua forma in `bestie.SPECIE`. Prove: `tests/unit/test_animal_models.gd`
+e `tests/soak/animali_fantoccio.gd` (`tools/ci/animali_fantoccio.sh`).
 
 ## Il padrone e la sua bestia
 
