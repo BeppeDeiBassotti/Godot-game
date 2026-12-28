@@ -80,7 +80,7 @@ Nel menu di pausa (Esc) si sceglie un'ora con ‹ › (a mezz'ore) e "Fai passar
 - **Velocità del gioco** (stesso menu, x1, x2, x4, x8): `GameClock.set_game_speed()` fa correre tutto (`Engine.time_scale`, con più passi di fisica al secondo), come la velocità della barra "Game" dell'editor; gli abitanti camminano più in fretta e arrivano in tempo agli impegni. `GameClock.speed` resta la velocità del solo orologio, usata dal materasso.
 - F3 (completa) mostra l'ultimo salto e quanto è costato. Test: `tests/unit/test_time_skip.gd`; prova sulla scena vera: `tests/soak/salto_di_tempo.gd`.
 
-## Buon senso di tutti i giorni (controllo del 28/12/2026, PR #366)
+## Buon senso di tutti i giorni (controllo del 28/12/2026, PR #369)
 
 Regole nate dal diario degli abitanti (`tests/soak/diario_abitanti.gd`: la scena vera senza giocatore, una riga ogni cinque minuti di gioco per abitante; `-- giorno=6 ora=16 ore=34 file=/tmp/diario.tsv`). Test in `tests/unit/test_daily_sense.gd`.
 
