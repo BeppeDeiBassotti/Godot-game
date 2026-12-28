@@ -68,6 +68,12 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	if mind.personality != null:
 		var p := mind.personality
 		lines.append("  coraggio %d · rancore %d · gratitudine %d" % [roundi(p.courage), roundi(p.grudge), roundi(p.gratitude)])
+		if not p.fears.is_empty():
+			lines.append("  ha paura di: " + Fears.describe(p))
+		if p.panic_style != &"":
+			lines.append("  nel panico: " + Panic.describe(p))
+		if p.wish_small != "":
+			lines.append("  vorrebbe: %s · quest'anno: %s" % [p.wish_small, p.wish_medium])
 	if not mind.hobbies.is_empty():
 		lines.append("  hobby: " + HobbyChooser.describe(mind, HobbyCatalog.load_default()))
 	var changed := mind.drift.describe(mind.personality)

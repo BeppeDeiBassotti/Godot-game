@@ -35,6 +35,21 @@ const MEMORY_PROFILE: Array[StringName] = [&"grudge", &"gratitude"]
 @export var likes: Array[StringName] = []
 @export var dislikes: Array[StringName] = []
 
+## Quello che sta solo nella scheda (bibbia dei personaggi, docs/personaggi/): non cambia
+## durante la partita e quindi non si salva, un salvataggio vecchio lo prende da qui.
+## Paure personali (id in Fears.CATALOG): la prima è quella che confida.
+@export var fears: Array[StringName] = []
+## Come va nel panico (id in Panic.STYLES).
+@export var panic_style: StringName = &""
+## Oggetti (id) che lo fanno felice, e oggetti che è un'offesa regalargli (GiftTalk).
+@export var gifts_loved: Array[StringName] = []
+@export var gifts_hated: Array[StringName] = []
+## Il desiderio di questi giorni e quello di quest'anno, a parole (WishTalk; quello di una
+## vita è NpcDefinition.life_goal), e gli oggetti che esaudiscono il primo.
+@export var wish_small: String = ""
+@export var wish_medium: String = ""
+@export var wish_items: Array[StringName] = []
+
 
 ## Valore di un asse per nome (&"sociability", &"curiosity", ...). 50 se l'asse non esiste.
 func get_axis(axis: StringName) -> float:
@@ -80,6 +95,13 @@ func taste(tags: Array[StringName]) -> int:
 func living_copy() -> Personality:
 	var p := Personality.new()
 	p.load_dict(to_dict())
+	p.fears = fears.duplicate()
+	p.panic_style = panic_style
+	p.gifts_loved = gifts_loved.duplicate()
+	p.gifts_hated = gifts_hated.duplicate()
+	p.wish_small = wish_small
+	p.wish_medium = wish_medium
+	p.wish_items = wish_items.duplicate()
 	return p
 
 

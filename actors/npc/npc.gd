@@ -464,10 +464,11 @@ func _target_position() -> Vector3:
 ## Il luogo dove il corpo va davvero. Di solito la meta della mente; chi è
 ## terrorizzato e torna a casa sua va invece fino al suo letto, al piano di sopra,
 ## lontano dalla porta (richiesta dell'utente del 12/12/2026: "mandali dentro").
-## Per la mente resta "a casa": il letto è nella stessa casa.
+## Per la mente resta "a casa": il letto è nella stessa casa. Chi nel panico fa la
+## guardia (Panic.STAND) resta di sotto.
 func _body_target() -> StringName:
 	var target := mind.current_target
-	if target == mind.home_place and target != &"" and Terror.is_terrified(mind, GameClock.time.total_hours):
+	if target == mind.home_place and target != &"" and Panic.goes_to_bed(mind, GameClock.time.total_hours):
 		var bed := StringName("letto_%s" % mind.npc_id)
 		if WorldState.places.has(bed):
 			return bed

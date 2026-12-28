@@ -267,7 +267,7 @@ func _find(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:
 ## Chi è terrorizzato (si è chiuso in casa) non usa i posti fuori dai muri.
 func _hiding() -> bool:
 	var mind: NpcMind = _body.get(&"mind")
-	return mind != null and Terror.is_terrified(mind, GameClock.time.total_hours) and not WorldState.buildings.is_empty()
+	return mind != null and Terror.is_terrified(mind, GameClock.time.total_hours) and not Panic.is_away(mind, GameClock.time.total_hours) and not WorldState.buildings.is_empty()
 
 
 func _find_any(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:

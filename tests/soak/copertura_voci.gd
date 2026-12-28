@@ -35,6 +35,9 @@ const PER_LIST := 12
 ## Sotto questa età un abitante è un bambino (niente corteggiamenti, niente offerte).
 const CHILD_AGE := 14
 
+## Tutti tranne chi fa rispettare la legge.
+const ALL_BUT_OFFICER: Array[StringName] = [&"ernesto", &"ines", &"michele", &"rosa", &"gigi", &"pina", &"nino", &"don_livio", &"giulia", &"ottavio", &"aldo", &"chiara", &"ettore", &"toni", &"bill"]
+
 ## Situazioni che dice solo qualcuno: inizio dell'id -> chi.
 const ONLY := {
 	"legge_": [&"cuccurullo"], "denuncia_parole": [&"cuccurullo"], "denuncia_presa": [&"cuccurullo"], "giustizia_": [&"cuccurullo"], "cella_": [&"cuccurullo"],
@@ -47,6 +50,11 @@ const ONLY := {
 	# la ricaduta (Relapse): chi aveva smesso di bere, e sua moglie
 	"offerta_ex_": [&"gigi"], "ricaduta_battuta": [&"gigi"], "ricaduta_scappa": [&"gigi"], "ricaduta_bambino_": [&"gigi"], "ricaduta_basta_": [&"gigi"],
 	"ricaduta_moglie_": [&"rosa"], "ricaduta_cacciato": [&"rosa"], "ricaduta_ripreso": [&"rosa"], "ricaduta_detto_moglie": [&"rosa"],
+	# le paure che qualcosa può toccare sul momento (Fears): solo chi le ha
+	"paura_fuoco": [&"ernesto", &"don_livio", &"ottavio"], "paura_campana": [&"ernesto", &"michele", &"don_livio"],
+	"paura_sangue": [&"ettore"], "paura_biciclette": [&"giulia"],
+	# l'appuntato è in servizio: nel terrore non ci va mai, e nessun regalo lo offende
+	"panico_inizio": ALL_BUT_OFFICER, "regalo_odia": ALL_BUT_OFFICER,
 }
 ## Situazioni che un bambino non dice mai (inizio dell'id).
 const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_coppia", "tra_saluto_cotta", "chiedi_legame_coppia", "chiedi_legame_cotta", "chiedi_legame_ex", "intento_corte", "offerta_si", "offerta_indignato", "offerta_no", "commercio_",

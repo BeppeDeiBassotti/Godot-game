@@ -51,10 +51,12 @@ static func terrify(mind: NpcMind, hours: float, cause: StringName, now: float) 
 	if mind == null or mind.is_knocked_out() or on_duty(mind):
 		return false
 	var fresh := not is_terrified(mind, now)
-	MoodRules.set_for(mind, MoodRules.TERRIFIED, now + hours * nerve(mind), cause)
+	var lasts := hours * nerve(mind) * Fears.terror_factor(mind, cause) * CharacterTraits.dread_factor(mind.personality, cause) * Panic.hours_factor(mind)
+	MoodRules.set_for(mind, MoodRules.TERRIFIED, now + lasts, cause)
 	if mind.household != null:
 		mind.household.become_cautious(CAUTIOUS_HOURS)
 	if fresh:
+		Panic.begin(mind, cause, now)
 		mind.agent.add_mood(MOOD * nerve(mind))
 		ReactionRules.fright(mind, &"", now)
 	return fresh
@@ -105,12 +107,13 @@ static func on_shot(mind: NpcMind, saw: bool, now: float, share := 1.0) -> bool:
 
 
 ## Quanti colpi ravvicinati servono per il panico (la soglia del terrore): chi ha
-## coraggio da BRAVE in su ne regge uno in più, chi ne ha fino a TIMID va nel panico al primo.
+## coraggio da BRAVE in su ne regge uno in più, chi ne ha fino a TIMID, o ha paura proprio
+## delle armi, va nel panico al primo.
 static func shots_to_panic(mind: NpcMind) -> int:
 	var c := mind.personality.courage if mind.personality != null else 50.0
 	if c >= BRAVE:
 		return SHOTS_TO_PANIC + 1
-	if c <= TIMID:
+	if c <= TIMID or Fears.has(mind, &"armi"):
 		return 1
 	return SHOTS_TO_PANIC
 

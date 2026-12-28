@@ -96,19 +96,19 @@ func test_the_brave_confront_instead_of_hiding() -> void:
 
 ## Scheda 24, A3: è la mente che sceglie di restare a casa, non il corpo che la scavalca.
 func test_terrified_mind_does_not_want_to_go_out() -> void:
-	var rosa := _mind(&"rosa")
+	var pina := _mind(&"pina")
 	var ctx := WorldContext.new()
-	var home := PlaceInfo.create(&"casa_rosa", Vector3.ZERO)
-	home.owner_id = &"rosa"
-	ctx.places = {&"casa_rosa": home, &"osteria": PlaceInfo.create(&"osteria", Vector3(10, 0, 0))}
+	var home := PlaceInfo.create(&"casa_pina", Vector3.ZERO)
+	home.owner_id = &"pina"
+	ctx.places = {&"casa_pina": home, &"osteria": PlaceInfo.create(&"osteria", Vector3(10, 0, 0))}
 	var out := NpcAction.new()
 	out.target_place = &"osteria"
 	var bed := NpcAction.new()
-	bed.target_place = &"casa_rosa"
-	assert_eq(MoodRules.action_factor(rosa, out, ctx, 10.0), 1.0, "calma: va all'osteria come sempre")
-	Terror.on_corpse(rosa, 1, 10.0)
-	assert_true(MoodRules.action_factor(rosa, out, ctx, 10.5) < 0.1, "terrorizzata: fuori casa non ci vuole andare")
-	assert_eq(MoodRules.action_factor(rosa, bed, ctx, 10.5), 1.0, "a casa sua sì")
+	bed.target_place = &"casa_pina"
+	assert_eq(MoodRules.action_factor(pina, out, ctx, 10.0), 1.0, "calma: va all'osteria come sempre")
+	Terror.on_corpse(pina, 1, 10.0)
+	assert_true(MoodRules.action_factor(pina, out, ctx, 10.5) < 0.1, "terrorizzata: fuori casa non ci vuole andare")
+	assert_eq(MoodRules.action_factor(pina, bed, ctx, 10.5), 1.0, "a casa sua sì")
 
 
 ## Scheda 24, A6: dove ha visto un morto ci torna malvolentieri.
@@ -175,23 +175,23 @@ func test_courage_sets_the_panic_threshold_and_how_long_it_lasts() -> void:
 ## Revisione 13/12/2026, C1: quando nasce il terrore la mente ci ripensa subito e sceglie
 ## di stare chiusa in casa; quando passa ci ripensa di nuovo.
 func test_terror_makes_the_mind_choose_again_and_hide() -> void:
-	var rosa := _mind(&"rosa")
+	var pina := _mind(&"pina")
 	var ctx := WorldContext.new()
 	ctx.rng = seeded_rng()
 	ctx.hour = 10.0
-	var home := PlaceInfo.create(rosa.home_place, Vector3.ZERO)
-	home.owner_id = &"rosa"
-	ctx.places = {rosa.home_place: home}
-	rosa.tick(0.1, ctx)
-	Terror.on_corpse(rosa, 1, ctx.total_hours())
-	rosa.tick(0.05, ctx)
+	var home := PlaceInfo.create(pina.home_place, Vector3.ZERO)
+	home.owner_id = &"pina"
+	ctx.places = {pina.home_place: home}
+	pina.tick(0.1, ctx)
+	Terror.on_corpse(pina, 1, ctx.total_hours())
+	pina.tick(0.05, ctx)
 	# chiusa in casa, o qualcosa che fa in casa sua (lavarsi, mangiare): mai fuori
-	assert_eq(rosa.current_target, rosa.home_place, "sceglie subito qualcosa in casa, non resta su %s" % (rosa.current.display_name if rosa.current != null else "niente"))
-	assert_true(rosa.last_scores.has(MoodRules.HIDE_ID), "stare chiusa in casa è tra le scelte")
+	assert_eq(pina.current_target, pina.home_place, "sceglie subito qualcosa in casa, non resta su %s" % (pina.current.display_name if pina.current != null else "niente"))
+	assert_true(pina.last_scores.has(MoodRules.HIDE_ID), "stare chiusa in casa è tra le scelte")
 	# il terrore finisce adesso (set_for non accorcia: si scrive la scadenza)
-	rosa.reaction_watch["status"][String(MoodRules.TERRIFIED)]["until"] = ctx.total_hours() - 0.01
-	rosa.tick(0.05, ctx)
-	assert_true(rosa.current == null or rosa.current.id != MoodRules.HIDE_ID, "passato il terrore torna alla sua vita")
+	pina.reaction_watch["status"][String(MoodRules.TERRIFIED)]["until"] = ctx.total_hours() - 0.01
+	pina.tick(0.05, ctx)
+	assert_true(pina.current == null or pina.current.id != MoodRules.HIDE_ID, "passato il terrore torna alla sua vita")
 
 
 ## I4: l'orto di casa è all'aperto: per chi ha paura non è un riparo.

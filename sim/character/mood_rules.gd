@@ -143,9 +143,14 @@ static func _home_has_tag(mind: NpcMind, tag: StringName, ctx: WorldContext) -> 
 
 
 ## `place` è casa sua E tra i muri (non l'orto, non il cortile). Senza pianta
-## (`buildings` null, nei test) basta che sia casa sua.
+## (`buildings` null, nei test) basta che sia casa sua. Vale anche il rifugio che si è
+## scelto nel panico (Panic.refuge: l'osteria, la chiesa, il bosco).
 static func shelters(mind: NpcMind, place: PlaceInfo, households: Dictionary, buildings: BuildingZones) -> bool:
-	if place == null or not Household.same_home(place.owner_id, mind.npc_id, households):
+	if place == null:
+		return false
+	if Panic.is_away(mind, mind._now):
+		return place.id == Panic.refuge(mind, mind._now)
+	if not Household.same_home(place.owner_id, mind.npc_id, households):
 		return false
 	if place.id == mind.home_place:
 		return true  # la sua casa, anche se è un riparo all'aperto (Bill)
