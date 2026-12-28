@@ -491,7 +491,7 @@ morality = 60.0
 courage = 60.0
 grudge = 30.0
 gratitude = 40.0
-traits = Array[StringName]([&"taciturno", &"riservato", &"stralunato"])
+traits = Array[StringName]([&"taciturno", &"riservato", &"stralunato", &"leale", &"brillante"])
 values = {
 &"comunita": 15.0,
 &"famiglia": 55.0,
@@ -499,6 +499,13 @@ values = {
 }
 likes = Array[StringName]([&"bosco", &"leggere", &"scacchi", &"libri"])
 dislikes = Array[StringName]([&"piazzetta", &"messa", &"tombola"])
+fears = Array[StringName]([&"urla", &"folla", &"campana"])
+panic_style = &"sparisce"
+gifts_loved = Array[StringName]([&"specchio", &"penna", &"libro", &"libro_vecchio"])
+gifts_hated = Array[StringName]([&"torcia", &"vaso_caramelle"])
+wish_small = "che la gazza torni ogni giorno"
+wish_medium = "un libro che sta nella vetrina della Pina"
+wish_items = Array[StringName]([&"specchio"])
 
 [sub_resource type="Resource" id="Resource_q0nmq"]
 script = ExtResource("10_0kxup")

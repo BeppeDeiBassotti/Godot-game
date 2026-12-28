@@ -1518,4 +1518,20 @@ static func lines() -> Dictionary:
 		"allarme_confessa": ["<<Lei|Tu>>...! Madonna! Rosa! Aiuto!", "<<È stato lei|Sei stato tu>>! Aiuto! Aiuto!"],
 		"allarme_zittito": ["Non ho visto niente! Niente! Lo giuro su Rosa!", "Va bene, va bene, va bene! Sto zitto! Zittissimo!"],
 		"allarme_minaccia_fallita": ["N-non <<mi fa|mi fai>> paura! Lo dico a tutti! Soprattutto a Rosa!", "<<Minaccia|Minacci>>? Adesso grido! Aiuto!"],
+
+		# la ricaduta (Relapse): pulito dal 2017, il bicchiere offerto, la discesa, chi lo ferma
+		"offerta_ex_no": ["No no no, campione. Io verso, non bevo. Dal duemiladiciassette.", "Per me la tonica col limone, che sembra un gin. A te cosa verso?", "La sai quella dell'oste che non beve? Sono io. Non fa ridere, lo so.", "Mettilo via, campione. Ne ho già bevuto abbastanza per tre vite."],
+		"offerta_ex_si": ["Uno. Uno solo, per festeggiare. E alla Rosa non una parola, campione.", "Eh… a te non so dire di no. Uno, e poi basta.", "Ma sì. Cosa vuoi che faccia, un bicchiere. Uno. Ai miei tempi ne reggevo dodici."],
+		"offerta_ex_ancora": ["Versa, versa, campione. Tanto ormai.", "Questo sì che è un amico. Riempi fino all'orlo.", "Ai miei tempi si diceva: il primo non conta. Neanche il decimo."],
+		"offerta_ex_smette": ["Non farmi questo, campione, che sto provando a smettere.", "Mettilo via. Mettilo via, ti prego. Guarda come mi tremano le mani."],
+		"offerta_ex_giurato": ["No. Stavolta no. L'ho promesso a uno alto così.", "Tienitelo, campione. Ho dato la mia parola, e una volta tanto la tengo."],
+		"ricaduta_battuta": ["La sai quella dell'ostessa che conta i soldi due volte? Io sì. Ci dormo insieme.", "Ai miei tempi la gente rideva. Adesso guardate tutti il mio bicchiere, e me lo contate.", "La sai quella del paese dove nessuno ha niente da nascondere? Neanch'io. Non esiste.", "Ridete, ridete. Che se comincio a raccontare quelle vere non ride più nessuno."],
+		"ricaduta_scappa": ["Uno solo. Per il bambino. Cioè… quale bambino, non c'è nessun bambino.", "Il Nino ha le mie orecchie. L'avete visto? Le mie. Fatevi due conti.", "Io un figlio ce l'ho, sapete? Sta a venti metri da qui e mi chiama «signor Gigi»."],
+		"ricaduta_scappa_lavoro": ["Il Grande Luigini! Applausi! L'hanno buttato fuori da un matrimonio, il Grande Luigini.", "Non ho nessun fratello a Torino. Avevo un cilindro. Mi hanno tolto anche quello."],
+		"ricaduta_bambino_smette": ["Nino… no. Non guardarmi così. Basta. Ho finito, guarda: lo butto via.", "Nino. Vieni qui. No, resta lì. Guarda: lo verso per terra. Tutto. Hai visto?"],
+		"ricaduta_bambino_crolla": ["Vai a casa, Nino. Vai dalla mamma. Il signor Gigi è solo stanco. Solo stanco.", "Non è niente, Nino. È… è un gioco di magia. Il bicchiere sparisce. Vai, vai a casa."],
+		"ricaduta_basta_si": ["Hai ragione, campione. Lo so che hai ragione. Da domani… no. Da adesso.", "Va bene. Va bene, basta. Tienimi d'occhio, però. Da solo non mi fido."],
+		"ricaduta_basta_no": ["Fatti un giro, campione. Che la predica me la fa già la Rosa.", "La sai quella di quello che si faceva gli affari suoi? Campò cent'anni."],
+		"ricaduta_basta_colpa": ["Tu? Proprio tu, campione, che me l'hai messo in mano?", "Bella questa. Prima versi e poi fai il prete. Ai miei tempi si sceglieva."],
+		"ricaduta_bambino_si": ["…Chi te l'ha detto. No, non dirmelo. Se mi vede così… Basta. Basta, ho finito.", "Zitto. Zitto, per carità. …Hai ragione. Per lui sì. Per lui smetto."],
 	}

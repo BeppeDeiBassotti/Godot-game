@@ -771,7 +771,7 @@ impulsivity = 35.0
 morality = 60.0
 courage = 70.0
 grudge = 60.0
-traits = Array[StringName]([&"taciturno", &"burbero", &"leale"])
+traits = Array[StringName]([&"taciturno", &"burbero", &"leale", &"superstizioso", &"testardo"])
 values = {
 &"comunita": 15.0,
 &"lavoro": 80.0,
@@ -780,6 +780,13 @@ values = {
 }
 likes = Array[StringName]([&"bestie", &"alpeggio", &"canapa", &"bosco", &"montagna", &"carte"])
 dislikes = Array[StringName]([&"municipio", &"piazzetta", &"fotografia"])
+fears = Array[StringName]([&"bosco_di_notte", &"divise"])
+panic_style = &"si_chiude"
+gifts_loved = Array[StringName]([&"campanaccio", &"pipa", &"collare"])
+gifts_hated = Array[StringName]([&"macchina_fotografica", &"genziana", &"rododendro", &"stella_alpina"])
+wish_small = "un campanaccio nuovo per la Bianchina"
+wish_medium = "ricevere una lettera, una qualunque"
+wish_items = Array[StringName]([&"campanaccio"])
 
 [sub_resource type="Resource" id="Resource_1r2gw"]
 script = ExtResource("12_q2tev")

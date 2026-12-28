@@ -21,7 +21,7 @@ const LABELS := {
 ## Quanto piace ogni tono a chi ha un tratto (si somma alla probabilità che vada bene).
 const TRAIT_TASTE := {
 	JOKE: {&"caloroso": 0.15, &"burbero": -0.2, &"orgoglioso": -0.1, &"taciturno": -0.1, &"ansioso": -0.05},
-	KIND: {&"orgoglioso": 0.15, &"caloroso": 0.1, &"brillante": -0.15, &"calcolatore": -0.15},
+	KIND: {&"vanitoso": 0.15, &"orgoglioso": 0.15, &"caloroso": 0.1, &"brillante": -0.15, &"calcolatore": -0.15},
 	BLUNT: {&"burbero": 0.25, &"idealista": 0.15, &"taciturno": 0.1, &"ansioso": -0.2, &"gentile": -0.1, &"orgoglioso": -0.15},
 }
 const BASE := {JOKE: 0.5, KIND: 0.7, BLUNT: 0.45}

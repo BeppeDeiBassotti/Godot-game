@@ -709,11 +709,10 @@ sociability = 45.0
 trust = 40.0
 curiosity = 70.0
 impulsivity = 30.0
-morality = 65.0
 courage = 25.0
 grudge = 40.0
 gratitude = 60.0
-traits = Array[StringName]([&"ansioso", &"orgoglioso"])
+traits = Array[StringName]([&"ansioso", &"orgoglioso", &"ipocondriaco", &"vanitoso"])
 values = {
 &"comunita": 50.0,
 &"fede": 20.0,
@@ -722,6 +721,13 @@ values = {
 }
 likes = Array[StringName]([&"leggere", &"osteria", &"dama", &"funghi"])
 dislikes = Array[StringName]([&"bosco", &"miniera", &"bocce"])
+fears = Array[StringName]([&"sangue", &"morti", &"armi", &"divise"])
+panic_style = &"panico_poi_soccorre"
+gifts_loved = Array[StringName]([&"stetoscopio", &"tabella_vista", &"capo_maglia_con_sciarpa_verde", &"capo_maglia_con_sciarpa_viola"])
+gifts_hated = Array[StringName]([&"genziana", &"rododendro", &"stella_alpina", &"vaso_geranio", &"vaso_lavanda", &"carne_cruda"])
+wish_small = "una giornata senza sintomi"
+wish_medium = "invitare a cena la maestra"
+wish_items = Array[StringName]([&"capo_maglia_con_sciarpa_verde", &"capo_maglia_con_sciarpa_viola"])
 
 [sub_resource type="Resource" id="Resource_or3ol"]
 script = ExtResource("12_2abqu")

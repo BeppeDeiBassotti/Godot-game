@@ -655,9 +655,9 @@ script = ExtResource("11_67qe7")
 sociability = 85.0
 trust = 45.0
 curiosity = 80.0
-impulsivity = 55.0
+impulsivity = 30.0
 grudge = 90.0
-traits = Array[StringName]([&"pettegolo", &"calcolatore", &"caloroso"])
+traits = Array[StringName]([&"riservato", &"calcolatore", &"caloroso"])
 values = {
 &"comunita": 55.0,
 &"famiglia": 85.0,
@@ -667,6 +667,13 @@ values = {
 }
 likes = Array[StringName]([&"negozio", &"messa", &"tombola", &"cucina"])
 dislikes = Array[StringName]([&"osteria", &"montagna"])
+fears = Array[StringName]([&"ladri"])
+panic_style = &"si_chiude"
+gifts_loved = Array[StringName]([&"quaderno", &"penna"])
+gifts_hated = Array[StringName]([&"rotolo_banconote", &"genziana", &"rododendro", &"stella_alpina", &"vaso_geranio", &"vaso_lavanda"])
+wish_small = "che tutti paghino entro sabato"
+wish_medium = "mandare Nino alla scuola media in città"
+wish_items = Array[StringName]([&"quaderno"])
 
 [sub_resource type="Resource" id="Resource_x4jk2"]
 script = ExtResource("12_vl4nc")

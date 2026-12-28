@@ -4,7 +4,7 @@ extends Node3D
 ##   godot --path . res://tools/foto/animali.tscn -- file=/percorso/foto
 ## Esce da solo; senza `file=` non scrive niente.
 
-const TREES: Array[String] = ["cinghiale", "lepre", "gatto", "cane_ottavio", "maiale_ernesto", "mucca", "pecora", "cavallo", "capra", "bianchina"]
+const TREES: Array[String] = ["lepre", "gatto", "cane_ottavio", "capra", "bianchina", "cinghiale", "maiale_ernesto", "pecora", "mucca", "cavallo"]
 
 var _frames := 0
 var _out := ""
@@ -32,33 +32,35 @@ func _ready() -> void:
 	add_child(sun)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(60, 30)
+	plane.size = Vector2(60, 60)
 	ground.mesh = plane
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.3, 0.38, 0.3)
 	ground.material_override = gm
 	add_child(ground)
+	# due file: le bestie piccole davanti e vicine, le grandi dietro
 	for i in TREES.size():
 		var def := load("res://data/animali/%s.tres" % TREES[i]) as AnimalDefinition
 		var scene := load(def.model_path) as PackedScene
 		var t := scene.instantiate() as Node3D
-		t.rotation_degrees.y = -50.0
-		t.position = Vector3((i - (TREES.size() - 1) / 2.0) * 2.2, 0, 0)
+		t.rotation_degrees.y = 60.0
+		var small := i < 5
+		t.position = Vector3((i % 5 - 2) * (1.15 if small else 2.3), 0, 0.0 if small else -12.0)
 		add_child(t)
 	_cam = Camera3D.new()
 	_cam.fov = 40
 	add_child(_cam)
 	_cam.make_current()
 	_views = [
-		{"file": "sinistra", "cx": -4.0, "d": 6.0, "y": 1.3},
-		{"file": "destra", "cx": 4.0, "d": 6.0, "y": 1.3},
+		{"file": "piccoli", "at": Vector3(0, 0.3, 0), "from": Vector3(0, 1.6, 6.2)},
+		{"file": "grandi", "at": Vector3(0, 0.7, -12), "from": Vector3(0, 2.6, -0.5)},
 	]
 	_place(_views[0])
 
 
 func _place(v: Dictionary) -> void:
-	_cam.position = Vector3(float(v["cx"]), float(v["y"]), float(v["d"]))
-	_cam.look_at(Vector3(float(v["cx"]), float(v["y"]) * 0.9, 0.0))
+	_cam.position = v["from"]
+	_cam.look_at(v["at"])
 
 
 func _process(_d: float) -> void:

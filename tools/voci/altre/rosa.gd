@@ -490,4 +490,10 @@ static func lines() -> Dictionary:
 		"allarme_confessa": ["<<Lei|Tu>>...! Madonna santa! Aiuto! Aiuto!", "<<È stato lei|Sei stato tu>>! Gigi! Gente! Aiuto!"],
 		"allarme_zittito": ["Io non ho visto niente. Niente! E Rosa che tace è una cosa mai vista.", "Va bene, va bene! Non lo dico a nessuno! A nessuno!"],
 		"allarme_minaccia_fallita": ["Non <<mi fa|mi fai>> paura, tesoro. Lo saprà tutto il paese, e prima di cena!", "<<Minaccia|Minacci>> Rosa? Adesso lo racconto a tutti. A tutti!"],
+
+		# la ricaduta di Gigi (Relapse): quando lo scopre, quando lo caccia, quando lo riprende
+		"ricaduta_moglie_scopre": ["Luigi. Fammi sentire il fiato. Fammelo sentire!", "Vent'anni ti ho messo a letto io. Vent'anni. Io non ricomincio.", "Il prezzemolo. Ti sei mangiato il prezzemolo. Credi che non me lo ricordi?"],
+		"ricaduta_cacciato": ["Fuori. La chiave lasciala sul banco. Torni quando sei asciutto, se torni.", "Basta, Luigi. Fuori da casa mia. Stanotte dormi dove ti pare, ma non qui."],
+		"ricaduta_ripreso": ["Entra, va'. Ma al primo bicchiere chiudo a chiave, e stavolta la chiave la butto nel torrente.", "Vieni dentro, che fai pena a tutta la valle. Ma ti guardo, Luigi. Ti guardo."],
+		"ricaduta_detto_moglie": ["Lo sentivo, tesoro. Dal prezzemolo, lo sentivo. Ci penso io.", "Il Gigi? Di nuovo? …Grazie, tesoro. Adesso ci penso io."],
 	}

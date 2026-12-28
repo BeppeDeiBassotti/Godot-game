@@ -59,6 +59,7 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"attachments": SaveCodec.plain(mind.attachments),
 		"player_alias": mind.player_alias.to_dict(),
 		"story": mind.story.to_dict(),
+		"vice": mind.vice.duplicate(true),
 	}
 
 
@@ -156,6 +157,7 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 		mind.challenged[uid] = int(ch[uid])
 	mind.player_alias = PlayerAlias.from_dict(d.get("player_alias", {}))
 	mind.story = StoryHeard.from_dict(d.get("story", {}))
+	mind.vice = (d.get("vice", {}) as Dictionary).duplicate(true)
 	if d.has("attachments"):
 		mind.attachments.clear()
 		var att: Dictionary = d["attachments"]

@@ -145,7 +145,7 @@ static func threat_courage(s: DialogueSession, ctx: WorldContext) -> float:
 	var courage := Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), mind.agent.condition.health, gun)
 	if drawn and not gun:
 		courage -= PressTalk.ARMED_FEAR
-	return courage
+	return courage - CharacterTraits.threat_weakness(mind.personality)
 
 
 ## Dire una cosa non vera su un oggetto d'altri (Challenge): quanto sembra credibile al
@@ -187,6 +187,14 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 				var wrong := MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID)
 				if wrong != null:
 					_mark(o, Kind.CONVINCE, apology_chance(s.mind, wrong), _apology_factors(s.mind, wrong), true)
+			DialogueOption.Kind.OFFER:
+				# solo per chi aveva smesso: quanto cede oggi (Relapse)
+				if o.item != null and Relapse.guards(s.mind, o.item.item_id):
+					_mark(o, Kind.CONVINCE, Relapse.yield_chance(s.mind, AgentState.PLAYER_ID, ctx.weekday()),
+						Relapse.yield_factors(s.mind, AgentState.PLAYER_ID, ctx.weekday()), true)
+			DialogueOption.Kind.RELAPSE:
+				if o.act != RelapseTalk.TELL_SPOUSE:
+					_mark(o, Kind.CONVINCE, RelapseTalk.stop_chance(s, o), RelapseTalk.stop_factors(s, o))
 			DialogueOption.Kind.PRESS:
 				if o.act == PhraseActs.THREAT or o.act == PhraseActs.DEATH_THREAT:
 					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))

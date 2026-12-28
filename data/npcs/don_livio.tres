@@ -835,7 +835,7 @@ morality = 60.0
 courage = 30.0
 grudge = 15.0
 gratitude = 80.0
-traits = Array[StringName]([&"gentile", &"ansioso", &"ambiguo"])
+traits = Array[StringName]([&"gentile", &"ansioso", &"ambiguo", &"brillante"])
 values = {
 &"comunita": 85.0,
 &"fede": 35.0,
@@ -844,6 +844,13 @@ values = {
 }
 likes = Array[StringName]([&"breviario", &"orto_canonica", &"scacchi", &"libri"])
 dislikes = Array[StringName]([&"carte"])
+fears = Array[StringName]([&"campana", &"fuoco", &"divise"])
+panic_style = &"prega"
+gifts_loved = Array[StringName]([&"libro", &"scacchiera"])
+gifts_hated = Array[StringName]([&"foto_seminario"])
+wish_small = "che Bill, stasera, mangi qualcosa di caldo"
+wish_medium = "rifare il tetto della chiesa"
+wish_items = Array[StringName]([&"minestra"])
 
 [sub_resource type="Resource" id="Resource_kxr6k"]
 script = ExtResource("13_wwwfp")
@@ -1003,7 +1010,7 @@ actions = Array[ExtResource("1_g7fg3")]([SubResource("Resource_4lnlx"), SubResou
 schedule = Array[ExtResource("15_fqtc6")]([SubResource("Resource_yhgdl"), SubResource("Resource_xe0r1"), SubResource("Resource_f4l30"), SubResource("Resource_d8hcp"), SubResource("Resource_vhr4c"), SubResource("Resource_ry6d2"), SubResource("Resource_c0uy7"), SubResource("Resource_t85vw"), SubResource("Resource_0n5fc"), SubResource("Resource_inttg"), SubResource("Resource_f7no4"), SubResource("Resource_cf0un")])
 goals = Array[ExtResource("8_0s2fw")]([SubResource("Resource_q5scc"), SubResource("Resource_x1j3s"), SubResource("Resource_enkw4"), SubResource("Resource_i64s0"), SubResource("Resource_14e6h"), SubResource("Resource_ce3ef"), SubResource("Resource_h5gvo")])
 favours = Array[ExtResource("8_0s2fw")]([SubResource("Resource_0s236")])
-life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
+life_goal = "Salvare un ragazzo che si sta perdendo, e che la mamma sia fiera di lui fino all'ultimo"
 initial_relationships = {
 &"aldo": Vector2(-50, 20),
 &"bill": Vector2(30, 5),

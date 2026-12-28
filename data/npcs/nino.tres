@@ -491,7 +491,7 @@ morality = 60.0
 courage = 40.0
 grudge = 5.0
 gratitude = 45.0
-traits = Array[StringName]([&"pettegolo", &"caloroso", &"impulsivo"])
+traits = Array[StringName]([&"pettegolo", &"caloroso", &"ingenuo"])
 values = {
 &"comunita": 50.0,
 &"famiglia": 80.0,
@@ -499,6 +499,13 @@ values = {
 }
 likes = Array[StringName]([&"piazzetta", &"bestie", &"bocce"])
 dislikes = Array[StringName]([&"messa", &"libri"])
+fears = Array[StringName]([&"buio", &"urla"])
+panic_style = &"scappa"
+gifts_loved = Array[StringName]([&"vaso_caramelle", &"capo_berretto_da_appuntato_nero"])
+gifts_hated = Array[StringName]([&"libro", &"libro_vecchio"])
+wish_small = "una caramella"
+wish_medium = "un berretto da carabiniere, ma vero"
+wish_items = Array[StringName]([&"vaso_caramelle"])
 
 [sub_resource type="Resource" id="Resource_8ofa3"]
 script = ExtResource("10_duo0e")

@@ -20,7 +20,10 @@ func after_tick(mind: NpcMind) -> void:
 	_armed(mind)
 	_high(mind)
 	_culprit(mind)
+	_panic(mind)
+	_feared(mind)
 	_act_up(mind)
+	_w.relapse.check(mind)
 	_stolen_items(mind)
 	_w.property.check_denounce(mind)
 	_w.combat.check_dead_animals(mind)
@@ -89,6 +92,48 @@ func _culprit(mind: NpcMind) -> void:
 	for other: NpcMind in _w.minds.values():
 		if other != mind and here.distance_to(_w.npc_positions.get(other.npc_id, Vector3.INF)) <= Terror.SHOUT_RADIUS:
 			Terror.on_culprit_shouted(other, AgentState.PLAYER_ID, now)
+
+
+## Appena uno va nel panico lo grida a modo suo; se è uno che raduna o protegge
+## (Panic.leads) chi è lì intorno gli va dietro, e chi arriva dopo segue chi c'è già.
+func _panic(mind: NpcMind) -> void:
+	if not Panic.take_new(mind):
+		return
+	var now := GameClock.time.total_hours
+	if not mind.is_asleep():
+		_w.armed_seen.emit(mind.npc_id, &"panico_inizio", {})
+	var here: Vector3 = _w.npc_positions.get(mind.npc_id, Vector3.INF)
+	for other: NpcMind in _w.minds.values():
+		if other == mind or here.distance_to(_w.npc_positions.get(other.npc_id, Vector3.INF)) > Panic.FOLLOW_METERS:
+			continue
+		if Panic.leads(mind):
+			Panic.follow(other, mind, now, _has_parent_near(other))
+		if Panic.leads(other):
+			Panic.follow(mind, other, now, _has_parent_near(mind))
+
+
+## Un genitore a portata di mano: allora il bambino va con lui.
+func _has_parent_near(child: NpcMind) -> bool:
+	var here: Vector3 = _w.npc_positions.get(child.npc_id, Vector3.INF)
+	for id: StringName in child.family:
+		if child.family[id] in [&"padre", &"madre"] and here.distance_to(_w.npc_positions.get(id, Vector3.INF)) <= Panic.FOLLOW_METERS:
+			return true
+	return false
+
+
+## Vede il giocatore con in mano la cosa che lo spaventa (Fears.on_sight: una fiaccola
+## accesa, una bicicletta trascinata): resta scosso e glielo dice.
+func _feared(mind: NpcMind) -> void:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or not aw.seeing or mind.personality.fears.is_empty():
+		return
+	var player: AgentState = _w.agents.get(AgentState.PLAYER_ID)
+	var body := _w.get_tree().get_first_node_in_group(&"player") as Character
+	var held: Pickup = body.grabbed() if body != null else null
+	var dragged: ItemDefinition = held.definition if held != null else null
+	var fear := Fears.on_sight(mind, player, dragged, GameClock.time.total_hours)
+	if fear != &"":
+		_w.armed_seen.emit(mind.npc_id, Fears.situation(fear), {})
 
 
 ## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima

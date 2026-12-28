@@ -707,7 +707,7 @@ morality = 45.0
 courage = 30.0
 grudge = 65.0
 gratitude = 35.0
-traits = Array[StringName]([&"orgoglioso", &"calcolatore"])
+traits = Array[StringName]([&"orgoglioso", &"calcolatore", &"vanitoso", &"testardo"])
 values = {
 &"comunita": 80.0,
 &"lavoro": 70.0,
@@ -716,6 +716,13 @@ values = {
 }
 likes = Array[StringName]([&"municipio", &"osteria", &"scacchi", &"vino"])
 dislikes = Array[StringName]([&"bosco", &"bestie"])
+fears = Array[StringName]([&"divise"])
+panic_style = &"ordina_e_scappa"
+gifts_loved = Array[StringName]([&"timbro", &"penna", &"calamaio", &"diploma_onorario"])
+gifts_hated = Array[StringName]([&"ritratto", &"campanaccio", &"collare"])
+wish_small = "un'ordinanza che tutti rispettino"
+wish_medium = "una targa d'ottone nuova sulla facciata del municipio"
+wish_items = Array[StringName]([&"timbro"])
 
 [sub_resource type="Resource" id="Resource_h4tmy"]
 script = ExtResource("12_l1mlm")

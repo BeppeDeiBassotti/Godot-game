@@ -764,6 +764,13 @@ values = {
 }
 likes = Array[StringName]([&"fotografare", &"bosco", &"miniera", &"fotografia", &"montagna", &"carte"])
 dislikes = Array[StringName]([&"messa", &"tombola"])
+fears = Array[StringName]([&"biciclette", &"divise"])
+panic_style = &"scappa"
+gifts_loved = Array[StringName]([&"macchina_fotografica", &"libro", &"giornale"])
+gifts_hated = Array[StringName]([&"bicicletta", &"breviario"])
+wish_small = "scrivere un capitolo al giorno"
+wish_medium = "una buona notizia da lontano"
+wish_items = Array[StringName]([&"penna", &"fogli"])
 
 [sub_resource type="Resource" id="Resource_0o71s"]
 script = ExtResource("13_l7lbc")

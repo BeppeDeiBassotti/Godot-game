@@ -8,6 +8,22 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### La ricaduta di Gigi
+- **Gigi non beve dal 2017, e tu puoi farlo ricadere** (PR #372): a "Offri: vino" dice di no, con la percentuale a destra della riga. Cede se è giù di morale, se ti vuole bene, se gliel'hai già chiesto altre volte, il venerdì dopo aver perso a carte.
+- **Dal primo bicchiere scende a gradini** (PR #372): beve di nascosto in cantina; poi si vede, fa battute cattive e prende soldi dalla cassa; poi da brillo gli scappa che Nino è suo figlio davanti a chi c'è; poi passa alla grappa di Ernesto e lo cacciano dal matrimonio di Torino; alla fine Rosa lo butta fuori di casa e dorme alla fermata.
+- **Se ne può uscire** (PR #372): "Basta bere.", "Pensa a Nino." se sai il segreto, dirlo a Rosa finché è presto. E se Nino lo vede bere, Gigi smette per davvero, oppure crolla del tutto se è già alla grappa.
+- **Il paese sa chi è stato** (PR #372): chi c'era al primo bicchiere, e Rosa quando lo scopre, se lo ricorda e lo racconta.
+
+### Suoni
+- **Finiti i suoni provvisori** (PR #371): campana, bussare, grimaldello, monete, pagine, carte, pentole, bere, lavarsi, sciacquone, mungere, russare, fusa, uccelli, finestre e pulsanti, armi e ricariche ora sono suoni veri in stile cartoon, tutti CC0. Molti hanno più varianti, così non si ripetono uguali.
+- **Il Lungo ha suoni nuovi** (PR #371): il ramo che si spezza, il respiro, lo strillo e le parole che non si capiscono.
+- **La stufa scoppietta soltanto** (PR #371): niente più fruscio continuo di fondo. Lo sparo profondo della doppietta resta com'era.
+
+### Animali
+- **Tutte le bestie nello stesso stile** (PR #373): cinghiale, lepre, gatto, cane e capre sono rifatti con le forme di mucca, maiale, pecora e cavallo, al posto delle scatole.
+- **Hanno uno scheletro e camminano con le zampe** (PR #373): anche il maiale e la pecora, che prima scivolavano.
+- **Quando muoiono cadono come un fantoccio** (PR #373), spinte dalla parte del colpo e sul terreno com'è, come gli abitanti.
+
 ### Erba
 - **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
 
@@ -16,6 +32,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Tre posti che mancavano sulla mappa** (PR #374): Don Livio pesa le bustine al banco della sacrestia e non più in mezzo alla chiesa; alla fermata la panchina sotto il tettuccio è una panchina vera e Bill ci si siede; all'alpeggio Tóni ha il suo sgabello e il secchio, e munge seduto.
 - **A tavola si beve** (PR #374): un pasto toglie anche un po' di sete. Prima Ottavio pranzava a casa assetato e ripartiva per il pascolo senza bere.
 - **Spiegata la notte di terrore di Bill** (PR #374): non era un difetto. È lo zombie che di notte scende in paese: Bill è l'unico sveglio in piazzetta, lo vede e corre al riparo. Il diario degli abitanti ora scrive anche di cosa uno ha paura.
+- **A ognuno le sue paure** (PR #242): Giulia non regge le biciclette, Ottavio il fuoco, Ernesto la campana suonata fuori orario, Ettore il sangue. Quando gli capita davanti restano scossi per un'ora e te lo dicono; nel tempo libero girano alla larga da quello che temono.
+- **A ognuno il suo modo di andare nel panico** (PR #242): Rosa raduna la gente all'osteria, Don Livio corre in chiesa a pregare, Michele sparisce nel bosco, Chiara si porta dietro i bambini, il sindaco dà ordini e si chiude dentro per primo, Ettore si riprende presto. Prima correvano tutti a casa allo stesso modo.
+- **Caratteri rimessi a posto** (PR #242): sei tratti nuovi che fanno davvero qualcosa (superstizioso, vanitoso, ipocondriaco, codardo, testardo, ingenuo), la Pina non è più pettegola ma riservata, Don Livio vuole salvare un ragazzo che si sta perdendo.
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.
 - **Una cosa appena fatta non si rifà subito** (PR #369): niente più campana suonata per un'ora, febbre misurata per due, tre lavate di fila. Restano di fila solo i turni di lavoro (il banco, la scuola, il pascolo) e quello che risolve un bisogno che preme.
@@ -45,6 +64,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Sole, tramonto e notte rifatti** (PR #360): il sole è più basso e fa ombre lunghe, il tramonto è caldo e dura fino alle 19:30 circa (prima alle 18:30 era già notte), la notte è meno nera, le lanterne dei lampioni brillano e di giorno le stanze non sono più grigie.
 
 ### Dialoghi
+- **Chiedi cosa desiderano e di cosa hanno paura** (PR #242): due domande nuove in "Parliamo di…". Ti rispondono solo se c'è abbastanza confidenza, e quello che dicono resta nel taccuino.
+- **Il regalo giusto e quello sbagliato** (PR #242): ogni abitante ha cose che ama, una che desidera e altre che lo offendono, con parole sue per ognuna.
 - **Gli abitanti si ricordano di te dopo settimane** (PR #357): chi hai salvato, picchiato, derubato, minacciato, insultato o tradito ogni tanto te lo ritira fuori, giorni o mesi dopo, con parole sue. Vale anche per il bello: un favore, una serata in compagnia, il fatto che passi sempre. Se hai chiesto scusa o adesso ti vuole bene, è acqua passata; morti e spari in piazza no.
 - **Ogni segreto ha le sue battute** (PR #357): chi metti davanti al suo segreto non risponde più con una frase buona per tutto. Ammette raccontando com'è andata, nega con la sua scusa, ringrazia o paga a modo suo. L'appuntato ha due risposte per ogni reato che gli denunci, con la prova e senza.
 - **Chi si detesta lo dice con parole sue** (PR #357): se chiedi a qualcuno di una persona che non sopporta, risponde da par suo; chi lo nasconde te lo confida solo se si fida.
@@ -301,6 +322,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Niente seduti sul nulla** (PR #245): chi voleva sedersi e non trova una sedia libera resta in piedi (mangia e beve in piedi), invece di sedersi per terra in mezzo alla stanza.
 - **Chi gira in tondo è bloccato** (PR #245): un abitante che fa avanti e indietro o gira attorno a un mobile senza avvicinarsi alla meta adesso conta come bloccato e prova i rimedi. Ogni blocco vero finisce nel file `blocchi.txt` e nella scheda F3, per trovarli giocando.
 - **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
+- **La bibbia dei personaggi, bozza** (PR #242): in `docs/personaggi/` una scheda per ognuno dei sedici abitanti con passato, carattere, gusti, regali, hobby, abitudini, desideri, paure, come vive il terrore e la fretta, cosa ricorda per sempre e i ricordi di partenza; più i rapporti tra tutti, i ricordi del paese raccontati da più persone, tratti nuovi e stili di panico. Le schede sono la base dei dati entrati poi nel gioco (paure, panico, regali, desideri: vedi le altre voci della PR #242).
 
 ### Modelli e asset
 - **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri e cestello di gerani, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; cinque tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, aiuola, vaso alto). Tutto in volumi veri, niente superfici piatte.
