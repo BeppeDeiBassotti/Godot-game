@@ -184,8 +184,18 @@ static func spread(npc_id: StringName, distance: float) -> float:
 
 
 ## Sparare così è difendersi (il paese non gliene fa una colpa)? Per un segreto no.
-static func is_defence(why: Motive) -> bool:
+static func is_defence(why: Motive, victim := &"") -> bool:
+	if victim != &"" and victim != AgentState.PLAYER_ID:
+		return false  # il colpo ha preso un altro: è un colpo come gli altri
 	return why != Motive.NONE and why != Motive.SECRET
+
+
+## Rimessa nel mobile, la ricarica con le cartucce che tiene lì (mai meno di quante ne aveva).
+static func refill(gun: ItemInstance) -> void:
+	var weapon := WeaponData.for_item(gun.definition.id)
+	var fs := gun.firearm_for(weapon) if weapon != null else null
+	if fs != null:
+		fs.reserve = maxi(fs.reserve, weapon.start_reserve)
 
 
 ## Una riga per F3.

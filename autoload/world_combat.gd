@@ -25,7 +25,7 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 	if _w.policing.is_lawful(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id)
 		return
-	if gun and _w.home_guns.is_defending(attacker_id):
+	if gun and _w.home_guns.is_defending(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id, HomeGuns.VERB_FIRED)
 		return
 	var reactions := {}

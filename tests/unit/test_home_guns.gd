@@ -105,3 +105,23 @@ func test_firing_in_defence_is_not_a_fault() -> void:
 	m.subject = &"ernesto"
 	m.verb = HomeGuns.VERB_FIRED
 	assert_true(MemoryText.describe(m, {&"ernesto": "Ernesto"}).contains("difendersi"))
+
+
+func test_only_a_shot_at_the_player_is_a_defence() -> void:
+	var why := HomeGuns.Motive.VIOLENCE
+	assert_true(HomeGuns.is_defence(why, AgentState.PLAYER_ID))
+	assert_false(HomeGuns.is_defence(why, &"pina"), "se prende la Pina è un colpo come gli altri")
+	assert_false(HomeGuns.is_defence(HomeGuns.Motive.SECRET, AgentState.PLAYER_ID))
+
+
+func test_back_in_the_chest_it_is_loaded_again() -> void:
+	var gun := ItemInstance.new()
+	gun.definition = ItemDefinition.find(&"fucile")
+	var weapon := WeaponData.for_item(&"fucile")
+	var fs := gun.firearm_for(weapon)
+	fs.reserve = 0
+	HomeGuns.refill(gun)
+	assert_eq(fs.reserve, weapon.start_reserve)
+	fs.reserve = weapon.start_reserve + 5
+	HomeGuns.refill(gun)
+	assert_eq(fs.reserve, weapon.start_reserve + 5, "non ne toglie")

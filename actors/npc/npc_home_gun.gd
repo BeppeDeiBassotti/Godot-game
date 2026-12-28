@@ -47,7 +47,10 @@ func update(delta: float) -> bool:
 	var gun := HomeGuns.carried(_npc.agent, mind.npc_id)
 	if why == HomeGuns.Motive.NONE:
 		_lower()
-		return gun != null and _put_back(delta, gun, now)
+		if gun == null:
+			_walked = 0.0  # finita mentre correva al mobile: la prossima volta ricomincia da capo
+			return false
+		return _put_back(delta, gun, now)
 	if gun == null:
 		return _fetch(delta, now)
 	return _defend(delta, why, gun)
@@ -104,6 +107,7 @@ func _put_back(delta: float, gun: ItemInstance, now: float) -> bool:
 		return false
 	_walked = 0.0
 	if Inventory.transfer(gun, _npc.agent.inventory, box.inventory, mind.npc_id, now):
+		HomeGuns.refill(gun)
 		_say(&"arma_ripone")
 		return true
 	mind.reaction_watch["home_gun_missing"] = now + RETRY_HOURS
@@ -146,6 +150,9 @@ func _defend(delta: float, why: HomeGuns.Motive, gun: ItemInstance) -> bool:
 		_aim(false)
 	else:
 		_aim(true)
+	if _target.agent != null and Justice.holds_back(_npc.mind.npc_id, _target.agent.id, WorldState.law, WorldState.policing.officer()):
+		_warned_for = -1.0  # l'appuntato gli sta parlando: lo tiene sotto tiro e basta, poi riavverte
+		return true
 	if _warned_for < 0.0:
 		_warned_for = 0.0
 		_say(&"arma_zombie" if why == HomeGuns.Motive.ZOMBIE else &"arma_avverte")

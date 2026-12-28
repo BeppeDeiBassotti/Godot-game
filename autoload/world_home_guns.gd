@@ -107,10 +107,11 @@ func guard_point(mind: NpcMind) -> Vector3:
 
 
 ## Ha l'arma di casa in mano per difendersi (non per un segreto): l'appuntato non lo
-## prende per un pericolo e il paese non gli fa una colpa dello sparo.
-func is_defending(npc_id: StringName) -> bool:
+## prende per un pericolo e il paese non gli fa una colpa dello sparo. Con `victim` (chi si
+## è preso il colpo) vale solo per il giocatore.
+func is_defending(npc_id: StringName, victim := &"") -> bool:
 	var mind: NpcMind = _w.minds.get(npc_id)
-	if mind == null or not HomeGuns.owns(npc_id) or not HomeGuns.is_defence(HomeGuns.active(mind, GameClock.time.total_hours)):
+	if mind == null or not HomeGuns.owns(npc_id) or not HomeGuns.is_defence(HomeGuns.active(mind, GameClock.time.total_hours), victim):
 		return false
 	var held := mind.agent.equipped_in(AgentState.SLOT_MAIN)
 	return held != null and held == HomeGuns.carried(mind.agent, npc_id)
