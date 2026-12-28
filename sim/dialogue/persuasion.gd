@@ -145,7 +145,7 @@ static func threat_courage(s: DialogueSession, ctx: WorldContext) -> float:
 	var courage := Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), mind.agent.condition.health, gun)
 	if drawn and not gun:
 		courage -= PressTalk.ARMED_FEAR
-	return courage
+	return courage - CharacterTraits.threat_weakness(mind.personality)
 
 
 ## Dire una cosa non vera su un oggetto d'altri (Challenge): quanto sembra credibile al

@@ -299,6 +299,7 @@ func test_a_rumor_that_the_wife_fancies_another_makes_him_jealous_of_him() -> vo
 func test_a_calm_spouse_lets_it_go() -> void:
 	var ines := _married("ines")
 	ines.personality.impulsivity = 0.0
+	ines.personality.traits.erase(&"geloso")
 	ines.personality.traits.append(&"gentile")
 	ines.memory.add(_flirt_memory(&"giulia", &"ernesto"))
 	assert_true(Bonds.spouse_jealousy(ines, 80.0).is_empty(), "ci passa sopra")

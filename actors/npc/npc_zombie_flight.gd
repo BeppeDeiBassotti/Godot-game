@@ -63,17 +63,18 @@ func update(delta: float) -> bool:
 	else:
 		_fleeing = false
 	_flee_to = Vector3.INF
-	# lontano dallo zombie: a casa. Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
+	# lontano dallo zombie: a casa, o al rifugio che si è scelto (Panic). Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
 	var target: PlaceInfo = WorldState.places.get(mind.current_target)
 	# (casa sua tra i muri: l'orto o il cortile no, revisione I4)
-	if mind.home_place == &"" or MoodRules.shelters(mind, target, WorldState.households, WorldState.buildings):
+	var refuge := Panic.refuge(mind, now)
+	if refuge == &"" or MoodRules.shelters(mind, target, WorldState.households, WorldState.buildings):
 		_still()
 		return false
-	if at_home:
+	if at_home and refuge == mind.home_place:
 		_shake(delta)  # dentro: trema e aspetta che passi
 		return true
 	_still()
-	_npc.move_input = _npc.steer_to(WorldState.place_position(mind.home_place, _npc.global_position))
+	_npc.move_input = _npc.steer_to(WorldState.place_position(refuge, _npc.global_position))
 	_npc.wants_sprint = true
 	return true
 
@@ -145,4 +146,4 @@ func _look_around() -> void:
 func doing() -> String:
 	if _fleeing:
 		return "scappa"
-	return "trema" if _shaking else "corre a casa"
+	return "trema" if _shaking else ("corre al riparo" if Panic.is_away(_npc.mind, GameClock.time.total_hours) else "corre a casa")

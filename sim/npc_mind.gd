@@ -162,6 +162,7 @@ var blocked_until: Dictionary = {}
 ## appena fatta non si rifà subito (RepeatRules).
 var done_at: Dictionary = {}
 var _was_terrified := false          # al tick prima era terrorizzato (non salvato: al caricamento ci ripensa)
+var _shelter := &""                   # dove si rifugiava al tick prima (Panic.refuge)
 var _hide: NpcAction                  # "Stare chiuso in casa" (MoodRules.hide_action), fatta al primo bisogno
 ## Fino a quest'ora di gioco non si rimette a dormire (wake()).
 var awake_until: float = -1.0
@@ -426,8 +427,13 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	# nasce o passa il terrore: ci ripensa subito (revisione 13/12/2026, C1: prima restava
 	# sull'azione di prima per ore, e a terrore finito ripartiva di colpo verso quella)
 	var terrified := MoodRules.has(self, MoodRules.TERRIFIED, _now)
-	if terrified != _was_terrified:
+	var shelter := Panic.refuge(self, _now) if terrified else &""
+	if terrified and shelter != home_place and (ctx.is_shut_out(npc_id, shelter) or is_shut_out_of(shelter, _now)):
+		Panic.give_up_refuge(self)  # la porta del rifugio è chiusa: a casa
+		shelter = home_place
+	if terrified != _was_terrified or shelter != _shelter:
 		_was_terrified = terrified
+		_shelter = shelter
 		_set_current(choose_action(ctx), ctx)
 
 	if current != null:
@@ -617,6 +623,7 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	for a in actions:
 		var mood := MoodRules.action_factor(self, a, ctx, now)
 		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood * DayFlavor.action_factor(self, a, ctx)
+		s *= Fears.action_factor(self, a, ctx)  # la voglia, non gli impegni: quelli li tiene
 		if SleepRules.too_early(self, a, fposmod(now, 24.0)):
 			s = 0.0  # non è ora e non crolla: a letto ci va solo se lo chiama l'agenda
 		var again := RepeatRules.willingness(self, a, now)
@@ -653,8 +660,10 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 			var best_free: float = scored.reduce(func(high: float, x: Array) -> float: return maxf(high, x[0]), 0.0)
 			MindPlanning.let_urgent_need_win(self, scored, best_free, now)
 	if home_place != &"" and MoodRules.has(self, MoodRules.TERRIFIED, now):
-		if _hide == null or _hide.target_place != home_place:
-			_hide = MoodRules.hide_action(home_place)
+		if _hide == null or _hide.target_place != Panic.refuge(self, now):
+			_hide = Panic.hide_action(self, now)
+		if Panic.is_away(self, now):
+			return _hide  # rifugiato in chiesa o all'osteria: finché dura fa solo quello, neanche la messa
 		last_scores[_hide.id] = MoodRules.HIDE_SCORE
 		scored.append([MoodRules.HIDE_SCORE, _hide])
 	# guidato da fuori (MindPilot): la decisione arrivata vince su punteggi e agenda; chi

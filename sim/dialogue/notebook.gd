@@ -183,6 +183,9 @@ static func title(fact: StringName, names: Dictionary, titles: Dictionary = {}) 
 	var taste := InterestTalk.notebook_title(id, names)
 	if taste != "":
 		return taste
+	var told := WishTalk.notebook_title(id, names)
+	if told != "":
+		return told
 	if id.begins_with(PROOF):
 		return "Davanti alla prova ha ceduto (%s)" % MemoryText.pretty(StringName(id.trim_prefix(PROOF)))
 	return _capital(MemoryText.pretty(fact))

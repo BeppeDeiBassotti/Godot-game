@@ -30,10 +30,11 @@ const LINES := {
 }
 
 
-## La riga "Parliamo di…" (nelle chiacchiere), se c'è almeno un tema da proporre.
+## La riga "Parliamo di…" (nelle chiacchiere), se c'è almeno un tema da proporre o
+## qualcosa da chiedergli di lui (WishTalk).
 static func chat_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	if not topics(s).is_empty():
+	if not topics(s).is_empty() or not WishTalk.options(s).is_empty():
 		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INTERESTS, "Parliamo di…"))
 	return out
 
@@ -55,8 +56,8 @@ static func topics(s: DialogueSession) -> Array[StringName]:
 
 
 static func options(s: DialogueSession) -> Array[DialogueOption]:
-	var out: Array[DialogueOption] = []
-	for id in topics(s):
+	var out: Array[DialogueOption] = WishTalk.options(s)  # prima di lui: cosa vorrebbe, cosa teme
+	for id: StringName in topics(s).slice(0, Interests.MAX_ROWS - out.size()):
 		var o := DialogueOption.make(DialogueOption.Kind.INTEREST, Interests.row(id))
 		o.act = id
 		out.append(o)

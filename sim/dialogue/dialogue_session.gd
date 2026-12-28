@@ -75,6 +75,9 @@ var entry_answer: int = -1
 var player_inventory: Inventory
 ## In questa conversazione ha già chiesto lo scopo di vita.
 var asked_life_goal: bool = false
+## Ha già chiesto in questa conversazione cosa gli farebbe piacere e cosa teme (WishTalk).
+var asked_wish: bool = false
+var asked_fear: bool = false
 ## L'oggetto per cui l'NPC ha appena chiesto una mano e aspetta un sì o un no (IntentTalk).
 var pending_ask: StringName = &""
 ## L'ora (ore di gioco totali) della serata a cui l'NPC ha appena invitato il giocatore, o -1.
@@ -758,6 +761,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			_ask_enter(ctx, rng)
 		DialogueOption.Kind.GIVE_ITEM, DialogueOption.Kind.ASK_FAVOUR, DialogueOption.Kind.COLLECT_FAVOUR, DialogueOption.Kind.LIFE_GOAL:
 			npc_line = GoalTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.WISH, DialogueOption.Kind.FEAR:
+			npc_line = WishTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.APOLOGIZE:
 			npc_line = GrudgeTalk.apologize(self, ctx, rng)
 		DialogueOption.Kind.PROMISE_YES, DialogueOption.Kind.PROMISE_NO:

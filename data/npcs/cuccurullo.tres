@@ -700,13 +700,13 @@ weight = 0.6
 [sub_resource type="Resource" id="Resource_h55ot"]
 script = ExtResource("11_y6e6k")
 trust = 30.0
-curiosity = 60.0
+curiosity = 80.0
 impulsivity = 40.0
 morality = 60.0
 courage = 65.0
 grudge = 45.0
 gratitude = 55.0
-traits = Array[StringName]([&"orgoglioso", &"ansioso"])
+traits = Array[StringName]([&"orgoglioso", &"ansioso", &"idealista", &"vanitoso"])
 values = {
 &"comunita": 40.0,
 &"famiglia": 70.0,
@@ -715,6 +715,12 @@ values = {
 }
 likes = Array[StringName]([&"mare", &"osteria", &"cocaina", &"cucina", &"bocce"])
 dislikes = Array[StringName]([&"bosco", &"freddo", &"montagna"])
+fears = Array[StringName]([&"freddo", &"bosco_di_notte", &"zombie"])
+panic_style = &"affronta_tremando"
+gifts_loved = Array[StringName]([&"pomodoro", &"capo_maglia_con_sciarpa_verde", &"capo_maglia_con_sciarpa_viola"])
+wish_small = "una giornata di sole, senza un filo di vento"
+wish_medium = "scoprire da dove arriva la roba che gira in paese"
+wish_items = Array[StringName]([&"capo_maglia_con_sciarpa_verde", &"capo_maglia_con_sciarpa_viola"])
 
 [sub_resource type="Resource" id="Resource_dca75"]
 script = ExtResource("12_81o80")

@@ -175,7 +175,7 @@ const INTERESTS := {
 	&"ottavio": [[&"bestie", &"bocce"], [&"libri"]],
 	&"ines": [[&"cucina", &"dama"], [&"bocce"]],
 	&"michele": [[&"scacchi", &"libri"], [&"tombola"]],
-	&"gigi": [[&"carte", &"vino"], [&"libri"]],
+	&"gigi": [[&"carte", &"vecchi_tempi"], [&"libri"]],
 	&"pina": [[&"tombola", &"cucina"], [&"montagna"]],
 	&"nino": [[&"bocce", &"bestie"], [&"libri"]],
 	&"aldo": [[&"scacchi", &"vino"], [&"bestie"]],
@@ -207,6 +207,13 @@ func _init() -> void:
 	for id: StringName in TEMPRA:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_tempra(load(path)), path), id)
+	# paure, panico, regali e desideri (dalla bibbia dei personaggi)
+	var indole: GDScript = load("res://tools/caratteri/indole.gd")
+	for id: StringName in indole.get_script_constant_map()["INDOLE"]:
+		var path := "res://data/npcs/%s.tres" % id
+		var def: NpcDefinition = load(path)
+		indole.call(&"apply", def.personality, id)
+		_check(ResourceSaver.save(def, path), id)
 	# il guardaroba: i capi veri di ognuno (tools/abiti/guardaroba.gd, ClothingRules)
 	var wardrobe: RefCounted = load("res://tools/abiti/guardaroba.gd").new()
 	var index := 0
@@ -597,7 +604,7 @@ static func definition(id: StringName, name: String, age: int, desc: String, p: 
 
 func rosa() -> NpcDefinition:
 	var d := definition(&"rosa", "Rosa Pedrazzini", 58, "Ostessa. Calorosa, pettegola, calcolatrice. È l'hub delle voci.",
-		character(personality(90, 55, 85, 50, 45), [&"caloroso", &"pettegolo", &"calcolatore"],
+		character(personality(90, 55, 85, 50, 45), [&"caloroso", &"pettegolo", &"calcolatore", &"orgoglioso", &"vanitoso"],
 			{&"soldi": 80.0, &"comunita": 65.0, &"lavoro": 65.0, &"verita": 25.0}, [&"osteria", &"cucinare", &"servire"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
 		{&"ernesto": Vector2(30, 20), &"don_livio": Vector2(10, 30), &"giulia": Vector2(40, 10), &"ottavio": Vector2(-10, 20),
 			&"gigi": Vector2(45, 35), &"ines": Vector2(35, 25), &"michele": Vector2(15, 10)})
@@ -643,7 +650,7 @@ func rosa() -> NpcDefinition:
 
 func don_livio() -> NpcDefinition:
 	var d := definition(&"don_livio", "Don Livio Ferrari", 66, "Parroco. Gentile, ansioso, ambiguo. Custode delle confessioni.",
-		character(personality(60, 65, 50, 20, 60), [&"gentile", &"ansioso", &"ambiguo"],
+		character(personality(60, 65, 50, 20, 60), [&"gentile", &"ansioso", &"ambiguo", &"brillante"],
 			{&"comunita": 85.0, &"fede": 35.0, &"soldi": 25.0, &"verita": 45.0}, [&"breviario", &"orto_canonica"], [&"carte"]), &"casa_don_livio", H.OPEN_BY_DAY, &"cassetto",
 		{&"ernesto": Vector2(50, 40), &"rosa": Vector2(20, -20), &"giulia": Vector2(30, 30), &"ottavio": Vector2(40, 50),
 			&"ines": Vector2(35, 40), &"michele": Vector2(25, 20), &"gigi": Vector2(20, 10)})
@@ -700,7 +707,7 @@ func don_livio() -> NpcDefinition:
 	]
 	d.short_name = "Don Livio"  # non "Don" e basta (NpcMind.first_name())
 	d.workplaces = {&"chiesa": "parroco"}
-	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
+	d.life_goal = "Salvare un ragazzo che si sta perdendo, e che la mamma sia fiera di lui fino all'ultimo"
 	d.phrase_book = phrases(&"don_livio", [
 		["chiacchiera", "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."],
 		["chiacchiera", "La campana stanotte... no, non ero io. Cioè, sì. Lasci stare."],
@@ -754,7 +761,7 @@ func giulia() -> NpcDefinition:
 
 func ottavio() -> NpcDefinition:
 	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Portalettere. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
-		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso"],
+		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso", &"leale"],
 			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
 			&"ines": Vector2(20, 25), &"michele": Vector2(40, 45), &"gigi": Vector2(5, 0)})
@@ -972,7 +979,7 @@ func add_loathing(d: NpcDefinition) -> void:
 
 
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
-	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"],
+	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso", &"superstizioso", &"testardo"],
 		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
 	d.key_habit = H.ALWAYS_LOCKED
 	d.spare_key_spot = &"cassapanca"
@@ -1073,7 +1080,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 
 func ines() -> NpcDefinition:
 	var d := definition(&"ines", "Ines Bertola", 33, "Moglie di Ernesto. Svelta, affettuosa, comanda in casa. Finisce le frasi del marito.",
-		character(personality(75, 60, 55, 55, 65), [&"caloroso", &"leale"],
+		character(personality(75, 60, 55, 55, 65), [&"caloroso", &"leale", &"ansioso", &"geloso"],
 			{&"famiglia": 90.0, &"comunita": 60.0, &"lavoro": 60.0, &"verita": 40.0}, [&"cucinare", &"piazzetta", &"messa"], [&"miniera"]), &"casa_ernesto", H.ALWAYS_LOCKED, &"cassapanca",
 		{&"ernesto": Vector2(55, 50), &"michele": Vector2(80, 60), &"rosa": Vector2(30, 20), &"don_livio": Vector2(30, 35), &"giulia": Vector2(20, 15), &"ottavio": Vector2(20, 25), &"gigi": Vector2(20, 15)})
 	d.family = {&"ernesto": &"marito", &"michele": &"figlio"}
@@ -1109,7 +1116,7 @@ func ines() -> NpcDefinition:
 
 func michele() -> NpcDefinition:
 	var d := definition(&"michele", "Michele", 11, "Figlio di Ernesto e Ines. Silenzioso, schivo. Di notte gira per il bosco, e nessuno sa perché.",
-		character(personality(10, 25, 90, 40, 60), [&"taciturno", &"riservato", &"stralunato"],
+		character(personality(10, 25, 90, 40, 60), [&"taciturno", &"riservato", &"stralunato", &"leale", &"brillante"],
 			{&"famiglia": 55.0, &"comunita": 15.0, &"verita": 70.0}, [&"bosco", &"leggere"], [&"piazzetta", &"messa"]), &"casa_ernesto", H.ALWAYS_LOCKED, &"cassapanca",
 		{&"ernesto": Vector2(30, 25), &"ines": Vector2(70, 65), &"ottavio": Vector2(30, 30), &"don_livio": Vector2(5, 10), &"rosa": Vector2(5, 0), &"giulia": Vector2(20, 15), &"gigi": Vector2(0, 0)})
 	d.family = {&"ernesto": &"padre", &"ines": &"madre"}
@@ -1149,8 +1156,8 @@ func michele() -> NpcDefinition:
 
 func gigi() -> NpcDefinition:
 	var d := definition(&"gigi", "Gigi Pedrazzini", 63, "Marito di Rosa, dietro il banco dell'osteria. Barzellette che non fanno ridere, la storia della trota.",
-		character(personality(80, 60, 35, 55, 40), [&"caloroso", &"calcolatore"],
-			{&"famiglia": 45.0, &"comunita": 60.0, &"soldi": 55.0, &"verita": 30.0}, [&"osteria", &"carte"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
+		character(personality(80, 60, 35, 55, 40), [&"caloroso", &"calcolatore", &"codardo"],
+			{&"famiglia": 80.0, &"comunita": 60.0, &"soldi": 55.0, &"verita": 30.0}, [&"osteria", &"carte"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
 		{&"rosa": Vector2(40, 30), &"ernesto": Vector2(30, 30), &"don_livio": Vector2(15, 20), &"giulia": Vector2(25, 10), &"ottavio": Vector2(10, 15), &"ines": Vector2(25, 20), &"michele": Vector2(5, 5)})
 	d.family = {&"rosa": &"moglie"}
 	d.workplaces = {&"osteria": "oste"}  # al banco è l'oste, fuori un paesano (RoleRules)
@@ -1184,7 +1191,7 @@ func gigi() -> NpcDefinition:
 
 func pina() -> NpcDefinition:
 	var d := definition(&"pina", "Giuseppina Rinaldi", 44, "La Pina del negozio. Conta a voce alta, parla a diminutivi, sa cosa ha comprato ognuno e lo dice.",
-		character(personality(85, 45, 80, 55, 50), [&"pettegolo", &"calcolatore", &"caloroso"],
+		character(personality(85, 45, 80, 30, 50), [&"riservato", &"calcolatore", &"caloroso"],
 			{&"soldi": 75.0, &"famiglia": 85.0, &"comunita": 55.0, &"lavoro": 70.0, &"verita": 35.0}, [&"negozio", &"messa"], [&"osteria"]), &"casa_pina", H.OPEN_BY_DAY, &"comodino",
 		{&"nino": Vector2(85, 70), &"rosa": Vector2(20, 10), &"gigi": Vector2(15, 30), &"ernesto": Vector2(20, 30), &"ines": Vector2(30, 25),
 			&"michele": Vector2(10, 5), &"don_livio": Vector2(25, 35), &"giulia": Vector2(30, 20), &"ottavio": Vector2(15, 25)})
@@ -1223,7 +1230,7 @@ func pina() -> NpcDefinition:
 
 func nino() -> NpcDefinition:
 	var d := definition(&"nino", "Nino Rinaldi", 9, "Figlio della Pina. Allegro, chiede sempre \"perché?\" e ripete le cose dei grandi parola per parola, senza capirle.",
-		character(personality(95, 85, 95, 80, 60), [&"pettegolo", &"caloroso", &"impulsivo"],
+		character(personality(95, 85, 95, 80, 60), [&"pettegolo", &"caloroso", &"ingenuo"],
 			{&"famiglia": 80.0, &"comunita": 50.0, &"verita": 60.0}, [&"piazzetta", &"bestie"], [&"messa"]), &"casa_pina", H.OPEN_BY_DAY, &"comodino",
 		{&"pina": Vector2(80, 70), &"gigi": Vector2(50, 40), &"ottavio": Vector2(45, 40), &"michele": Vector2(40, 20), &"rosa": Vector2(20, 15),
 			&"ernesto": Vector2(20, 15), &"ines": Vector2(30, 25), &"don_livio": Vector2(20, 25), &"giulia": Vector2(35, 20)})
@@ -1262,7 +1269,7 @@ func nino() -> NpcDefinition:
 
 func aldo() -> NpcDefinition:
 	var d := definition(&"aldo", "Cav. Aldo Ferraris", 64, "Il sindaco. Parla in burocratese, numera le cose, tira fuori la fascia tricolore per niente.",
-		character(personality(70, 40, 40, 35, 45), [&"orgoglioso", &"calcolatore"],
+		character(personality(70, 40, 40, 35, 45), [&"orgoglioso", &"calcolatore", &"vanitoso", &"testardo"],
 			{&"comunita": 80.0, &"lavoro": 70.0, &"verita": 20.0, &"soldi": 50.0}, [&"municipio", &"osteria"], [&"bosco"]), &"casa_aldo", H.OPEN_BY_DAY, &"comodino",
 		{&"rosa": Vector2(20, 15), &"gigi": Vector2(20, 20), &"don_livio": Vector2(25, 30), &"ernesto": Vector2(10, 25), &"ines": Vector2(15, 15),
 			&"giulia": Vector2(5, 0), &"ottavio": Vector2(0, 10), &"pina": Vector2(20, 25), &"nino": Vector2(15, 15), &"michele": Vector2(0, 5), &"chiara": Vector2(30, 30)})
@@ -1303,7 +1310,7 @@ func aldo() -> NpcDefinition:
 
 func chiara() -> NpcDefinition:
 	var d := definition(&"chiara", "Chiara Rovere", 33, "La maestra. Entusiasta, corregge l'italiano di tutti, cita i poeti. Aspetta il trasferimento in città.",
-		character(personality(70, 65, 90, 45, 70), [&"caloroso", &"curioso"],
+		character(personality(70, 65, 90, 65, 55), [&"caloroso", &"ambiguo", &"idealista"],
 			{&"verita": 70.0, &"comunita": 55.0, &"lavoro": 65.0, &"famiglia": 40.0}, [&"leggere", &"scrivere", &"bosco"], [&"osteria"]), &"casa_maestra", H.OPEN_BY_DAY, &"credenza",
 		{&"nino": Vector2(50, 45), &"michele": Vector2(45, 30), &"pina": Vector2(25, 25), &"ines": Vector2(30, 30), &"ernesto": Vector2(15, 20), &"rosa": Vector2(15, 5),
 			&"gigi": Vector2(15, 15), &"don_livio": Vector2(30, 35), &"giulia": Vector2(40, 30), &"ottavio": Vector2(20, 20), &"aldo": Vector2(10, 15)})
@@ -1340,7 +1347,7 @@ func chiara() -> NpcDefinition:
 ## dell'ambulatorio, quando c'è lui, il giocatore si fa curare (world/lettino.gd).
 func ettore() -> NpcDefinition:
 	var d := definition(&"ettore", "Dott. Ettore Benvenuti", 56, "Il medico. Parla in latinorum, fa prognosi cupe (\"vedremo, vedremo\") ed è ipocondriaco: si misura la febbre da solo.",
-		character(personality(45, 40, 70, 30, 65), [&"ansioso", &"orgoglioso"],
+		character(personality(45, 40, 70, 30, 50), [&"ansioso", &"orgoglioso", &"ipocondriaco", &"vanitoso"],
 			{&"lavoro": 75.0, &"verita": 45.0, &"comunita": 50.0, &"fede": 20.0}, [&"leggere", &"osteria"], [&"bosco", &"miniera"]), &"casa_ettore", H.OPEN_BY_DAY, &"comodino",
 		{&"ernesto": Vector2(10, 20), &"rosa": Vector2(20, 20), &"don_livio": Vector2(25, 25), &"giulia": Vector2(20, 20), &"ottavio": Vector2(5, 10),
 			&"ines": Vector2(25, 30), &"michele": Vector2(20, 15), &"gigi": Vector2(15, 15), &"pina": Vector2(20, 20), &"nino": Vector2(20, 15),
@@ -1386,7 +1393,7 @@ func ettore() -> NpcDefinition:
 ## recinto (pianta_canapa, scheda 16). Di notte vede chi gira nel bosco e non lo dice.
 func toni() -> NpcDefinition:
 	var d := definition(&"toni", "Tóni Gallo", 70, "Il margaro. Vive in baita con la capra Bianchina, parla per proverbi e grugniti, più alla capra che alle persone. Fuma parecchio, e non solo tabacco.",
-		character(personality(20, 35, 30, 35, 60), [&"taciturno", &"burbero", &"leale"],
+		character(personality(20, 35, 30, 35, 60), [&"taciturno", &"burbero", &"leale", &"superstizioso", &"testardo"],
 			{&"lavoro": 80.0, &"verita": 55.0, &"comunita": 15.0, &"soldi": 30.0}, [&"bestie", &"alpeggio", &"canapa", &"bosco"], [&"municipio", &"piazzetta"]), &"baita_margaro", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(40, 45), &"rosa": Vector2(10, 10), &"don_livio": Vector2(5, 10), &"giulia": Vector2(10, 5), &"ottavio": Vector2(-10, 25),
 			&"ines": Vector2(20, 20), &"michele": Vector2(30, 25), &"gigi": Vector2(15, 10), &"pina": Vector2(25, 30), &"nino": Vector2(15, 10),
@@ -1445,7 +1452,7 @@ func toni() -> NpcDefinition:
 ## rispettare la legge (Justice: workplaces caserma): multe e cella.
 func cuccurullo() -> NpcDefinition:
 	var d := definition(&"cuccurullo", "App. Salvatore Cuccurullo", 31, "L'appuntato. Formale e verbalizzante (\"si dà atto che\", \"favorisca i documenti\"), napoletano, ha sempre freddo e nostalgia del mare. Arresta chi fa del male alla gente.",
-		character(personality(50, 30, 60, 40, 60), [&"orgoglioso", &"ansioso"],
+		character(personality(50, 30, 80, 40, 60), [&"orgoglioso", &"ansioso", &"idealista", &"vanitoso"],
 			{&"lavoro": 80.0, &"verita": 60.0, &"famiglia": 70.0, &"comunita": 40.0}, [&"mare", &"osteria", &"cocaina"], [&"bosco", &"freddo"]), &"casa_cuccurullo", H.OPEN_BY_DAY, &"comodino",
 		{&"aldo": Vector2(0, 5), &"chiara": Vector2(50, 40), &"ettore": Vector2(20, 25), &"rosa": Vector2(20, 20), &"don_livio": Vector2(15, 20),
 			&"ernesto": Vector2(5, 10), &"ines": Vector2(15, 15), &"michele": Vector2(5, 5), &"gigi": Vector2(15, 15), &"pina": Vector2(20, 20),
