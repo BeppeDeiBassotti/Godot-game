@@ -151,6 +151,7 @@ const VERBS := {
 	&"got_permit": "{s} ha fatto il patentino per i funghi in municipio",
 	&"did_quest": "{s} ha fatto un lavoro per {o}",
 	&"officer_fired": "{s} ha sparato a {o}{luogo}",
+	&"fired_defending": "{s} ha tirato fuori il fucile e ha sparato per difendersi{luogo}",
 }
 
 

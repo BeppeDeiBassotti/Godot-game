@@ -15,4 +15,10 @@ static func lines() -> Dictionary:
 		"panico_inizio": ["Dentro! L'Ines e il bambino dentro! Alla porta ci sto io!", "Boja! In casa, tutti! Di qui non passa nessuno!"],
 		"paura_fuoco": ["Boja, <<spenga|spegni>> quell'affare. Subito, neh.", "Via quella fiamma. L'ho vista correre in una galleria, una volta. Una basta."],
 		"paura_campana": ["La campana. No. Così non la suona nessuno, così.", "Ha suonato anche quella notte. ...Lasciamo stare."],
+		# l'arma che tiene in casa (HomeGuns)
+		"arma_prende": ["Boja, adesso basta. Vado giù a prenderlo, neh.", "Ines, dentro con il bambino. Io vado a prendere quello di mio padre."],
+		"arma_avverte": ["<<Se ne vada|Vattene>>. Non lo dico due volte, neh.", "Fermo lì. Mio padre ci tirava alle volpi. Io non ho mai imparato la differenza."],
+		"arma_zombie": ["Dentro, tutti! A questa bestia ci penso io, boja!", "Vieni, vieni. In miniera ho visto di peggio, neh."],
+		"arma_ripone": ["Finita. Lo rimetto dov'era. Nessuno ha visto niente, neh.", "Mh. Torna a dormire anche lui."],
+		"arma_sparita": ["Boja. Il fucile di mio padre. Non c'è più!", "Chi ha aperto il baule? Chi?! Il fucile, l'hanno portato via!"],
 	}

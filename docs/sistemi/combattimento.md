@@ -61,6 +61,18 @@ Uno sparo in paese (`WorldCombat.report_shot`) o un abitante colpito dal giocato
 
 **Aggressioni a mani nude** (`Alarm.is_minor()`: ferito, senza armi): la vittima e chi ha visto scelgono come sempre (quasi sempre uno corre a denunciare; `Justice` poi dà multa o cella), ma grida solo chi c'era, nessuno prende la parte "scappa" (la paura di chi le ha prese resta quella di `Assault`), e chi l'ha solo saputo affronta solo se ha almeno `AlarmRules.MINOR_FRIEND` di affetto per la vittima.
 
+## Le armi in casa
+
+Tre abitanti tengono un'arma da fuoco in un loro mobile (28/12/2026, richiesta dell'utente del 12/12): **Ernesto** la doppietta (`baule_ernesto`), **Tóni** il fucile (`baule_toni`), **Don Livio** la pistola (`comodino_chiesa`, il cassetto della sacrestia). Sono oggetti veri: se il giocatore li ruba, loro restano senza, lo dicono (`arma_sparita`) e per `MISSING_HOURS` non ci tornano.
+
+- **Regole** in `sim/combat/home_guns.gd` (`HomeGuns`): la tabella `GUNS` (oggetto, mobile, modo, motivi), `motive()` (zombie; violenza a un familiare o vicino a casa; intruso in casa di notte; una bestia ferita; un segreto), quanto dura l'allerta, `may_fire()`. A una persona si spara solo dopo l'avvertimento, se resta lì o viene addosso, mai se se ne sta andando; a uno zombie subito. Tóni il primo colpo lo tira in aria, Don Livio trema e mira male.
+- **Colla** in `autoload/world_home_guns.gd` (`WorldState.home_guns`): legge il mondo dopo il tick della mente (`WorldChecks`), dice dov'è il mobile e dove mettersi. Il segreto di Tóni è il larice (l'indizio `fede_sotto_il_larice`), quello di Don Livio l'attività nascosta interrotta dal giocatore in chiesa.
+- **Corpo** in `actors/npc/npc_home_gun.gd`: corre al mobile, prende l'arma con `Inventory.transfer()`, si mette davanti alla porta, avverte, spara, la rimette a posto. Finché ce l'ha in pugno non apre il dialogo.
+- **Conseguenze**: chi si difende non fa scattare l'allarme e non perde stima; il paese racconta `fired_defending` (peso 0) e l'appuntato non gli punta la pistola. Uno sparo per un segreto invece è uno sparo come gli altri.
+- **Salvataggio**: motivo e "non l'ho trovata" stanno in `mind.reaction_watch`; la sezione `armi_in_casa` mette le armi nei mobili di un salvataggio più vecchio. In F3 è la riga "arma in casa".
+- Battute: situazioni `arma_*` in `tools/voci/indole/`. Prove: `test_home_guns.gd` e, sulla scena vera, `tests/soak/armi_in_casa.gd` (in CI con `tools/ci/armi_in_casa.sh`).
+- **Da fare**: la doppietta non denunciata scoperta dall'appuntato, chi sale alla miniera di notte, il Lungo e la canapaia per Tóni.
+
 ## Ferite per zona
 
 Dove: `sim/combat/wounds.gd` (`Wounds`), in `AgentCondition.wounds` (si salva con la condizione, sezione `agenti` e `menti`). Stesse regole per giocatore e NPC; i bambini (`Character.unharmable`) non si feriscono.
@@ -167,4 +179,4 @@ Un colpo preso o passato vicino al giocatore si fa sentire e vedere (`ui/shot_hu
 - **colpo preso** (`Character.got_hit`, direzione in `Character.last_hit_dir`): archi rossi attorno al mirino dalla parte da cui arriva, che girano con la camera; bordi rossi che si spengono; scossone alla camera (`kick()`); `colpo_subito` se il danno è serio.
 - **proiettile che ti passa vicino** (`ShotHud.shot_passed()`, chiamato da `ShotFx.npc_fire`): arco giallo, bordi gialli leggeri, piccolo sobbalzo, `fischio_proiettile` dal punto della traiettoria più vicino a te.
 - I conti (angolo, vicinanza, forza) sono in `sim/combat/shot_feedback.gd` (`ShotFeedback`).
-- **Chi spara** (`actors/npc/npc_gun.gd`, per ora l'appuntato): fermo a distanza di tiro tiene la posa `mirare_arma` e a ogni colpo fa `sparare` (rinculo); `world/effects/shot_fx.gd` dà lampo con luce, fumo, bossolo, suono dalla canna e scia grossa (`PixelFx.tracer` con larghezza e durata). Chi in futuro avrà un'arma da fuoco chiama `ShotFx.npc_fire()` e basta.
+- **Chi spara** (`actors/npc/npc_gun.gd`, l'appuntato; `npc_home_gun.gd`, chi ha un'arma in casa; il tiro in comune è in `npc_shooter.gd`): fermo a distanza di tiro tiene la posa `mirare_arma` e a ogni colpo fa `sparare` (rinculo); `world/effects/shot_fx.gd` dà lampo con luce, fumo, bossolo, suono dalla canna e scia grossa (`PixelFx.tracer` con larghezza e durata). Chi in futuro avrà un'arma da fuoco chiama `ShotFx.npc_fire()` e basta.

@@ -133,7 +133,7 @@ La regola dell'utente (09/12): **un abitante terrorizzato o di fretta non apre i
 | `affronta_tremando` | resta al suo dovere | Cuccurullo |
 | `panico_poi_soccorre` | scappa, ma il terrore gli dura meno della metà | Ettore |
 
-Ancora da fare: Ottavio che si paralizza davanti al fuoco, Tóni con le bestie, Ines che prima cerca Michele, i fucili.
+Ancora da fare: Ottavio che si paralizza davanti al fuoco, Tóni con le bestie, Ines che prima cerca Michele.
 
 Le **paure personali** (`Fears`) cambiano **quanto** uno ha paura: chi teme una cosa resta terrorizzato più a lungo, si scuote quando la vede o la sente (una fiaccola accesa per Ottavio, una bicicletta per Giulia, la campana di notte per Ernesto), ed evita di andarci nel tempo libero.
 

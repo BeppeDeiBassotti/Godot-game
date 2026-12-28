@@ -74,6 +74,7 @@ func _ready() -> void:
 	law = NpcLaw.new(self)
 	break_in = NpcBreakIn.new(self)
 	gun = NpcGun.new(self)
+	home_gun = NpcHomeGun.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
@@ -142,6 +143,8 @@ var law: NpcLaw
 var break_in: NpcBreakIn
 ## L'appuntato e la sua pistola: la tira fuori e la usa se serve (NpcGun, scheda 17).
 var gun: NpcGun
+## L'arma tenuta in casa (HomeGuns: Ernesto, Tóni, Don Livio).
+var home_gun: NpcHomeGun
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
 ## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
@@ -214,6 +217,10 @@ func _think(delta: float) -> void:
 	if gun.update(delta):
 		_stand_if_moving()
 		body_doing = "pistola in pugno"
+		return
+	if home_gun.update(delta):
+		_stand_if_moving()
+		body_doing = home_gun.doing()
 		return
 	if reflex.freezes():
 		activity = reflex.freeze_activity()
@@ -528,6 +535,9 @@ func interact(player: Node) -> void:
 ## cammina di fretta non si ferma, dice la sua battuta sopra la testa e tira dritto.
 ## True se ha tirato dritto (il dialogo non si apre). Lo chiama DialogueBox.start().
 func brushes_off() -> bool:
+	if home_gun.is_out():
+		say_line(LineGrammar.finish(line_for(&"arma_avverte", HomeGuns.LINES[&"arma_avverte"]), {}))
+		return true
 	if AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
 		return false  # il messaggero fermato: la corsa aspetta
 	if WorldState.law.hearing.get("officer", &"") == mind.npc_id:
@@ -548,6 +558,8 @@ func brushes_off() -> bool:
 func breaks_off() -> bool:
 	if is_knocked_out() or mind.is_dead():
 		return true  # a terra o morto: la finestra si chiude e basta
+	if HomeGuns.active(mind, GameClock.time.total_hours) != HomeGuns.Motive.NONE:
+		return true  # corre a prendere l'arma (HomeGuns): lo dice da sé
 	var situation := TalkGate.interruption(mind, GameClock.time.total_hours)
 	if situation == &"":
 		return false

@@ -141,6 +141,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var drugs := SubstanceRules.describe(cond, cond.last_update())
 	if drugs != "":
 		lines.append("  sostanze: " + drugs)
+	if HomeGuns.owns(mind.npc_id):
+		lines.append("  arma in casa: " + HomeGuns.describe(mind, _now() if ctx == null else ctx.total_hours()))
 	if Relapse.is_recovering(mind.npc_id):
 		lines.append("  ricaduta: " + Relapse.describe(mind))
 

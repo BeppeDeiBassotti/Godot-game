@@ -73,6 +73,8 @@ jobs:
         run: tools/ci/stanze_di_casa.sh ./godot
       - name: Luci delle stanze (accese dove uno è sveglio, spente dove si dorme)
         run: tools/ci/luci_stanze.sh ./godot
+      - name: Armi in casa (Ernesto prende la doppietta, avverte, la rimette a posto)
+        run: tools/ci/armi_in_casa.sh ./godot
       - name: Chi bussa (risposta da fuori, familiare che apre, porta aperta per l'invitato)
         run: tools/ci/chi_bussa.sh ./godot
       - name: Segreti scopribili (attività nascoste viste e rinunce)

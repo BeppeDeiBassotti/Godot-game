@@ -25,6 +25,9 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 	if _w.policing.is_lawful(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id)
 		return
+	if gun and _w.home_guns.is_defending(attacker_id):
+		_lawful_hit(attacker_id, victim_id, outcome, place_id, HomeGuns.VERB_FIRED)
+		return
 	var reactions := {}
 	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
 	if down:
@@ -52,10 +55,11 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
 
 
-## Un colpo dell'appuntato in servizio (LawForce): non è un'aggressione. Chi è a terra fa
+## Un colpo dell'appuntato in servizio (LawForce), o di chi difende casa sua (HomeGuns,
+## `verb` = `fired_defending`): non è un'aggressione. Chi è a terra fa
 ## smettere chi lo menava, chi vede si spaventa e ricorda `officer_fired` (peso 0: non
 ## toglie la stima), nessuno si rivolta contro di lui.
-func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, place_id: StringName) -> void:
+func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, place_id: StringName, verb: StringName = LawForce.VERB_FIRED) -> void:
 	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
 	if down:
 		for mind: NpcMind in _w.minds.values():
@@ -70,7 +74,7 @@ func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: Combat
 		witnesses.append(mind.npc_id)
 		ReactionRules.fright(mind, attacker_id, now)
 	if not witnesses.is_empty():
-		RumorBus.report(RumorBus.make_fact(attacker_id, LawForce.VERB_FIRED, victim_id, place_id, 0.0), witnesses)
+		RumorBus.report(RumorBus.make_fact(attacker_id, verb, victim_id, place_id, 0.0), witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, {})
 	if outcome == CombatRules.Outcome.DEAD and _w.minds.has(victim_id):
 		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
@@ -86,7 +90,8 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 		return
 	var now := GameClock.time.total_hours
 	_w.noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
-	var lawful: bool = not explosion and _w.policing.is_lawful(shooter_id)
+	var defending: bool = not explosion and _w.home_guns.is_defending(shooter_id)
+	var lawful: bool = defending or (not explosion and _w.policing.is_lawful(shooter_id))
 	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius), now)
 	# ogni colpo conta per il terrore (Terror.on_shot), anche dentro una raffica
 	# da vicino conta intero, da lontano metà, nel bosco quasi niente (Terror.shot_share)
@@ -113,7 +118,9 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 	saw.assign(who["saw"])
 	var heard: Array[StringName] = []
 	heard.assign(who["heard"])
-	if not saw.is_empty() and lawful:
+	if not saw.is_empty() and defending:
+		RumorBus.report(RumorBus.make_fact(shooter_id, HomeGuns.VERB_FIRED, &"", place, 0.0), saw)
+	elif not saw.is_empty() and lawful:
 		RumorBus.report(RumorBus.make_fact(shooter_id, LawForce.VERB_FIRED, _w.policing.force_target, place, 0.0), saw)
 	elif not saw.is_empty():
 		var in_village: bool = not explosion and Ordinances.in_village(pos)

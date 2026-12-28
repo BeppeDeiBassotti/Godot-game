@@ -1,5 +1,5 @@
 class_name NpcGun
-extends RefCounted
+extends NpcShooter
 ## L'appuntato e la sua pistola (scheda 17, O3), tolto da npc.gd come NpcLaw: qui non si
 ## decide niente, lo decide LawForce. Se vede qualcuno armato che è un pericolo (pistola
 ## in mano, o un'arma in mano dopo aver appena colpito o sparato): tira fuori la pistola,
@@ -13,12 +13,8 @@ const CHECK_SECONDS := 0.4
 const NOTICE_DISTANCE := 3.0
 ## Si avvicina fino a questa distanza (metri) da chi punta, poi resta fermo.
 const STAND_OFF := 8.0
-## Il punto che mira, sopra i piedi del bersaglio (metri): il petto.
-const AIM_HEIGHT := 1.1
 
-var _npc: Npc
 var _target_id: StringName = &""
-var _target: Node3D
 var _level := LawForce.Level.NONE
 var _threat := ArmedRules.Threat.NONE
 var _check_left := 0.0
@@ -26,10 +22,6 @@ var _warned_for := -1.0
 var _shot_left := 0.0
 var _drawn: ItemInstance
 var _before: ItemInstance
-
-
-func _init(npc: Npc) -> void:
-	_npc = npc
 
 
 ## Una passata: true se ha la pistola in mano per qualcuno (il resto aspetta).
@@ -72,23 +64,12 @@ func update(delta: float) -> bool:
 	_npc.face(aim, delta)
 	_aim(dist <= STAND_OFF)
 	_shot_left -= delta
+	if fs.magazine <= 0 and fs.reserve <= 0:
+		fs.add_ammo(weapon.magazine_size)  # in caserma i colpi non mancano
 	if _shot_left <= 0.0 and LawForce.may_fire(_level, _warned_for, dist, _threat) and _clear_line(aim):
 		_shot_left = LawForce.SHOT_EVERY
-		_shoot(gun, weapon, fs, aim, dist)
+		_shoot(gun, weapon, fs, aim, LawForce.spread(dist))
 	return true
-
-
-## Pistola puntata a braccia tese quando è fermo a distanza di tiro; in cammino la tiene giù.
-func _aim(standing: bool) -> void:
-	var model := _npc.model
-	if model == null:
-		return
-	if not standing:
-		if model.current_action() == &"mirare_arma":
-			model.stop_action()
-		return
-	if not model.is_playing_action():
-		model.play_action(&"mirare_arma")
 
 
 ## Il pericolo più grave che vede adesso (a pari livello il più vicino).
@@ -99,6 +80,8 @@ func _scan() -> void:
 	var best_threat := ArmedRules.Threat.NONE
 	var best_d := INF
 	for id: StringName in _candidates():
+		if WorldState.home_guns.is_defending(id):
+			continue  # sta difendendo casa sua (HomeGuns): non è lui il pericolo
 		var body := _body_of(id)
 		if body == null:
 			continue
@@ -152,53 +135,6 @@ func _sees(id: StringName, body: Node3D, d: float) -> bool:
 		var aw: Awareness = _npc.mind.awareness.get(id)
 		return aw != null and aw.detected
 	return d <= PerceptionRules.VIEW_DISTANCE and _clear_line(body.global_position + Vector3.UP * 1.5)
-
-
-## Niente muri tra i suoi occhi e `point`.
-func _clear_line(point: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(_npc.head_position(), point)
-	var exclude: Array[RID] = [_npc.get_rid()]
-	if _target is CollisionObject3D:
-		exclude.append((_target as CollisionObject3D).get_rid())
-	query.exclude = exclude
-	return _npc.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
-
-
-## Un colpo verso `aim`, disperso secondo la distanza (LawForce.spread).
-func _shoot(gun: ItemInstance, weapon: WeaponData, fs: FirearmState, aim: Vector3, dist: float) -> void:
-	if fs.magazine <= 0:
-		if fs.reserve <= 0:
-			fs.add_ammo(weapon.magazine_size)  # in caserma i colpi non mancano
-		fs.start_reload()
-		return
-	var origin := _npc.head_position() - Vector3.UP * 0.15
-	var forward := (aim - origin).normalized()
-	var basis := Basis.looking_at(forward, Vector3.UP)
-	var dirs := fs.fire(WorldState.rng, LawForce.spread(dist) * _npc.agent.condition.wounds.aim_factor())
-	if dirs.is_empty():
-		return
-	var scene := _npc.get_tree().current_scene
-	if _npc.model != null:
-		_npc.model.play_action(&"sparare")  # il rinculo: poi torna a mirare da solo
-	for d in dirs:
-		var dir := (basis * d).normalized()
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * weapon.range_m)
-		query.exclude = [_npc.get_rid()] as Array[RID]
-		var hit := _npc.get_world_3d().direct_space_state.intersect_ray(query)
-		var end := origin + dir * minf(weapon.range_m, 80.0)
-		var on_player := false
-		if not hit.is_empty():
-			end = hit.position
-			var target: Node = hit.collider
-			on_player = target.is_in_group(&"player")
-			if target.has_method(&"take_hit"):
-				target.take_hit(weapon.damage, hit.position, dir, gun.definition.id, _npc.mind.npc_id)
-				var blood: Variant = target.get(&"blood_fx")
-				PixelFx.burst(scene, hit.position, -dir, blood if blood is StringName else &"sangue")
-			else:
-				PixelFx.burst(scene, hit.position, hit.normal, &"polvere")
-		ShotFx.npc_fire(scene, origin, dir, end, gun.definition.id, on_player)
-	WorldState.report_shot(_npc.mind.npc_id, origin, weapon.noise_radius, false)
 
 
 ## La pistola di servizio in mano (la tira fuori dalla tasca se serve); null se non ce l'ha.

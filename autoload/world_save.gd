@@ -22,6 +22,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"ondate", _save_waves, _load_waves, 23)
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
+	registry.register(&"armi_in_casa", func() -> Dictionary: return _w.home_guns.to_dict(), func(d: Dictionary) -> void: _w.home_guns.load_dict(d), 41)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
 	registry.register(&"luci", _save_lights, _load_lights, 46)
 	registry.register(&"menti", _save_minds, _load_minds, 50)

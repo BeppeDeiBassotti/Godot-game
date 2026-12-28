@@ -40,6 +40,8 @@ const ALL_BUT_OFFICER: Array[StringName] = [&"ernesto", &"ines", &"michele", &"r
 
 ## Situazioni che dice solo qualcuno: inizio dell'id -> chi.
 const ONLY := {
+	# le armi tenute in casa (HomeGuns); Don Livio non la prende per gli zombie
+	"arma_zombie": [&"ernesto", &"toni"], "arma_": [&"ernesto", &"toni", &"don_livio"],
 	"legge_": [&"cuccurullo"], "denuncia_parole": [&"cuccurullo"], "denuncia_presa": [&"cuccurullo"], "giustizia_": [&"cuccurullo"], "cella_": [&"cuccurullo"],
 	"patentino_": [&"aldo"],
 	"evento_ginevra": [&"ottavio"], "evento_bianchina": [&"toni"],

@@ -345,6 +345,8 @@ def sacrestia(house: House, extra: Mesh, col: Mesh) -> None:
 	r.oggetto(t, "breviario", 0.6, 0.9, 0.35)
 	s = r.al_fondo(scaffale_vuoto, 1.6, 1.5)
 	r.libri(s, 1.5, kinds=("libro_vecchio",))
+	# il cassetto tra il banco e i registri: dentro c'è la pistola (HomeGuns)
+	house.contenitori.append({"kind": "comodino", "pos": (0.58, r.y, r.z0 + 0.22), "rot": 0.0, "name": "Cassetto della sacrestia", "owner": "don_livio"})
 	# davanti al banco, in piedi, girato verso il muro di fondo: qui Don Livio pesa le bustine
 	# il lunedì notte (postazione "bustine"; prima lo faceva in mezzo alla navata)
 	house.punti.setdefault("postazioni", []).append(("bustine", -0.6, r.y, r.z0 + 1.05, 0.0))
