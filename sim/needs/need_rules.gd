@@ -31,6 +31,8 @@ const LABELS := {
 const SLEEP_DECAY := 0.4
 ## Si dorme finché l'energia non arriva qui (o finché non suona la sveglia).
 const RESTED := 98.0
+## Chi ha passato una buona notte (AgentState.rested_hours) si stanca così, rispetto al solito.
+const RESTED_DECAY := 0.6
 
 ## Gli abitanti non muoiono di stenti (la morte è per sempre: un baco non deve
 ## svuotare il paese), e nemmeno il giocatore in Highlander: fame e sete lasciano
@@ -150,6 +152,12 @@ static func step(agent: AgentState, hours: float, doing: NpcAction = null) -> vo
 		agent.needs = player_needs()
 	var asleep := doing != null and doing.id == &"dormire"
 	agent.decay_needs(hours * (SLEEP_DECAY if asleep else 1.0))
+	if agent.rested_hours > 0.0 and not asleep:
+		var fresh := minf(agent.rested_hours, hours)
+		agent.rested_hours -= fresh
+		var energy: Need = agent.needs.get(&"energia")
+		if energy != null:
+			energy.satisfy(energy.decay_rate() * fresh * (1.0 - RESTED_DECAY))
 	if doing != null:
 		apply(agent, doing.satisfies, hours)
 	agent.update_satisfaction(hours)
