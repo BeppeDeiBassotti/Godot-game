@@ -118,15 +118,6 @@ def place(buf: np.ndarray, snd: np.ndarray, at: float) -> None:
 
 # --- Ambiente (in loop) -------------------------------------------------------
 
-def vento() -> np.ndarray:
-	dur = 8.5
-	t = t_axis(dur)
-	gust = 0.55 + 0.45 * np.sin(2 * np.pi * t / 8.0) * np.sin(2 * np.pi * t / 3.1 + 1.0)
-	cut = 250 + 500 * gust
-	x = lowpass(lowpass(noise(dur), cut), cut) * gust
-	return make_loop(x, 0.5)
-
-
 def fiume() -> np.ndarray:
 	dur = 6.5
 	x = bandpass(noise(dur), 300, 2500) * 0.6
@@ -814,7 +805,6 @@ def fusa() -> np.ndarray:
 def main() -> None:
 	os.makedirs(OUT, exist_ok=True)
 	print("Ambiente:")
-	save("amb_vento", vento(), 0.7)
 	save("amb_fiume", fiume(), 0.7)
 	save("amb_uccelli", uccelli(), 0.6)
 	save("amb_grilli", grilli(), 0.5)

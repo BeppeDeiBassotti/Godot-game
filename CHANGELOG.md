@@ -14,6 +14,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Se ne può uscire** (PR #372): "Basta bere.", "Pensa a Nino." se sai il segreto, dirlo a Rosa finché è presto. E se Nino lo vede bere, Gigi smette per davvero, oppure crolla del tutto se è già alla grappa.
 - **Il paese sa chi è stato** (PR #372): chi c'era al primo bicchiere, e Rosa quando lo scopre, se lo ricorda e lo racconta.
 
+### Suoni
+- **Finiti i suoni provvisori** (PR #371): campana, bussare, grimaldello, monete, pagine, carte, pentole, bere, lavarsi, sciacquone, mungere, russare, fusa, uccelli, finestre e pulsanti, armi e ricariche ora sono suoni veri in stile cartoon, tutti CC0. Molti hanno più varianti, così non si ripetono uguali.
+- **Il Lungo ha suoni nuovi** (PR #371): il ramo che si spezza, il respiro, lo strillo e le parole che non si capiscono.
+- **La stufa scoppietta soltanto** (PR #371): niente più fruscio continuo di fondo. Lo sparo profondo della doppietta resta com'era.
+
 ### Erba
 - **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
 
