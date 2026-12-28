@@ -673,8 +673,12 @@ def main() -> None:
 def terreno_glb() -> None:
 	"""Terreno, strade e torrente. Il suffisso "-col" crea anche la collisione con la forma
 	esatta del terreno; strade e dettagli sono a pezzi, così si disegnano solo quelli in vista."""
-	terrain, roads, details, road_col, (bed, rocks, bed_col, bank_col, water) = build_terrain()
+	terrain, near, roads, details, road_col, (bed, rocks, bed_col, bank_col, water) = build_terrain()
+	near_parts = chunks(near, 48.0)
+	for skin in [terrain, *near_parts]:
+		skin.pelle = True
 	parts = [("Terreno-col", terrain, True)]
+	parts += [(f"TerrenoVicino{i}-col", m, True) for i, m in enumerate(near_parts)]
 	parts += [(f"Strade{i}", m, True) for i, m in enumerate(chunks(roads))]
 	parts += [(f"SassiStrada{i}", m, True) for i, m in enumerate(chunks(details))]
 	parts += [(f"Greto{i}", m, True) for i, m in enumerate(chunks(bed))]
@@ -685,7 +689,7 @@ def terreno_glb() -> None:
 	save_glb(OUT / "terreno.glb", parts, PALETTE_URI)
 	fiume.write_water(OUT.parents[2] / "data" / "terreno" / "torrente.json", water)
 	print(f"torrente: {bed.triangle_count()} triangoli di letto, {rocks.triangle_count()} di massi e ciuffi")
-	print(f"terreno.glb: {terrain.triangle_count()} triangoli di terreno, {roads.triangle_count()} di strade, {details.triangle_count()} di sassi e ciuffi")
+	print(f"terreno.glb: {terrain.triangle_count()} triangoli di terreno lontano, {near.triangle_count()} vicino, {roads.triangle_count()} di strade, {details.triangle_count()} di sassi e ciuffi")
 
 
 if __name__ == "__main__":
