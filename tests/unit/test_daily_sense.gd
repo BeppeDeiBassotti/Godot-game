@@ -247,6 +247,10 @@ func test_the_villagers_cards_say_it() -> void:
 		if a.id == &"osteria":
 			assert_true(a.quenches > 0.0, "il bicchiere all'osteria toglie la sete")
 			assert_false(Livelihood.is_essential(a), "ma non è una cosa per vivere")
+		if a.id == &"mangiare":
+			assert_true(a.quenches > 0.0, "a tavola si beve: il pasto toglie un po' di sete")
+		if a.id == &"cucinare":
+			assert_eq(a.quenches, 0.0, "cucinare no")
 
 
 # --- voci ------------------------------------------------------------------------------

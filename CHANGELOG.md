@@ -30,6 +30,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 
 ### Vita degli abitanti
+- **Tre posti che mancavano sulla mappa** (PR #374): Don Livio pesa le bustine al banco della sacrestia e non più in mezzo alla chiesa; alla fermata la panchina sotto il tettuccio è una panchina vera e Bill ci si siede; all'alpeggio Tóni ha il suo sgabello e il secchio, e munge seduto.
+- **A tavola si beve** (PR #374): un pasto toglie anche un po' di sete. Prima Ottavio pranzava a casa assetato e ripartiva per il pascolo senza bere.
+- **Spiegata la notte di terrore di Bill** (PR #374): non era un difetto. È lo zombie che di notte scende in paese: Bill è l'unico sveglio in piazzetta, lo vede e corre al riparo. Il diario degli abitanti ora scrive anche di cosa uno ha paura.
 - **A ognuno le sue paure** (PR #242): Giulia non regge le biciclette, Ottavio il fuoco, Ernesto la campana suonata fuori orario, Ettore il sangue. Quando gli capita davanti restano scossi per un'ora e te lo dicono; nel tempo libero girano alla larga da quello che temono.
 - **A ognuno il suo modo di andare nel panico** (PR #242): Rosa raduna la gente all'osteria, Don Livio corre in chiesa a pregare, Michele sparisce nel bosco, Chiara si porta dietro i bambini, il sindaco dà ordini e si chiude dentro per primo, Ettore si riprende presto. Prima correvano tutti a casa allo stesso modo.
 - **Caratteri rimessi a posto** (PR #242): sei tratti nuovi che fanno davvero qualcosa (superstizioso, vanitoso, ipocondriaco, codardo, testardo, ingenuo), la Pina non è più pettegola ma riservata, Don Livio vuole salvare un ragazzo che si sta perdendo.

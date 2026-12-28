@@ -834,6 +834,7 @@ static func weigh_packets() -> NpcAction:
 	var a := act(A, &"pesare_bustine", "Pesare le bustine in sacrestia", &"armeggiare", &"chiesa", 1.0, 0.0,
 		{&"scopo": 10.0}, [days(LUNEDI), window(22.0, 24.0)], [])
 	a.interruptible = false
+	a.station = &"bustine"  # al banco della sacrestia, dietro l'altare
 	return a
 
 
@@ -879,6 +880,9 @@ const SHIFTS: Array[StringName] = [&"servire", &"banco", &"bottega", &"scuola", 
 	&"verbali", &"lavoro_remoto", &"pascolo", &"riposare", &"elemosina", &"bighellonare", &"giro_notte", &"bosco", &"bosco_notte"]
 ## All'osteria si beve: queste azioni tolgono anche un po' di sete.
 const DRINKS_AT_OSTERIA := 40.0
+## A tavola si beve: un pasto toglie anche un po' di sete (venerdì del diario: Ottavio
+## pranzava a casa con la sete a 30 e ripartiva per il pascolo senza bere).
+const DRINKS_AT_TABLE := 30.0
 
 
 ## Il buon senso di tutti i giorni (controllo del 28/12/2026): i turni, la messa e le carte
@@ -893,6 +897,8 @@ func add_daily_sense(d: NpcDefinition) -> NpcDefinition:
 		a.shift = SHIFTS.has(a.id)
 		if (a.target_place == &"osteria" and (a.id == &"osteria" or a.id == &"carte")) or a.id == &"grappa":
 			a.quenches = DRINKS_AT_OSTERIA
+		elif a.satisfies.has(&"fame") and not a.satisfies.has(&"sete") and a.id != &"cucinare":
+			a.quenches = DRINKS_AT_TABLE
 		if a.id == &"cucinare" and a.target_place == d.home_place:
 			a.needs_pantry = true
 		if child and a.id == &"pranzo_osteria":
@@ -1416,7 +1422,7 @@ func toni() -> NpcDefinition:
 	piante.pick_up_item = &"cime_canapa"
 	piante.pick_up_limit = 3
 	d.actions.append_array([
-		act(A, &"mungere", "Mungere Bianchina", &"accovacciato", &"alpeggio", 0.5, 1.2, {&"scopo": 15.0}, [window(5.5, 7.5)], [[6.0, 6.6]]),
+		at_station(act(A, &"mungere", "Mungere Bianchina", &"mungere", &"alpeggio", 0.5, 1.2, {&"scopo": 15.0}, [window(5.5, 7.5)], [[6.0, 6.6]]), &"mungere"),
 		at_station(act(A, &"toma", "Fare la toma alla caldaia", &"cucinare", &"baita_margaro", 1.5, 1.3, {&"scopo": 25.0}, [window(6.5, 10.0)], [[7.25, 8.75]]), &"caseificare"),
 		act(A, &"pascolo", "All'alpeggio con Bianchina", &"guardarsi_intorno", &"alpeggio", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0, &"socialita": 6.0}, [window(9.0, 17.0)], [[10.0, 14.5]]),
 		act(A, &"pranzo_sacco", "Pane e toma al pascolo", &"mangiare", &"alpeggio", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), window(11.5, 14.5)], [[12.0, 13.0]]),
@@ -1551,7 +1557,7 @@ func bill() -> NpcDefinition:
 		act(A, &"sciacquarsi", "Sciacquarsi alla fontana", &"lavarsi", &"piazzetta", 0.25, 0.5, {&"igiene": 160.0}, [need_c(&"igiene")], []),
 		act(A, &"riposare", "Stare seduto", &"seduto", &"", 0.5, 0.1, {&"energia": 2.0}, [], []),
 		act(T, &"elemosina", "Chiedere spiccioli in piazza", &"parlare", &"piazzetta", 1.5, 1.2, {&"scopo": 20.0, &"socialita": 12.0}, [window(11.5, 14.5)], [[12.0, 14.0]]),
-		act(A, &"panchina", "Starsene rannicchiato alla fermata", &"accovacciato", &"fermata", 1.0, 0.6, {&"energia": 3.0, &"divertimento": 10.0, &"scopo": 5.0}, [], [[15.5, 16.5], [2.0, 3.0]]),
+		act(A, &"panchina", "Stare sulla panchina della fermata", &"seduto", &"fermata", 1.0, 0.6, {&"energia": 3.0, &"divertimento": 10.0, &"scopo": 5.0}, [], [[15.5, 16.5], [2.0, 3.0]]),
 		act(A, &"bighellonare", "Bighellonare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 15.0, &"socialita": 12.0, &"scopo": 6.0}, [window(16.0, 21.0)], [[17.5, 20.0]]),
 		act(A, &"osteria", "Scroccare un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 18.0, &"divertimento": 18.0}, [need_c(&"socialita"), window(20.5, 23.5)], [[21.0, 22.75]]),
 		act(A, &"giro_notte", "Girare per il paese di notte", &"guardarsi_intorno", &"piazzetta", 1.0, 0.7, {&"divertimento": 14.0, &"scopo": 10.0}, [window(23.5, 3.0)], [[0.0, 2.0]]),
